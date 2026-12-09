@@ -11,7 +11,7 @@ use state::AppState;
 
 #[tokio::main]
 async fn main() {
-    let _ = dotenvy::from_filename("../api/.dev.vars");
+    let _ = dotenvy::from_filename("../../.env");
     let db_url = env::var("DATABASE_URL").expect("DATABASE_URL wajib diisi");
 
     let pool = PgPoolOptions::new()
