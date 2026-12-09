@@ -1,61 +1,75 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { KeyRound, PlusCircle, TicketCheck } from "lucide-react";
 
 interface ClientLicense {
-  id: string;
-  org: string;
-  product: string;
-  model: string;
-  status: string;
-  key: string;
+  id: string; org: string; product: string; model: string; status: string; key: string;
 }
 
-const INITIAL_LICENSES: ClientLicense[] = [
-  { id: "1", org: "Tirta Perkasa Karaoke", product: "Tirta POS", model: "Jual Putus", status: "ACTIVE", key: "ZC-TIRTA-2026-001" },
-  { id: "2", org: "Paparu Coffee & Eatery", product: "Paparu POS", model: "Jual Putus", status: "ACTIVE", key: "ZC-PAPARU-2026-001" },
-  { id: "3", org: "SMK PGRI Pasir Sakti", product: "Raporin", model: "Pilot / Tahunan", status: "TRIAL", key: "ZC-RAPORIN-2026-001" }
-];
-
 export function AdminConsole() {
-  const [items, setItems] = useState<ClientLicense[]>(INITIAL_LICENSES);
+  const [items, setItems] = useState<ClientLicense[]>([]);
   const [org, setOrg] = useState("");
-  const [product, setProduct] = useState("Raporin");
-  const [model, setModel] = useState("Langganan Tahunan");
+  const [email, setEmail] = useState("");
+  const [slug, setSlug] = useState("raporin");
+  const [model, setModel] = useState("SUBSCRIPTION_ANNUAL");
+  const [loading, setLoading] = useState(false);
 
-  const handleAdd = (e: React.FormEvent) => {
+  const loadLicenses = async () => {
+    try {
+      const res = await fetch("/api/v1/licenses");
+      const json = await res.json();
+      if (json.success) setItems(json.data);
+    } catch (err) { console.error(err); }
+  };
+
+  useEffect(() => { loadLicenses(); }, []);
+
+  const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!org.trim()) return;
-    const prefix = product.split(" ")[0].toUpperCase();
-    const key = `ZC-${prefix}-2026-${String(items.length + 1).padStart(3, "0")}`;
-    setItems([{ id: String(Date.now()), org: org.trim(), product, model, status: "ACTIVE", key }, ...items]);
-    setOrg("");
+    if (!org.trim() || !email.trim()) return;
+    setLoading(true);
+    try {
+      await fetch("/api/v1/licenses", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ org_name: org.trim(), pic_email: email.trim(), product_slug: slug, license_model: model })
+      });
+      setOrg(""); setEmail("");
+      await loadLicenses();
+    } finally { setLoading(false); }
   };
 
   return (
     <section className="space-y-6">
       <form onSubmit={handleAdd} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
         <h2 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <PlusCircle className="h-4 w-4 text-emerald-600" /> Terbitkan Lisensi / Klien Baru
+          <PlusCircle className="h-4 w-4 text-emerald-600" /> Terbitkan Lisensi Klien (PostgreSQL Lokal)
         </h2>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <input value={org} onChange={(e) => setOrg(e.target.value)} placeholder="Nama Sekolah / Usaha" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" />
-          <select value={product} onChange={(e) => setProduct(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <option>Raporin</option><option>Paparu POS</option><option>Tirta POS</option><option>Sakti SIMS</option>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <input value={org} onChange={(e) => setOrg(e.target.value)} placeholder="Nama Sekolah / Usaha" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" required />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Email PIC Klien" className="rounded-lg border border-slate-300 px-3 py-2 text-sm" required />
+          <select value={slug} onChange={(e) => setSlug(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <option value="raporin">Raporin</option>
+            <option value="paparu-pos">Paparu POS</option>
+            <option value="tirta-pos">Tirta POS</option>
+            <option value="sakti-sims">Sakti SIMS</option>
           </select>
           <select value={model} onChange={(e) => setModel(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <option>Langganan Tahunan</option><option>Jual Putus</option><option>Uji Coba (Trial)</option>
+            <option value="SUBSCRIPTION_ANNUAL">Langganan Tahunan</option>
+            <option value="ONE_TIME">Jual Putus</option>
+            <option value="TRIAL">Uji Coba (Trial)</option>
           </select>
         </div>
-        <button type="submit" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700">
-          Generate License Key
+        <button disabled={loading} type="submit" className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+          {loading ? "Menyimpan..." : "Generate & Simpan License Key"}
         </button>
       </form>
 
       <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm space-y-3">
         <h3 className="flex items-center gap-2 text-base font-bold text-slate-900">
-          <KeyRound className="h-4 w-4 text-slate-700" /> Daftar Klien & Kunci Lisensi Aktif
+          <KeyRound className="h-4 w-4 text-slate-700" /> Daftar Klien & Kunci Lisensi ({items.length})
         </h3>
         <div className="divide-y divide-slate-100">
+          {items.length === 0 && <p className="text-sm text-slate-500 py-4">Belum ada lisensi di database.</p>}
           {items.map((item) => (
             <div key={item.id} className="flex flex-col sm:flex-row sm:items-center justify-between py-3 gap-2">
               <div>
