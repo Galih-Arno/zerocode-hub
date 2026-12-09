@@ -1,5 +1,5 @@
-# CODEZERO HUB — SYSTEM ARCHITECTURE & PRODUCT BLUEPRINT
-**Brand:** CODEZERO | **Arsitektur:** 100% Serverless (Cloudflare Pages/Workers + Neon Postgres)
+# ZEROCODE HUB — SYSTEM ARCHITECTURE & PRODUCT BLUEPRINT
+**Brand:** ZEROCODE | **Arsitektur:** 100% Serverless (Cloudflare Pages/Workers + Neon Postgres)
 
 ## 1. Portofolio Produk Awal
 1. `paparu-pos` (**Paparu POS** — Cafe & Resto): Jual Putus (*One-Time*) + *Add-on* Maintenance/Cloud.
@@ -14,7 +14,7 @@
 4. **Zero Hardcoding:** Brand, harga, rekening, dan profil produk wajib dari database/konfigurasi.
 5. **Isolasi Repositori:** Tiap produk di direktori terpisah, terhubung via REST API standar.
 
-## 3. Skema Database Inti (`0001_init_codezero_hub.sql`)
+## 3. Skema Database Inti (`0001_init_zerocode_hub.sql`)
 - `products`: Katalog produk (`slug`, `name`, `category`, `tagline`, `description`, `demo_url`, `pricing_models`, `is_active`).
 - `organizations`: Profil klien (`code`, `name`, `org_type`, `pic_name`, `pic_phone`, `pic_email`, `city`).
 - `licenses_subscriptions`: Kendali lisensi (`organization_id`, `product_id`, `license_key`, `license_model`, `status`, `max_quota`, `valid_from`, `valid_until`, `maintenance_until`).

@@ -1,5 +1,5 @@
 {
-  "name": "codezero-hub",
+  "name": "zerocode-hub",
   "private": true,
   "workspaces": [
     "apps/*",

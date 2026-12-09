@@ -1,4 +1,4 @@
--- 0001_init_codezero_hub.sql
+-- 0001_init_zerocode_hub.sql
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 CREATE TABLE products (
@@ -90,7 +90,7 @@ CREATE TABLE product_releases (
     released_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Seed 4 Produk Awal CODEZERO
+-- Seed 4 Produk Awal ZEROCODE
 INSERT INTO products (slug, name, category, tagline, description, pricing_models) VALUES
 ('paparu-pos', 'Paparu POS', 'POS_FNB', 'Sistem Kasir Modern Cafe, Resto & Kedai Kopi', 'Aplikasi kasir cepat dengan manajemen meja, resep/stok bahan, struk termal, dan laporan laba rugi harian.', '[{"model":"ONE_TIME","label":"Lisensi Jual Putus"},{"model":"SUBSCRIPTION_ANNUAL","label":"Cloud & Maintenance Tahunan"}]'),
 ('tirta-pos', 'Tirta POS', 'POS_HOSPITALITY', 'Sistem Kasir & Billing Room Karaoke & Lounge', 'Pengelolaan durasi room otomatis, pemesanan F&B terintegrasi ke ruang karaoke, serta kontrol kasir anti-selisih.', '[{"model":"ONE_TIME","label":"Lisensi Jual Putus"},{"model":"SUBSCRIPTION_ANNUAL","label":"Cloud & Maintenance Tahunan"}]'),

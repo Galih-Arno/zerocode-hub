@@ -8,7 +8,7 @@ const app = new Hono<{ Bindings: Bindings }>();
 app.use("/api/*", cors());
 
 app.get("/api/health", (c) => {
-  return c.json({ ok: true, service: "codezero-hub-api", time: new Date().toISOString() });
+  return c.json({ ok: true, service: "zerocode-hub-api", time: new Date().toISOString() });
 });
 
 app.get("/api/v1/products", async (c) => {
