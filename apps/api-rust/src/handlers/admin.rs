@@ -107,3 +107,50 @@ pub async fn update_status(
 
     Ok(Json(json!({ "success": true })))
 }
+
+pub async fn create_product(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<CreateProductReq>,
+) -> Result<(StatusCode, Json<Value>), StatusCode> {
+    require_admin(&headers, &st.admin_secret)?;
+    let row = sqlx::query(
+        "INSERT INTO products (slug, name, category, tagline, description, demo_url, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, TRUE) RETURNING id"
+    )
+    .bind(&body.slug)
+    .bind(&body.name)
+    .bind(&body.category)
+    .bind(&body.tagline)
+    .bind(&body.description)
+    .bind(&body.demo_url)
+    .fetch_one(&st.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    Ok((StatusCode::CREATED, Json(json!({ "success": true, "id": row.get::<Uuid, _>("id") }))))
+}
+
+pub async fn update_product(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+    Json(body): Json<UpdateProductReq>,
+) -> Result<Json<Value>, StatusCode> {
+    require_admin(&headers, &st.admin_secret)?;
+    sqlx::query(
+        "UPDATE products SET name = $1, category = $2, tagline = $3, description = $4, demo_url = $5, is_active = $6 WHERE id = $7"
+    )
+    .bind(&body.name)
+    .bind(&body.category)
+    .bind(&body.tagline)
+    .bind(&body.description)
+    .bind(&body.demo_url)
+    .bind(body.is_active)
+    .bind(id)
+    .execute(&st.db)
+    .await
+    .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+
+    Ok(Json(json!({ "success": true })))
+}

@@ -30,7 +30,8 @@ async fn main() {
 
     let app = Router::new()
         .route("/api/health", get(handlers::public::health))
-        .route("/api/v1/products", get(handlers::public::list_products))
+        .route("/api/v1/products", get(handlers::public::list_products).post(handlers::admin::create_product))
+        .route("/api/v1/products/{id}", patch(handlers::admin::update_product))
         .route("/api/v1/license/verify", post(handlers::public::verify_license))
         .route("/api/v1/auth/login", post(handlers::admin::login))
         .route("/api/v1/licenses", get(handlers::admin::list_licenses).post(handlers::admin::create_license))

@@ -78,3 +78,23 @@ pub struct CreateInvoiceReq {
 pub struct PayInvoiceReq {
     pub payment_method: String,
 }
+
+#[derive(Deserialize)]
+pub struct CreateProductReq {
+    pub slug: String,
+    pub name: String,
+    pub category: String,
+    pub tagline: String,
+    pub description: String,
+    pub demo_url: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct UpdateProductReq {
+    pub name: String,
+    pub category: String,
+    pub tagline: String,
+    pub description: String,
+    pub demo_url: Option<String>,
+    pub is_active: bool,
+}
