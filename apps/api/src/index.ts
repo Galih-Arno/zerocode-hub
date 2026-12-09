@@ -2,13 +2,68 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { runQuery } from "./db";
 
-type Bindings = { DATABASE_URL: string };
-const app = new Hono<{ Bindings: Bindings }>();
+type Bindings = {
+  DATABASE_URL: string;
+  ADMIN_EMAIL?: string;
+  ADMIN_PASSWORD?: string;
+  ADMIN_SECRET?: string;
+};
 
+const app = new Hono<{ Bindings: Bindings }>();
 app.use("/api/*", cors());
 
+async function signToken(payload: string, secret: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(payload));
+  const hex = Array.from(new Uint8Array(sig)).map((b) => b.toString(16).padStart(2, "0")).join("");
+  return `${btoa(payload)}.${hex}`;
+}
+
+async function verifyToken(token: string, secret: string): Promise<boolean> {
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  try {
+    const payload = atob(parts[0]);
+    const data = JSON.parse(payload) as { exp: number };
+    if (!data.exp || Date.now() > data.exp) return false;
+    const expected = await signToken(payload, secret);
+    return expected === token;
+  } catch {
+    return false;
+  }
+}
+
+async function isAuthorized(c: any): Promise<boolean> {
+  const auth = c.req.header("Authorization") || "";
+  if (!auth.startsWith("Bearer ")) return false;
+  const secret = c.env.ADMIN_SECRET || "zc-studio-secret-key-2026";
+  return verifyToken(auth.slice(7).trim(), secret);
+}
+
 app.get("/api/health", (c) => {
-  return c.json({ ok: true, service: "zerocode-hub-api", mode: c.env.DATABASE_URL.includes("neon.tech") ? "neon-cloud" : "local-pg" });
+  return c.json({
+    ok: true,
+    service: "zerocode-hub-api",
+    mode: c.env.DATABASE_URL.includes("neon.tech") ? "neon-cloud" : "local-pg",
+  });
+});
+
+app.post("/api/v1/auth/login", async (c) => {
+  const { email, password } = await c.req.json<{ email: string; password: string }>();
+  const validEmail = c.env.ADMIN_EMAIL || "admin@zerocode.id";
+  const validPass = c.env.ADMIN_PASSWORD || "zerocode2026";
+  const secret = c.env.ADMIN_SECRET || "zc-studio-secret-key-2026";
+
+  if (email?.trim().toLowerCase() !== validEmail.toLowerCase() || password !== validPass) {
+    return c.json({ success: false, message: "Email atau kata sandi admin salah" }, 401);
+  }
+
+  const payload = JSON.stringify({ email: validEmail, exp: Date.now() + 24 * 60 * 60 * 1000 });
+  const token = await signToken(payload, secret);
+  return c.json({ success: true, token, email: validEmail });
 });
 
 app.get("/api/v1/products", async (c) => {
@@ -20,6 +75,7 @@ app.get("/api/v1/products", async (c) => {
 });
 
 app.get("/api/v1/licenses", async (c) => {
+  if (!(await isAuthorized(c))) return c.json({ success: false, message: "Sesi tidak valid" }, 401);
   const rows = await runQuery(
     c.env.DATABASE_URL,
     `SELECT l.id, o.name AS org, p.name AS product, p.slug AS product_slug,
@@ -33,6 +89,7 @@ app.get("/api/v1/licenses", async (c) => {
 });
 
 app.post("/api/v1/licenses", async (c) => {
+  if (!(await isAuthorized(c))) return c.json({ success: false, message: "Sesi tidak valid" }, 401);
   const body = await c.req.json<{
     org_name: string; org_type?: string; pic_name?: string;
     pic_phone?: string; pic_email: string; product_slug: string; license_model: string;
@@ -62,6 +119,17 @@ app.post("/api/v1/licenses", async (c) => {
     [orgRows[0].id, prod[0].id, licenseKey, body.license_model]
   );
   return c.json({ success: true, data: licRows[0] }, 201);
+});
+
+app.patch("/api/v1/licenses/:id/status", async (c) => {
+  if (!(await isAuthorized(c))) return c.json({ success: false, message: "Sesi tidak valid" }, 401);
+  const id = c.req.param("id");
+  const { status } = await c.req.json<{ status: string }>();
+  if (!["ACTIVE", "SUSPENDED", "REVOKED"].includes(status)) {
+    return c.json({ success: false, message: "Status tidak valid" }, 400);
+  }
+  await runQuery(c.env.DATABASE_URL, "UPDATE licenses_subscriptions SET status = $1 WHERE id = $2", [status, id]);
+  return c.json({ success: true });
 });
 
 app.post("/api/v1/license/verify", async (c) => {

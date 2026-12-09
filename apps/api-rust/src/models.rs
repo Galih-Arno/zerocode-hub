@@ -49,3 +49,32 @@ pub struct LoginReq {
     pub email: String,
     pub password: String,
 }
+
+#[derive(Serialize, FromRow)]
+pub struct InvoiceRow {
+    pub id: Uuid,
+    pub invoice_number: String,
+    pub org: String,
+    pub transaction_type: String,
+    pub items: Value,
+    pub total_amount: f64,
+    pub status: String,
+    pub payment_method: Option<String>,
+    pub due_date: chrono::NaiveDate,
+    pub paid_at: Option<DateTime<Utc>>,
+}
+
+#[derive(Deserialize)]
+pub struct CreateInvoiceReq {
+    pub org_name: String,
+    pub pic_email: String,
+    pub transaction_type: String,
+    pub description: String,
+    pub total_amount: f64,
+    pub due_days: Option<i64>,
+}
+
+#[derive(Deserialize)]
+pub struct PayInvoiceReq {
+    pub payment_method: String,
+}

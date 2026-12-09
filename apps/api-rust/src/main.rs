@@ -35,6 +35,8 @@ async fn main() {
         .route("/api/v1/auth/login", post(handlers::admin::login))
         .route("/api/v1/licenses", get(handlers::admin::list_licenses).post(handlers::admin::create_license))
         .route("/api/v1/licenses/{id}/status", patch(handlers::admin::update_status))
+        .route("/api/v1/invoices", get(handlers::invoices::list_invoices).post(handlers::invoices::create_invoice))
+        .route("/api/v1/invoices/{id}/pay", patch(handlers::invoices::mark_paid))
         .layer(CorsLayer::permissive())
         .with_state(app_state);
 
