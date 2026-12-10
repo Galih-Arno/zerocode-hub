@@ -1,15 +1,16 @@
 import { useEffect, useState } from "react";
-import { Terminal, Sparkles, ShieldCheck, FileSpreadsheet } from "lucide-react";
+import { Terminal, Sparkles, Lock, ArrowLeft } from "lucide-react";
 import { CatalogView, Product } from "./features/catalog/CatalogView";
 import { AdminPanel } from "./features/admin/AdminPanel";
-import { InvoicePrintView } from "./features/print/InvoicePrintView";
-
-type Tab = "catalog" | "admin" | "invoice";
 
 export function App() {
-  const [tab, setTab] = useState<Tab>("catalog");
+  const [path, setPath] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>([]);
-  const [selectedProduct, setSelectedProduct] = useState<string>("Raporin — E-Raport Multi-Sekolah");
+
+  const navigate = (to: string) => {
+    window.history.pushState({}, "", to);
+    setPath(window.location.pathname);
+  };
 
   const fetchProducts = () => {
     fetch("/api/v1/products")
@@ -18,13 +19,20 @@ export function App() {
       .catch(() => {});
   };
 
-  useEffect(() => { fetchProducts(); }, []);
+  useEffect(() => {
+    fetchProducts();
+    const onPop = () => setPath(window.location.pathname);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const isStudio = path.startsWith("/studio");
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-500 selection:text-white">
-      <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/80 backdrop-blur-xl transition-all">
+      <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
         <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
-          <button onClick={() => setTab("catalog")} className="flex items-center gap-3 group text-left">
+          <button onClick={() => navigate("/")} className="flex items-center gap-3 group text-left">
             <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-700 flex items-center justify-center text-white shadow-md shadow-emerald-950/15 group-hover:scale-105 transition-transform">
               <Terminal className="h-5 w-5 text-emerald-300" />
             </div>
@@ -32,60 +40,54 @@ export function App() {
               <span className="font-black tracking-tight text-lg text-slate-950 block leading-none">
                 ZEROCODE<span className="text-emerald-600">.</span>
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">Software Studio</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+                {isStudio ? "Internal Control Plane" : "Software Studio"}
+              </span>
             </div>
           </button>
 
-          <nav className="flex items-center gap-1.5 sm:gap-2 bg-slate-100/90 p-1 rounded-xl border border-slate-200/70">
+          {isStudio ? (
             <button
-              onClick={() => setTab("catalog")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-all duration-200 ${
-                tab === "catalog" ? "bg-slate-950 text-white shadow-sm" : "text-slate-600 hover:text-slate-950 hover:bg-white/60"
-              }`}
+              onClick={() => navigate("/")}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
             >
-              <Sparkles className="h-3.5 w-3.5 text-emerald-400" /> Katalog Produk
+              <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Etalase Publik
             </button>
-            <button
-              onClick={() => setTab("admin")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-all duration-200 ${
-                tab === "admin" ? "bg-slate-950 text-white shadow-sm" : "text-slate-600 hover:text-slate-950 hover:bg-white/60"
-              }`}
-            >
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Studio Admin
-            </button>
-            <button
-              onClick={() => setTab("invoice")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-semibold transition-all duration-200 ${
-                tab === "invoice" ? "bg-slate-950 text-white shadow-sm" : "text-slate-600 hover:text-slate-950 hover:bg-white/60"
-              }`}
-            >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" /> Invoice A4
-            </button>
-          </nav>
+          ) : (
+            <div className="flex items-center gap-2">
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-xs font-bold text-emerald-700">
+                <Sparkles className="h-3.5 w-3.5" /> Katalog Resmi 2026
+              </span>
+            </div>
+          )}
         </div>
       </header>
 
       <main className="flex-1 w-full">
-        {tab === "catalog" && (
+        {isStudio ? (
+          <AdminPanel products={products} onProductsUpdated={fetchProducts} />
+        ) : (
           <CatalogView
             products={products}
-            onSelectInvoice={(name) => {
-              setSelectedProduct(name);
-              setTab("invoice");
+            onOpenStudioInvoice={(productName) => {
+              navigate(`/studio?tab=invoice&product=${encodeURIComponent(productName)}`);
             }}
           />
-        )}
-        {tab === "admin" && <AdminPanel products={products} onProductsUpdated={fetchProducts} />}
-        {tab === "invoice" && (
-          <div className="w-full px-4 sm:px-8 lg:px-12 py-8 animate-fade-up">
-            <InvoicePrintView defaultProduct={selectedProduct} />
-          </div>
         )}
       </main>
 
       <footer className="no-print w-full border-t border-slate-200 bg-white py-6 px-4 sm:px-8 lg:px-12 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
         <p className="font-medium text-slate-700">© 2026 ZEROCODE Software Studio — Ekosistem Perangkat Lunak & Layanan Digital Indonesia</p>
-        <p>Powered by Rust Axum Engine • Lisensi On-Premise & Cloud SaaS</p>
+        <div className="flex items-center gap-3">
+          <span>Powered by Rust Axum Engine</span>
+          <button
+            onClick={() => navigate(isStudio ? "/" : "/studio")}
+            title={isStudio ? "Etalase Publik" : "Akses Studio Internal"}
+            className="text-slate-300 hover:text-slate-600 transition-colors"
+          >
+            <Lock className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </footer>
     </div>
   );

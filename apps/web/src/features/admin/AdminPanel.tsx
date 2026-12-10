@@ -4,6 +4,8 @@ import {
   Building2, CheckCircle2, Ban, Search, Sparkles
 } from "lucide-react";
 import { Product } from "../catalog/CatalogView";
+import { InvoicePrintView } from "../print/InvoicePrintView";
+import { FileSpreadsheet } from "lucide-react";
 
 interface LicenseRow {
   id: string;
@@ -28,7 +30,11 @@ export function AdminPanel({
   const [showPass, setShowPass] = useState(false);
   const [err, setErr] = useState("");
 
-  const [subTab, setSubTab] = useState<"licenses" | "products">("licenses");
+  const params = new URLSearchParams(window.location.search);
+  const initialTab = params.get("tab") === "invoice" ? "invoice" : "licenses";
+  const initialProd = params.get("product") || "Raporin";
+  const [subTab, setSubTab] = useState<"licenses" | "products" | "invoice">(initialTab);
+  const [invoiceProduct] = useState<string>(initialProd);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [search, setSearch] = useState("");
 
@@ -249,9 +255,19 @@ export function AdminPanel({
         >
           <Package className="h-4 w-4" /> Manajemen Produk Jual ({products.length})
         </button>
+        <button
+          onClick={() => setSubTab("invoice")}
+          className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
+            subTab === "invoice" ? "bg-slate-950 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+          }`}
+        >
+          <FileSpreadsheet className="h-4 w-4" /> Invoice A4 & Tagihan
+        </button>
       </div>
 
-      {subTab === "licenses" ? (
+      {subTab === "invoice" ? (
+        <InvoicePrintView defaultProduct={invoiceProduct} />
+      ) : subTab === "licenses" ? (
         <div className="space-y-6">
           <form onSubmit={handleCreateLicense} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
             <input required placeholder="Nama Institusi / Klien" value={orgName} onChange={(e) => setOrgName(e.target.value)} className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />

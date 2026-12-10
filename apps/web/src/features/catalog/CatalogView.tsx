@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowUpRight, Layers, CheckCircle2, Sparkles, X, ExternalLink, Shield } from "lucide-react";
+import { ArrowUpRight, Layers, CheckCircle2, Sparkles, X, ExternalLink, Shield, Send } from "lucide-react";
 
 export interface Product {
   id: string;
@@ -13,16 +13,32 @@ export interface Product {
 
 export function CatalogView({
   products,
-  onSelectInvoice,
+  onOpenStudioInvoice,
 }: {
   products: Product[];
-  onSelectInvoice: (productName: string) => void;
+  onOpenStudioInvoice: (productName: string) => void;
 }) {
   const [filter, setFilter] = useState<string>("ALL");
   const [detail, setDetail] = useState<Product | null>(null);
+  const [quoteProduct, setQuoteProduct] = useState<Product | null>(null);
+  const [orgName, setOrgName] = useState("");
+  const [picName, setPicName] = useState("");
+  const [picContact, setPicContact] = useState("");
+  const [planType, setPlanType] = useState("Cloud SaaS Tahunan");
+  const [quoteSent, setQuoteSent] = useState(false);
 
   const categories = ["ALL", ...Array.from(new Set(products.map((p) => p.category)))];
   const visible = filter === "ALL" ? products : products.filter((p) => p.category === filter);
+
+  const handleRequestQuote = (prod: Product) => {
+    const isAdminLoggedIn = Boolean(localStorage.getItem("zc_admin_token"));
+    if (isAdminLoggedIn) {
+      onOpenStudioInvoice(prod.name);
+      return;
+    }
+    setQuoteProduct(prod);
+    setQuoteSent(false);
+  };
 
   return (
     <div className="w-full space-y-10 pb-16">
@@ -48,7 +64,7 @@ export function CatalogView({
 
           <div className="lg:col-span-4 grid grid-cols-2 gap-3">
             {[
-              { label: "Produk Aktif", val: `${products.length || 5} Solusi` },
+              { label: "Produk Aktif", val: `${products.length || 4} Solusi` },
               { label: "Arsitektur", val: "Offline & Cloud" },
               { label: "Skema Lisensi", val: "Perpetual / SaaS" },
               { label: "Dukungan Teknis", val: "SLA Terjamin" },
@@ -66,7 +82,7 @@ export function CatalogView({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-slate-900">Portofolio Produk Komersial</h2>
-            <p className="text-sm text-slate-500">Pilih solusi perangkat lunak untuk melihat spesifikasi atau menerbitkan penawaran harga resmi.</p>
+            <p className="text-sm text-slate-500">Pilih solusi perangkat lunak untuk melihat spesifikasi atau mengajukan penawaran resmi.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
@@ -120,10 +136,10 @@ export function CatalogView({
                   Detail
                 </button>
                 <button
-                  onClick={() => onSelectInvoice(p.name)}
+                  onClick={() => handleRequestQuote(p)}
                   className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2.5 text-xs font-bold text-white hover:bg-emerald-600 transition-colors"
                 >
-                  Buat Penawaran <ArrowUpRight className="h-4 w-4" />
+                  Ajukan Penawaran <ArrowUpRight className="h-4 w-4" />
                 </button>
               </div>
             </article>
@@ -131,6 +147,7 @@ export function CatalogView({
         </div>
       </section>
 
+      {/* Modal Detail Produk */}
       {detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
           <div className="animate-fade-up w-full max-w-xl rounded-2xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
@@ -160,15 +177,79 @@ export function CatalogView({
               )}
               <button
                 onClick={() => {
-                  const n = detail.name;
+                  const target = detail;
                   setDetail(null);
-                  onSelectInvoice(n);
+                  handleRequestQuote(target);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
               >
-                Terbitkan Invoice Produk Ini <ArrowUpRight className="h-4 w-4" />
+                Ajukan Penawaran Produk Ini <ArrowUpRight className="h-4 w-4" />
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal Permintaan Penawaran Publik */}
+      {quoteProduct && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+          <div className="animate-fade-up w-full max-w-lg rounded-2xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-200 space-y-5">
+            <div className="flex items-start justify-between">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-emerald-600">Permintaan Penawaran Resmi</span>
+                <h3 className="text-xl font-black text-slate-950 mt-0.5">{quoteProduct.name}</h3>
+              </div>
+              <button onClick={() => setQuoteProduct(null)} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {quoteSent ? (
+              <div className="rounded-xl bg-emerald-50 border border-emerald-200 p-5 text-center space-y-2">
+                <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto" />
+                <p className="font-bold text-slate-900">Permintaan Penawaran Tercatat</p>
+                <p className="text-xs text-slate-600">
+                  Tim ZEROCODE akan mengirimkan proposal harga & akses demo <strong>{quoteProduct.name}</strong> ({planType}) untuk <strong>{orgName}</strong> ke kontak <strong>{picContact}</strong>.
+                </p>
+                <button onClick={() => setQuoteProduct(null)} className="mt-3 rounded-xl bg-slate-950 px-5 py-2 text-xs font-bold text-white">
+                  Selesai
+                </button>
+              </div>
+            ) : (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  setQuoteSent(true);
+                }}
+                className="space-y-3.5"
+              >
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah / Usaha / Perusahaan</label>
+                  <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Contoh: SMK PGRI Pasir Sakti / Kopi Senja" className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+                </div>
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Nama PIC</label>
+                    <input required value={picName} onChange={(e) => setPicName(e.target.value)} placeholder="Nama penanggung jawab" className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">No. WhatsApp / Email</label>
+                    <input required value={picContact} onChange={(e) => setPicContact(e.target.value)} placeholder="0812... / email@..." className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+                  </div>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Pilihan Skema Lisensi</label>
+                  <select value={planType} onChange={(e) => setPlanType(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+                    <option value="Cloud SaaS Tahunan">Cloud SaaS Tahunan (Terima Beres + Server)</option>
+                    <option value="Jual Putus On-Premise">Jual Putus On-Premise (Instalasi Server Lokal)</option>
+                    <option value="Uji Coba / Demo Sandbox">Uji Coba / Demo Sandbox</option>
+                  </select>
+                </div>
+                <button type="submit" className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-slate-950 py-3 text-sm font-bold text-white hover:bg-emerald-600 transition-colors">
+                  <Send className="h-4 w-4" /> Kirim Permintaan Penawaran
+                </button>
+              </form>
+            )}
           </div>
         </div>
       )}

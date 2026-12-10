@@ -1,3 +1,4 @@
+use crate::models::{CreateProductReq, UpdateProductReq};
 use axum::{extract::{Path, State}, http::{HeaderMap, StatusCode}, Json};
 use chrono::Utc;
 use serde_json::{json, Value};
