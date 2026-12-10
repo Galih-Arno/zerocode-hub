@@ -20,6 +20,11 @@ async fn main() {
         .await
         .expect("Gagal terhubung ke PostgreSQL");
 
+    sqlx::raw_sql(include_str!("init_quotations.sql"))
+        .execute(&pool)
+        .await
+        .expect("Gagal inisialisasi tabel quotations");
+
     let app_state = AppState {
         db: pool,
         is_neon: db_url.contains("neon.tech"),
@@ -38,6 +43,8 @@ async fn main() {
         .route("/api/v1/licenses/{id}/status", patch(handlers::admin::update_status))
         .route("/api/v1/invoices", get(handlers::invoices::list_invoices).post(handlers::invoices::create_invoice))
         .route("/api/v1/invoices/{id}/pay", patch(handlers::invoices::mark_paid))
+        .route("/api/v1/quotations", get(handlers::quotations::list_quotations).post(handlers::quotations::submit_quotation))
+        .route("/api/v1/quotations/{id}/status", patch(handlers::quotations::update_quotation_status))
         .layer(CorsLayer::permissive())
         .with_state(app_state);
 

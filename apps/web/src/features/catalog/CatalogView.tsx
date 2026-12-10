@@ -25,7 +25,9 @@ export function CatalogView({
   const [picName, setPicName] = useState("");
   const [picContact, setPicContact] = useState("");
   const [planType, setPlanType] = useState("Cloud SaaS Tahunan");
-  const [quoteSent, setQuoteSent] = useState(false);
+  const [notes, setNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [quoteTicket, setQuoteTicket] = useState<string | null>(null);
 
   const categories = ["ALL", ...Array.from(new Set(products.map((p) => p.category)))];
   const visible = filter === "ALL" ? products : products.filter((p) => p.category === filter);
@@ -37,12 +39,39 @@ export function CatalogView({
       return;
     }
     setQuoteProduct(prod);
-    setQuoteSent(false);
+    setQuoteTicket(null);
+    setNotes("");
+  };
+
+  const handleSubmitQuotation = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quoteProduct) return;
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/v1/quotations", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          org_name: orgName,
+          pic_name: picName,
+          pic_contact: picContact,
+          product_slug: quoteProduct.slug,
+          product_name: quoteProduct.name,
+          plan_type: planType,
+          notes,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success) {
+        setQuoteTicket(json.data.quote_number);
+      }
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="w-full space-y-12 pb-16">
-      {/* HERO SECTION: CRT PHOSPHOR TERMINAL */}
       <section className="relative w-full overflow-hidden bg-[#0f1412] crt-grid text-[#f6f3eb] py-14 sm:py-20 px-4 sm:px-8 lg:px-12 border-b-2 border-[#1c2420]">
         <div className="relative w-full max-w-7xl mx-auto grid lg:grid-cols-12 gap-8 items-center animate-fade-up">
           <div className="lg:col-span-8 space-y-5">
@@ -83,7 +112,6 @@ export function CatalogView({
         </div>
       </section>
 
-      {/* KATALOG PRODUK */}
       <section className="w-full px-4 sm:px-8 lg:px-12 space-y-7">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-[#1c2420]/15 pb-4">
           <div>
@@ -159,7 +187,6 @@ export function CatalogView({
         </div>
       </section>
 
-      {/* MODAL DETAIL SPESIFIKASI */}
       {detail && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f1412]/70 backdrop-blur-xs p-4">
           <div className="animate-fade-up w-full max-w-xl rounded-xl border-2 border-[#1c2420] bg-[#fffdf9] p-6 sm:p-8 shadow-[8px_8px_0px_#1c2420] space-y-5">
@@ -204,7 +231,6 @@ export function CatalogView({
         </div>
       )}
 
-      {/* MODAL PENAWARAN PUBLIK */}
       {quoteProduct && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f1412]/70 backdrop-blur-xs p-4">
           <div className="animate-fade-up w-full max-w-lg rounded-xl border-2 border-[#1c2420] bg-[#fffdf9] p-6 sm:p-8 shadow-[8px_8px_0px_#1c2420] space-y-5">
@@ -218,25 +244,22 @@ export function CatalogView({
               </button>
             </div>
 
-            {quoteSent ? (
-              <div className="rounded-lg bg-emerald-50 border-2 border-[#1c2420] p-5 text-center space-y-2">
-                <CheckCircle2 className="h-8 w-8 text-emerald-600 mx-auto" />
-                <p className="font-display font-bold text-[#161d1a]">Permintaan Penawaran Tercatat</p>
-                <p className="text-xs text-slate-700">
-                  Tim ZEROCODE akan mengirimkan proposal harga &amp; akses demo <strong>{quoteProduct.name}</strong> ({planType}) untuk <strong>{orgName}</strong> ke <strong>{picContact}</strong>.
+            {quoteTicket ? (
+              <div className="rounded-lg bg-emerald-50 border-2 border-[#1c2420] p-5 text-center space-y-2.5">
+                <CheckCircle2 className="h-9 w-9 text-emerald-600 mx-auto" />
+                <div className="inline-block rounded bg-[#0f1412] px-3 py-1 font-mono-code text-xs font-bold text-amber-300">
+                  TIKET: {quoteTicket}
+                </div>
+                <p className="font-display font-bold text-[#161d1a]">Permintaan Penawaran Tersimpan</p>
+                <p className="text-xs text-slate-700 leading-relaxed">
+                  Tim ZEROCODE telah menerima tiket <strong>{quoteTicket}</strong> untuk <strong>{quoteProduct.name}</strong> ({planType}) atas nama <strong>{orgName}</strong> dan akan segera menghubungi <strong>{picContact}</strong>.
                 </p>
-                <button onClick={() => setQuoteProduct(null)} className="retro-btn mt-3 rounded-lg bg-[#0f1412] px-5 py-2 font-mono-code text-xs font-bold text-white">
-                  SELESAI
+                <button onClick={() => setQuoteProduct(null)} className="retro-btn mt-2 rounded-lg bg-[#0f1412] px-5 py-2 font-mono-code text-xs font-bold text-white">
+                  TUTUP
                 </button>
               </div>
             ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  setQuoteSent(true);
-                }}
-                className="space-y-3.5"
-              >
+              <form onSubmit={handleSubmitQuotation} className="space-y-3.5">
                 <div>
                   <label className="block font-mono-code text-xs font-bold text-[#161d1a] mb-1">NAMA INSTANSI / SEKOLAH / USAHA</label>
                   <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Contoh: SMK PGRI Pasir Sakti / Kopi Senja" className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2 text-sm" />
@@ -259,8 +282,12 @@ export function CatalogView({
                     <option value="Uji Coba / Demo Sandbox">Uji Coba / Demo Sandbox</option>
                   </select>
                 </div>
-                <button type="submit" className="retro-btn w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f1412] py-2.5 text-sm font-bold text-white hover:bg-emerald-600">
-                  <Send className="h-4 w-4 text-amber-300" /> Kirim Permintaan Penawaran
+                <div>
+                  <label className="block font-mono-code text-xs font-bold text-[#161d1a] mb-1">CATATAN KEBUTUHAN (OPSIONAL)</label>
+                  <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Jumlah siswa / cabang kasir / target implementasi" className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2 text-sm" />
+                </div>
+                <button disabled={submitting} type="submit" className="retro-btn w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#0f1412] py-2.5 text-sm font-bold text-white hover:bg-emerald-600 disabled:opacity-50">
+                  <Send className="h-4 w-4 text-amber-300" /> {submitting ? "Mengirim..." : "Kirim Permintaan Penawaran"}
                 </button>
               </form>
             )}

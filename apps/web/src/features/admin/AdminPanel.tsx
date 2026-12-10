@@ -7,6 +7,20 @@ import { Product } from "../catalog/CatalogView";
 import { InvoicePrintView } from "../print/InvoicePrintView";
 import { FileSpreadsheet } from "lucide-react";
 
+interface QuotationRow {
+  id: string;
+  quote_number: string;
+  org_name: string;
+  pic_name: string;
+  pic_contact: string;
+  product_slug: string;
+  product_name: string;
+  plan_type: string;
+  notes?: string;
+  status: string;
+  created_at: string;
+}
+
 interface LicenseRow {
   id: string;
   license_key: string;
@@ -33,7 +47,8 @@ export function AdminPanel({
   const params = new URLSearchParams(window.location.search);
   const initialTab = params.get("tab") === "invoice" ? "invoice" : "licenses";
   const initialProd = params.get("product") || "Raporin";
-  const [subTab, setSubTab] = useState<"licenses" | "products" | "invoice">(initialTab);
+  const [subTab, setSubTab] = useState<"licenses" | "quotations" | "products" | "invoice">(initialTab);
+  const [quotations, setQuotations] = useState<QuotationRow[]>([]);
   const [invoiceProduct] = useState<string>(initialProd);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [search, setSearch] = useState("");
@@ -59,6 +74,11 @@ export function AdminPanel({
     }
     const json = await res.json();
     if (json.success) setLicenses(json.data);
+    const qRes = await fetch("/api/v1/quotations", { headers: { Authorization: `Bearer ${t}` } });
+    if (qRes.ok) {
+      const qJson = await qRes.json();
+      if (qJson.success) setQuotations(qJson.data);
+    }
   };
 
   useEffect(() => {
@@ -161,7 +181,7 @@ export function AdminPanel({
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -174,7 +194,7 @@ export function AdminPanel({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Masukkan kata sandi (.env)"
-                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 pr-10 text-sm focus:border-emerald-500 focus:outline-none"
+                className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 pr-10 text-sm focus:border-emerald-500 focus:outline-none"
               />
               <button
                 type="button"
@@ -213,7 +233,7 @@ export function AdminPanel({
         </div>
         <button
           onClick={() => { localStorage.removeItem("zc_admin_token"); setToken(""); }}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#1c2420] bg-white bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors"
         >
           <LogOut className="h-3.5 w-3.5" /> Keluar Sesi
         </button>
@@ -226,7 +246,7 @@ export function AdminPanel({
           { label: "Lisensi Status Aktif", val: activeCount, icon: CheckCircle2, color: "text-indigo-600 bg-indigo-50" },
           { label: "Institusi Klien", val: new Set(licenses.map((l) => l.org)).size, icon: Building2, color: "text-amber-600 bg-amber-50" },
         ].map((kpi, i) => (
-          <div key={i} className="rounded-2xl border border-slate-200 bg-white p-5 flex items-center justify-between shadow-sm">
+          <div key={i} className="retro-card rounded-xl p-5 flex items-center justify-between shadow-sm">
             <div>
               <p className="text-xs font-semibold text-slate-500">{kpi.label}</p>
               <p className="text-2xl font-black text-slate-950 mt-1">{kpi.val}</p>
@@ -242,7 +262,7 @@ export function AdminPanel({
         <button
           onClick={() => setSubTab("licenses")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-            subTab === "licenses" ? "bg-slate-950 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            subTab === "licenses" ? "bg-[#0f1412] text-emerald-300 border border-[#1c2420] shadow-[2px_2px_0px_#059669]" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
           }`}
         >
           <KeyRound className="h-4 w-4" /> Manajemen Lisensi & Klien
@@ -250,7 +270,17 @@ export function AdminPanel({
         <button
           onClick={() => setSubTab("products")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-            subTab === "products" ? "bg-slate-950 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            subTab === "products" ? "bg-[#0f1412] text-emerald-300 border border-[#1c2420] shadow-[2px_2px_0px_#059669]" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+          }`}
+        >
+          <Sparkles className="h-4 w-4 text-amber-400" /> Penawaran Masuk ({quotations.filter((q) => q.status === "NEW").length} Baru)
+        </button>
+        <button
+          onClick={() => setSubTab("products")}
+          className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+            subTab === "products"
+              ? "bg-[#0f1412] text-emerald-300 border border-[#1c2420] shadow-[2px_2px_0px_#059669]"
+              : "retro-card rounded-xl text-slate-700 hover:bg-slate-50"
           }`}
         >
           <Package className="h-4 w-4" /> Manajemen Produk Jual ({products.length})
@@ -258,7 +288,7 @@ export function AdminPanel({
         <button
           onClick={() => setSubTab("invoice")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-            subTab === "invoice" ? "bg-slate-950 text-white" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            subTab === "invoice" ? "bg-[#0f1412] text-emerald-300 border border-[#1c2420] shadow-[2px_2px_0px_#059669]" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
           }`}
         >
           <FileSpreadsheet className="h-4 w-4" /> Invoice A4 & Tagihan
@@ -269,15 +299,15 @@ export function AdminPanel({
         <InvoicePrintView defaultProduct={invoiceProduct} />
       ) : subTab === "licenses" ? (
         <div className="space-y-6">
-          <form onSubmit={handleCreateLicense} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <input required placeholder="Nama Institusi / Klien" value={orgName} onChange={(e) => setOrgName(e.target.value)} className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <input required type="email" placeholder="Email PIC Klien" value={picEmail} onChange={(e) => setPicEmail(e.target.value)} className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <select value={productSlug} onChange={(e) => setProductSlug(e.target.value)} className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+          <form onSubmit={handleCreateLicense} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 retro-card rounded-xl p-5 shadow-sm">
+            <input required placeholder="Nama Institusi / Klien" value={orgName} onChange={(e) => setOrgName(e.target.value)} className="rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm" />
+            <input required type="email" placeholder="Email PIC Klien" value={picEmail} onChange={(e) => setPicEmail(e.target.value)} className="rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm" />
+            <select value={productSlug} onChange={(e) => setProductSlug(e.target.value)} className="rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm bg-white">
               {products.map((p) => (
                 <option key={p.id} value={p.slug}>{p.name}</option>
               ))}
             </select>
-            <select value={licenseType} onChange={(e) => setLicenseType(e.target.value)} className="rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+            <select value={licenseType} onChange={(e) => setLicenseType(e.target.value)} className="rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm bg-white">
               <option value="SAAS_SUBSCRIPTION">Langganan SaaS</option>
               <option value="PERPETUAL_ONPREMISE">Jual Putus (On-Premise)</option>
             </select>
@@ -286,7 +316,7 @@ export function AdminPanel({
             </button>
           </form>
 
-          <div className="rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
+          <div className="retro-card rounded-xl shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-3">
               <div className="relative w-full max-w-sm">
                 <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
@@ -314,7 +344,7 @@ export function AdminPanel({
                 <tbody className="divide-y divide-slate-100">
                   {filteredLicenses.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-5 py-3.5 font-mono text-xs font-bold text-slate-800">{item.license_key}</td>
+                      <td className="px-5 py-3.5 font-mono-code text-xs font-bold text-slate-800">{item.license_key}</td>
                       <td className="px-5 py-3.5 font-semibold text-slate-900">{item.org}</td>
                       <td className="px-5 py-3.5 text-slate-700">{item.product}</td>
                       <td className="px-5 py-3.5 text-xs text-slate-500">{item.license_type}</td>
@@ -343,19 +373,19 @@ export function AdminPanel({
         </div>
       ) : (
         <div className="grid lg:grid-cols-12 gap-6">
-          <form onSubmit={handleCreateProduct} className="lg:col-span-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm space-y-4 h-fit">
+          <form onSubmit={handleCreateProduct} className="lg:col-span-4 retro-card rounded-xl p-6 shadow-sm space-y-4 h-fit">
             <h3 className="font-extrabold text-base text-slate-950">Tambah Produk Baru ke Katalog</h3>
-            <input required placeholder="Slug unik (mis: rapor-smk)" value={pSlug} onChange={(e) => setPSlug(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <input required placeholder="Nama Produk Komersial" value={pName} onChange={(e) => setPName(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <select value={pCat} onChange={(e) => setPCat(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm bg-white">
+            <input required placeholder="Slug unik (mis: rapor-smk)" value={pSlug} onChange={(e) => setPSlug(e.target.value)} className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm" />
+            <input required placeholder="Nama Produk Komersial" value={pName} onChange={(e) => setPName(e.target.value)} className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm" />
+            <select value={pCat} onChange={(e) => setPCat(e.target.value)} className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm bg-white">
               <option value="EDTECH_SAAS">EDTECH_SAAS (Pendidikan & Sekolah)</option>
               <option value="POS_FNB">POS_FNB (Kasir Resto & Cafe)</option>
               <option value="POS_HOSPITALITY">POS_HOSPITALITY (Karaoke & Lounge)</option>
               <option value="ENTERPRISE_ERP">ENTERPRISE_ERP (Bisnis & Perusahaan)</option>
             </select>
-            <input required placeholder="Tagline singkat produk" value={pTagline} onChange={(e) => setPTagline(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <textarea required rows={3} placeholder="Deskripsi nilai jual & fitur utama produk..." value={pDesc} onChange={(e) => setPDesc(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
-            <input placeholder="URL Live Demo (opsional)" value={pDemo} onChange={(e) => setPDemo(e.target.value)} className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm" />
+            <input required placeholder="Tagline singkat produk" value={pTagline} onChange={(e) => setPTagline(e.target.value)} className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm" />
+            <textarea required rows={3} placeholder="Deskripsi nilai jual & fitur utama produk..." value={pDesc} onChange={(e) => setPDesc(e.target.value)} className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm" />
+            <input placeholder="URL Live Demo (opsional)" value={pDemo} onChange={(e) => setPDemo(e.target.value)} className="w-full rounded-lg border-2 border-[#1c2420] bg-white px-3.5 py-2.5 text-sm" />
             <button type="submit" className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-950 py-3 text-sm font-bold text-white hover:bg-emerald-600 transition-colors">
               <Plus className="h-4 w-4" /> Publikasikan Produk
             </button>
@@ -363,10 +393,10 @@ export function AdminPanel({
 
           <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4 h-fit">
             {products.map((prod) => (
-              <div key={prod.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-2">
+              <div key={prod.id} className="retro-card rounded-xl p-5 shadow-sm space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="rounded-md bg-emerald-50 px-2 py-0.5 text-[11px] font-bold text-emerald-700">{prod.category}</span>
-                  <span className="font-mono text-xs text-slate-400">{prod.slug}</span>
+                  <span className="font-mono-code text-xs text-slate-400">{prod.slug}</span>
                 </div>
                 <h4 className="text-lg font-extrabold text-slate-950">{prod.name}</h4>
                 <p className="text-xs font-semibold text-emerald-600">{prod.tagline}</p>
