@@ -268,9 +268,9 @@ export function AdminPanel({
           <KeyRound className="h-4 w-4" /> Manajemen Lisensi & Klien
         </button>
         <button
-          onClick={() => setSubTab("products")}
+          onClick={() => setSubTab("quotations")}
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
-            subTab === "products" ? "bg-[#0f1412] text-emerald-300 border border-[#1c2420] shadow-[2px_2px_0px_#059669]" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+            subTab === "quotations" ? "bg-[#0f1412] text-emerald-300 border border-[#1c2420] shadow-[2px_2px_0px_#059669]" : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
           }`}
         >
           <Sparkles className="h-4 w-4 text-amber-400" /> Penawaran Masuk ({quotations.filter((q) => q.status === "NEW").length} Baru)
@@ -370,6 +370,92 @@ export function AdminPanel({
               </table>
             </div>
           </div>
+        </div>
+      ) : subTab === "quotations" ? (
+        <div className="retro-card rounded-xl p-6 space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#1c2420]/15 pb-3">
+            <div>
+              <span className="font-mono-code text-xs font-bold uppercase text-emerald-700">// LEAD_PIPELINE</span>
+              <h2 className="font-display text-xl font-bold text-[#161d1a]">Permintaan Penawaran dari Etalase Publik</h2>
+            </div>
+            <span className="font-mono-code text-xs font-bold text-slate-600">Total: {quotations.length} tiket</span>
+          </div>
+
+          {quotations.length === 0 ? (
+            <p className="text-sm text-slate-600 py-8 text-center bg-[#f6f3eb] rounded-lg border border-dashed border-[#1c2420]">
+              Belum ada permintaan penawaran masuk. Calon klien dapat mengirimkannya melalui tombol "Ajukan Penawaran" di halaman depan.
+            </p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b-2 border-[#1c2420] font-mono-code text-[11px] uppercase text-slate-600">
+                    <th className="py-2.5 pr-3">Tiket</th>
+                    <th className="py-2.5 pr-3">Instansi / Usaha</th>
+                    <th className="py-2.5 pr-3">PIC &amp; Kontak</th>
+                    <th className="py-2.5 pr-3">Produk &amp; Skema</th>
+                    <th className="py-2.5 pr-3">Status</th>
+                    <th className="py-2.5 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {quotations.map((q) => (
+                    <tr key={q.id} className="hover:bg-[#f6f3eb]/70">
+                      <td className="py-3 pr-3 font-mono-code text-xs font-bold text-emerald-700">{q.quote_number}</td>
+                      <td className="py-3 pr-3">
+                        <p className="font-bold text-[#161d1a]">{q.org_name}</p>
+                        {q.notes && <p className="text-xs text-slate-500">{q.notes}</p>}
+                      </td>
+                      <td className="py-3 pr-3 text-xs">
+                        <p className="font-semibold text-[#161d1a]">{q.pic_name}</p>
+                        <p className="font-mono-code text-slate-600">{q.pic_contact}</p>
+                      </td>
+                      <td className="py-3 pr-3 text-xs">
+                        <p className="font-bold text-[#161d1a]">{q.product_name}</p>
+                        <p className="text-slate-600">{q.plan_type}</p>
+                      </td>
+                      <td className="py-3 pr-3">
+                        <select
+                          value={q.status}
+                          onChange={async (e) => {
+                            const status = e.target.value;
+                            await fetch(`/api/v1/quotations/${q.id}/status`, {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                              body: JSON.stringify({ status }),
+                            });
+                            loadData(token);
+                          }}
+                          className="rounded border border-[#1c2420] bg-white px-2 py-1 font-mono-code text-xs font-bold"
+                        >
+                          <option value="NEW">NEW</option>
+                          <option value="QUOTED">QUOTED</option>
+                          <option value="INVOICED">INVOICED</option>
+                          <option value="WON">WON</option>
+                          <option value="CANCELLED">CANCELLED</option>
+                        </select>
+                      </td>
+                      <td className="py-3 text-right">
+                        <button
+                          onClick={async () => {
+                            await fetch(`/api/v1/quotations/${q.id}/status`, {
+                              method: "PATCH",
+                              headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+                              body: JSON.stringify({ status: "INVOICED" }),
+                            });
+                            window.location.href = `/studio?tab=invoice&product=${encodeURIComponent(q.product_name)}`;
+                          }}
+                          className="retro-btn rounded-lg bg-[#0f1412] px-3 py-1.5 font-mono-code text-xs font-bold text-amber-300 hover:bg-emerald-600 hover:text-white"
+                        >
+                          Buat Invoice A4 →
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : (
         <div className="grid lg:grid-cols-12 gap-6">
