@@ -1,22 +1,78 @@
 @import "tailwindcss";
 
+@layer base {
+  :root {
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f6f3eb;
+    color: #161d1a;
+    background-image:
+      linear-gradient(to right, rgba(22, 29, 26, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(22, 29, 26, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono-code {
+    font-family: var(--font-mono);
+  }
+}
+
+/* Kartu & tombol taktil bergaya retro-editorial modern */
+.retro-card {
+  background-color: #fffdf9;
+  border: 1.5px solid #1c2420;
+  box-shadow: 4px 4px 0px #1c2420;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+
+.retro-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0px #059669;
+  border-color: #059669;
+}
+
+.retro-btn {
+  border: 1.5px solid #1c2420;
+  box-shadow: 3px 3px 0px #1c2420;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.retro-btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0px #1c2420;
+}
+
+.retro-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0px 0px 0px #1c2420;
+}
+
+.crt-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(18px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes pulseGlow {
-  0%, 100% { opacity: 0.45; transform: scale(1); }
-  50% { opacity: 0.75; transform: scale(1.06); }
-}
+
 .animate-fade-up {
-  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-.animate-glow {
-  animation: pulseGlow 7s ease-in-out infinite;
+  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @media print {
   .no-print { display: none !important; }
-  body { background: #ffffff !important; }
-  .print-sheet { box-shadow: none !important; border: none !important; margin: 0 !important; width: 100% !important; max-width: 100% !important; }
+  body { background: #fff !important; background-image: none !important; }
 }

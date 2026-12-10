@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Terminal, Sparkles, Lock, ArrowLeft } from "lucide-react";
+import { Terminal, Lock, ArrowLeft, Radio } from "lucide-react";
 import { CatalogView, Product } from "./features/catalog/CatalogView";
 import { AdminPanel } from "./features/admin/AdminPanel";
 
@@ -29,19 +29,19 @@ export function App() {
   const isStudio = path.startsWith("/studio");
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-emerald-500 selection:text-white">
-      <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
+    <div className="min-h-screen flex flex-col text-[#161d1a] selection:bg-amber-300 selection:text-slate-950">
+      <header className="no-print sticky top-0 z-40 w-full border-b-2 border-[#1c2420] bg-[#f6f3eb]/95 backdrop-blur-md">
         <div className="w-full px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
           <button onClick={() => navigate("/")} className="flex items-center gap-3 group text-left">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-700 flex items-center justify-center text-white shadow-md shadow-emerald-950/15 group-hover:scale-105 transition-transform">
-              <Terminal className="h-5 w-5 text-emerald-300" />
+            <div className="h-9 w-9 rounded-lg border-2 border-[#1c2420] bg-[#0f1412] flex items-center justify-center text-emerald-400 shadow-[2px_2px_0px_#1c2420] group-hover:bg-emerald-500 group-hover:text-slate-950 transition-colors">
+              <Terminal className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-black tracking-tight text-lg text-slate-950 block leading-none">
+              <span className="font-display font-bold tracking-tight text-xl text-[#161d1a] block leading-none">
                 ZEROCODE<span className="text-emerald-600">.</span>
               </span>
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-slate-400">
-                {isStudio ? "Internal Control Plane" : "Software Studio"}
+              <span className="font-mono-code text-[10px] font-bold uppercase tracking-widest text-slate-500">
+                {isStudio ? "SYS://CONTROL-PLANE" : "EST.2026 // SOFTWARE STUDIO"}
               </span>
             </div>
           </button>
@@ -49,14 +49,14 @@ export function App() {
           {isStudio ? (
             <button
               onClick={() => navigate("/")}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
+              className="retro-btn inline-flex items-center gap-1.5 rounded-lg bg-[#fffdf9] px-3.5 py-1.5 font-mono-code text-xs font-bold text-[#161d1a]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Etalase Publik
+              <ArrowLeft className="h-3.5 w-3.5" /> EXIT STUDIO
             </button>
           ) : (
-            <div className="flex items-center gap-2">
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-xs font-bold text-emerald-700">
-                <Sparkles className="h-3.5 w-3.5" /> Katalog Resmi 2026
+            <div className="flex items-center gap-2.5">
+              <span className="hidden sm:inline-flex items-center gap-2 rounded-md border border-[#1c2420] bg-[#fffdf9] px-3 py-1 font-mono-code text-[11px] font-bold text-[#161d1a] shadow-[2px_2px_0px_#1c2420]">
+                <Radio className="h-3.5 w-3.5 text-emerald-600 animate-pulse" /> RELEASE 2026.4
               </span>
             </div>
           )}
@@ -76,16 +76,16 @@ export function App() {
         )}
       </main>
 
-      <footer className="no-print w-full border-t border-slate-200 bg-white py-6 px-4 sm:px-8 lg:px-12 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
-        <p className="font-medium text-slate-700">© 2026 ZEROCODE Software Studio — Ekosistem Perangkat Lunak & Layanan Digital Indonesia</p>
-        <div className="flex items-center gap-3">
-          <span>Powered by Rust Axum Engine</span>
+      <footer className="no-print w-full border-t-2 border-[#1c2420] bg-[#fffdf9] py-5 px-4 sm:px-8 lg:px-12 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <p className="font-semibold text-[#161d1a]">© 2026 ZEROCODE Software Studio — Ekosistem Perangkat Lunak & Layanan Digital</p>
+        <div className="flex items-center gap-3 font-mono-code text-[11px]">
+          <span>RUST-AXUM // POSTGRES-16</span>
           <button
             onClick={() => navigate(isStudio ? "/" : "/studio")}
-            title={isStudio ? "Etalase Publik" : "Akses Studio Internal"}
-            className="text-slate-300 hover:text-slate-600 transition-colors"
+            title={isStudio ? "Kembali ke Etalase Publik" : "Akses Studio Internal"}
+            className="rounded border border-slate-300 p-1 text-slate-400 hover:border-[#1c2420] hover:text-[#161d1a] transition-colors"
           >
-            <Lock className="h-3.5 w-3.5" />
+            <Lock className="h-3 w-3" />
           </button>
         </div>
       </footer>
