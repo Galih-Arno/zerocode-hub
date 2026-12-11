@@ -79,7 +79,7 @@ export function App() {
       <footer className="no-print w-full border-t-2 border-[#1c2420] bg-[#fffdf9] py-5 px-4 sm:px-8 lg:px-12 text-xs text-slate-600 flex flex-col sm:flex-row items-center justify-between gap-2">
         <p className="font-semibold text-[#161d1a]">© 2026 ZEROCODE Software Studio — Ekosistem Perangkat Lunak & Layanan Digital</p>
         <div className="flex items-center gap-3 font-mono-code text-[11px]">
-          <span>RUST-AXUM // POSTGRES-16</span>
+          {isStudio ? <span>RUST-AXUM // POSTGRES-16</span> : <span>ENTERPRISE &amp; EDTECH SUITE</span>}
           <button
             onClick={() => navigate(isStudio ? "/" : "/studio")}
             title={isStudio ? "Kembali ke Etalase Publik" : "Akses Studio Internal"}

@@ -23,10 +23,10 @@ interface QuotationRow {
 
 interface LicenseRow {
   id: string;
-  license_key: string;
+  key: string;
   org: string;
   product: string;
-  license_type: string;
+  model: string;
   status: string;
   max_seats: number;
 }
@@ -108,7 +108,7 @@ export function AdminPanel({
         org_name: orgName,
         pic_email: picEmail,
         product_slug: productSlug,
-        license_type: licenseType,
+        license_model: licenseType,
         max_seats: 100,
       }),
     });
@@ -220,7 +220,7 @@ export function AdminPanel({
   const filteredLicenses = licenses.filter(
     (l) =>
       l.org.toLowerCase().includes(search.toLowerCase()) ||
-      l.license_key.toLowerCase().includes(search.toLowerCase()) ||
+      (l.key || "").toLowerCase().includes(search.toLowerCase()) ||
       l.product.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -344,10 +344,10 @@ export function AdminPanel({
                 <tbody className="divide-y divide-slate-100">
                   {filteredLicenses.map((item) => (
                     <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                      <td className="px-5 py-3.5 font-mono-code text-xs font-bold text-slate-800">{item.license_key}</td>
+                      <td className="px-5 py-3.5 font-mono-code text-xs font-bold text-slate-800">{item.key}</td>
                       <td className="px-5 py-3.5 font-semibold text-slate-900">{item.org}</td>
                       <td className="px-5 py-3.5 text-slate-700">{item.product}</td>
-                      <td className="px-5 py-3.5 text-xs text-slate-500">{item.license_type}</td>
+                      <td className="px-5 py-3.5 text-xs text-slate-500">{item.model}</td>
                       <td className="px-5 py-3.5">
                         <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
                           item.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700" : "bg-rose-50 text-rose-700"
