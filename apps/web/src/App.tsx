@@ -24,9 +24,6 @@ export function App() {
   useEffect(() => {
     fetchProducts();
     const onPop = () => setPath(window.location.pathname);
-    window.addEventListener("popstate", onPop);
-      // studio-shortcut: Tekan Alt+S atau Ctrl+Shift+L untuk masuk cepat ke /studio
-  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.altKey && e.key.toLowerCase() === "s") || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l")) {
         e.preventDefault();
@@ -34,11 +31,12 @@ export function App() {
         window.dispatchEvent(new PopStateEvent("popstate"));
       }
     };
+    window.addEventListener("popstate", onPop);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
-
-  return () => window.removeEventListener("popstate", onPop);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, []);
 
   const isStudio = path === "/studio" || path.startsWith("/studio/");
