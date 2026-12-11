@@ -332,11 +332,13 @@ export function CompanyShowcaseSections({
         <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 space-y-14">
           <div className="grid grid-cols-2 md:grid-cols-12 gap-8 text-xs">
             <div className="col-span-2 md:col-span-5 space-y-3">
-              <div className="flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-slate-950 font-mono-code text-xs font-bold text-white">
-                  &gt;_
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-slate-950 font-mono-code text-xs font-black text-white">
+                  0<span className="text-indigo-400">;</span>
                 </span>
-                <span className="font-display text-lg font-black tracking-tight text-slate-950">ZEROCODE.</span>
+                <span className="font-display text-lg font-black tracking-tight text-slate-950">
+                  ZEROCODE<span className="font-mono-code text-indigo-600">;</span>
+                </span>
               </div>
               <p className="text-slate-500 max-w-xs leading-relaxed">
                 Ekosistem perangkat lunak kasir POS dan manajemen akademik sekolah berarsitektur cepat, bersih, dan offline-first.
@@ -380,7 +382,7 @@ export function CompanyShowcaseSections({
           <Reveal>
             <div className="pt-4 select-none overflow-hidden">
               <p className="font-display font-black tracking-tight text-slate-950 text-[13vw] sm:text-[11vw] lg:text-[124px] leading-[0.95] text-center">
-                ZEROCODE
+                ZEROCODE<span className="font-mono-code text-indigo-600">;</span>
               </p>
             </div>
           </Reveal>

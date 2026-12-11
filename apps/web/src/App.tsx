@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Terminal, Radio, KeyRound } from "lucide-react";
+import { KeyRound } from "lucide-react";
 import { CatalogView, Product } from "./features/catalog/CatalogView";
 import { AdminPanel } from "./features/admin/AdminPanel";
 import { CustomerPortalView } from "./features/portal/CustomerPortalView";
@@ -12,6 +12,7 @@ export function App() {
   const navigate = (to: string) => {
     window.history.pushState({}, "", to);
     setPath(window.location.pathname);
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const fetchProducts = () => {
@@ -46,13 +47,18 @@ export function App() {
     <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-indigo-600 selection:text-white">
       <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
-          <button onClick={() => navigate("/")} className="flex items-center gap-3 group text-left">
-            
-            <div>
-              <span className="font-display font-extrabold tracking-tight text-xl text-slate-950 block leading-none">
-                ZEROCODE<span className="text-indigo-600">.</span>
+          <button onClick={() => navigate("/")} className="flex items-center gap-3 group text-left cursor-pointer">
+            <span className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl bg-slate-950 text-white shadow-sm ring-1 ring-slate-900/10 transition-transform duration-200 group-hover:scale-105">
+              <span className="font-mono-code text-base font-black tracking-tighter text-white">
+                0<span className="text-indigo-400">;</span>
               </span>
-              <span className="font-mono-code text-[10px] font-semibold uppercase tracking-widest text-slate-400">
+              <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-indigo-500 ring-2 ring-white" />
+            </span>
+            <div>
+              <span className="font-display font-black tracking-tight text-xl text-slate-950 flex items-baseline leading-none">
+                ZEROCODE<span className="font-mono-code text-indigo-600 font-black ml-[1px]">;</span>
+              </span>
+              <span className="font-mono-code text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-1 block">
                 {isStudio ? "SYS://CONTROL-PLANE" : "SOFTWARE STUDIO"}
               </span>
             </div>
