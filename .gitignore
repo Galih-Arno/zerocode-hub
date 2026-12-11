@@ -6,3 +6,9 @@ dist/
 *.local
 .DS_Store
 target/
+
+# Dokumentasi internal tim pengembang (tidak di-push ke GitHub)
+docs/
+*.txt
+!apps/**/requirements.txt
+**/.env
