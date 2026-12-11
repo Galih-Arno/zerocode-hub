@@ -167,11 +167,11 @@ Matriks Penilaian Per Aspek:
         admin dapat langsung menerbitkan License Key resmi untuk instansi tersebut.
 
 [PRIORITAS 3 — TATA KELOLA DATABASE & HARDENING PRODUKSI]
-[ ] 3.1 Ekspor skema PostgreSQL lengkap ke `apps/api-rust/migrations/` (0001..0002)
+[x] 3.1 Ekspor skema PostgreSQL lengkap ke `apps/api-rust/migrations/` (0001..0002)
         dan aktifkan `sqlx::migrate!("./migrations")` di `main.rs`.
-[ ] 3.2 Tambahkan tombol Edit & Toggle Aktif/Nonaktif pada kartu produk di `/studio`
+[x] 3.2 Tambahkan tombol Edit & Toggle Aktif/Nonaktif pada kartu produk di `/studio`
         (memanfaatkan endpoint `PATCH /api/v1/products/{id}`).
-[ ] 3.3 Terapkan allowlist CORS (`ALLOWED_ORIGINS`), rate limiter pada endpoint login &
+[x] 3.3 Terapkan allowlist CORS (`ALLOWED_ORIGINS`), rate limiter pada endpoint login &
         quotations, serta penolakan startup jika `ADMIN_SECRET` memakai nilai default.
 ================================================================================
 
@@ -326,12 +326,12 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
           `handlers/auth.rs`, `handlers/licenses.rs`, `handlers/products.rs`) bebas `.unwrap()`.
   [x] 2.3 Hardening lokal-ready: allowlist CORS via `.env` & rate limiter login/quotations.
 
-[TAHAP 3 — FASE 3: INVOICE LEDGER & 1-CLICK LICENSE PROVISIONING] -> [BERJALAN]
-  [ ] 3.1 Pecah `AdminPanel.tsx` menjadi sub-komponen modular di `apps/web/src/features/studio/`
+[TAHAP 3 — FASE 3: INVOICE LEDGER & 1-CLICK LICENSE PROVISIONING] -> [SELESAI]
+  [x] 3.1 Pecah `AdminPanel.tsx` menjadi sub-komponen modular di `apps/web/src/features/studio/`
           (`StudioLogin.tsx`, `KpiStrip.tsx`, `LicensesTab.tsx`, `QuotationsTab.tsx`,
           `ProductsTab.tsx`, `InvoicesTab.tsx`).
-  [ ] 3.2 Sambungkan form Invoice A4 ke `POST /api/v1/invoices` & tabel riwayat tagihan (`UNPAID`/`PAID`).
-  [ ] 3.3 Tambahkan fitur 1-Click License Provisioning saat invoice ditandai lunas (`PAID`).
+  [x] 3.2 Sambungkan form Invoice A4 ke `POST /api/v1/invoices` & tabel riwayat tagihan (`UNPAID`/`PAID`).
+  [x] 3.3 Tambahkan fitur 1-Click License Provisioning saat invoice ditandai lunas (`PAID`).
   [ ] 3.4 Tambahkan fitur Edit & Arsip Produk pada kartu katalog di `/studio`.
 
 [TAHAP 4 — OPTIMASI PERFORMA JUTAAN HIT & BI ANALYTICS] -> [MENUNGGU TAHAP 3]
@@ -348,3 +348,4 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 ================================================================================
 - [2026-12-11 17:05] Tahap 1 selesai (auto-start DB di npm run dev, sync DTO lisensi Rust-TS, & hide stack footer publik).
 - [2026-12-11 17:18] Tahap 2 selesai (sqlx::migrate!, modul Rust <= 135 LOC bebas unwrap, CORS allowlist & rate limiter).
+- [2026-12-11 17:30] Tahap 3 selesai (AdminPanel dipecah ke features/studio/, Invoice Ledger & 1-Click License Provisioning saat PAID aktif).

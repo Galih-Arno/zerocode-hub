@@ -45,6 +45,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
         .route("/api/v1/invoices", get(invoices::list_invoices).post(invoices::create_invoice))
         .route("/api/v1/invoices/{id}/pay", patch(invoices::mark_paid))
+        .route("/api/v1/invoices/{id}/provision-license", post(invoices::provision_license_from_invoice))
         .layer(build_cors(&cfg.allowed_origins))
         .with_state(state);
 

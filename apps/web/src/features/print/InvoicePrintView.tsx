@@ -1,25 +1,45 @@
 import { useEffect, useState } from "react";
-import { Printer, Save, CheckCircle2, FileText } from "lucide-react";
+import { Printer, Save, CheckCircle2, FileText, KeyRound } from "lucide-react";
+import type { InvoiceDraftContext } from "../studio/types";
 
 interface InvoiceItem {
   id: string;
   invoice_number: string;
   org: string;
-  items: Array<{ description: string; amount: number }>;
+  items: Array<{ description: string; amount: number; product_slug?: string }>;
   total_amount: number;
   status: string;
   due_date: string;
 }
 
-export function InvoicePrintView({ defaultProduct }: { defaultProduct: string }) {
+export function InvoicePrintView({
+  defaultProduct,
+  draftContext,
+  onLicenseProvisioned,
+}: {
+  defaultProduct: string;
+  draftContext?: InvoiceDraftContext | null;
+  onLicenseProvisioned?: () => void;
+}) {
   const token = localStorage.getItem("zc_admin_token") || "";
-  const [clientName, setClientName] = useState("SMK PGRI Pasir Sakti");
-  const [clientEmail, setClientEmail] = useState("admin@smkpgripasirsakti.sch.id");
-  const [productName, setProductName] = useState(defaultProduct || "Raporin");
+  const [clientName, setClientName] = useState(draftContext?.orgName || "SMK PGRI Pasir Sakti");
+  const [clientEmail, setClientEmail] = useState(draftContext?.picEmail || "admin@smkpgripasirsakti.sch.id");
+  const [productSlug, setProductSlug] = useState(draftContext?.productSlug || "raporin");
+  const [productName, setProductName] = useState(draftContext?.productName || defaultProduct || "Raporin");
   const [amount, setAmount] = useState(2500000);
   const [activeInvNo, setActiveInvNo] = useState("INV/ZC/2026/DRAFT");
   const [invoices, setInvoices] = useState<InvoiceItem[]>([]);
   const [saving, setSaving] = useState(false);
+  const [provisionedNotice, setProvisionedNotice] = useState("");
+
+  useEffect(() => {
+    if (draftContext) {
+      setClientName(draftContext.orgName);
+      setClientEmail(draftContext.picEmail);
+      setProductSlug(draftContext.productSlug);
+      setProductName(draftContext.productName);
+    }
+  }, [draftContext]);
 
   const loadInvoices = async () => {
     if (!token) return;
@@ -33,7 +53,7 @@ export function InvoicePrintView({ defaultProduct }: { defaultProduct: string })
   useEffect(() => { loadInvoices(); }, [token]);
 
   const handleSave = async () => {
-    if (!token) return alert("Silakan masuk ke tab Studio Admin terlebih dahulu untuk menyimpan invoice.");
+    if (!token) return alert("Silakan masuk ke Studio Admin terlebih dahulu untuk menyimpan invoice.");
     setSaving(true);
     try {
       const res = await fetch("/api/v1/invoices", {
@@ -42,11 +62,12 @@ export function InvoicePrintView({ defaultProduct }: { defaultProduct: string })
         body: JSON.stringify({
           org_name: clientName,
           pic_email: clientEmail,
+          product_slug: productSlug,
           transaction_type: "LICENSE_PURCHASE",
           description: `Lisensi & Dukungan Teknis — ${productName}`,
           total_amount: amount,
-          due_days: 14
-        })
+          due_days: 14,
+        }),
       });
       const j = await res.json();
       if (j.success) {
@@ -60,13 +81,31 @@ export function InvoicePrintView({ defaultProduct }: { defaultProduct: string })
     await fetch(`/api/v1/invoices/${id}/pay`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({ payment_method: "TRANSFER_BANK" })
+      body: JSON.stringify({ payment_method: "TRANSFER_BANK" }),
     });
     await loadInvoices();
   };
 
+  const handleProvisionLicense = async (inv: InvoiceItem) => {
+    const res = await fetch(`/api/v1/invoices/${inv.id}/provision-license`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && j.success) {
+      setProvisionedNotice(`Lisensi aktif untuk ${inv.org}: ${j.data.license_key}`);
+      onLicenseProvisioned?.();
+    }
+  };
+
   return (
     <section className="space-y-6">
+      {provisionedNotice && (
+        <div className="no-print mx-auto max-w-3xl rounded-xl border-2 border-emerald-600 bg-emerald-50 px-4 py-3 text-xs font-mono-code font-bold text-emerald-900">
+          ✓ {provisionedNotice}
+        </div>
+      )}
+
       <div className="no-print grid gap-3 sm:grid-cols-2 lg:grid-cols-4 rounded-xl border border-slate-200 bg-white p-4">
         <input value={clientName} onChange={(e) => setClientName(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Nama Klien / Sekolah" />
         <input type="email" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} className="rounded-lg border border-slate-300 px-3 py-2 text-sm" placeholder="Email PIC Klien" />
@@ -85,7 +124,7 @@ export function InvoicePrintView({ defaultProduct }: { defaultProduct: string })
         <div className="flex justify-between border-b border-slate-200 pb-4">
           <div>
             <h2 className="text-xl font-extrabold tracking-tight text-slate-900">ZEROCODE</h2>
-            <p className="text-xs text-slate-500">Software Development & Digital Solutions</p>
+            <p className="text-xs text-slate-500">Software Development &amp; Digital Solutions</p>
           </div>
           <div className="text-right">
             <p className="text-sm font-bold text-slate-900">INVOICE RESMI</p>
@@ -106,7 +145,7 @@ export function InvoicePrintView({ defaultProduct }: { defaultProduct: string })
           </thead>
           <tbody>
             <tr className="border-b border-slate-100">
-              <td className="py-3 px-3">Lisensi & Dukungan Teknis — <strong>{productName}</strong></td>
+              <td className="py-3 px-3">Lisensi &amp; Dukungan Teknis — <strong>{productName}</strong></td>
               <td className="py-3 px-3 text-right">Rp {amount.toLocaleString("id-ID")}</td>
             </tr>
           </tbody>
@@ -142,9 +181,17 @@ export function InvoicePrintView({ defaultProduct }: { defaultProduct: string })
                     Muat ke Kertas
                   </button>
                   {inv.status === "PAID" ? (
-                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-700">
-                      <CheckCircle2 className="h-3 w-3" /> LUNAS
-                    </span>
+                    <>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 font-medium text-emerald-700">
+                        <CheckCircle2 className="h-3 w-3" /> LUNAS
+                      </span>
+                      <button
+                        onClick={() => handleProvisionLicense(inv)}
+                        className="inline-flex items-center gap-1 rounded bg-[#0f1412] px-2.5 py-1 font-bold text-amber-300 hover:bg-emerald-700 hover:text-white"
+                      >
+                        <KeyRound className="h-3 w-3" /> Terbitkan Lisensi
+                      </button>
+                    </>
                   ) : (
                     <button onClick={() => handleMarkPaid(inv.id)} className="rounded bg-emerald-600 px-2.5 py-1 font-medium text-white hover:bg-emerald-700">
                       Tandai Lunas

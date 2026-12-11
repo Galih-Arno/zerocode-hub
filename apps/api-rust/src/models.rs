@@ -68,6 +68,7 @@ pub struct InvoiceRow {
 pub struct CreateInvoiceReq {
     pub org_name: String,
     pub pic_email: String,
+    pub product_slug: Option<String>,
     pub transaction_type: String,
     pub description: String,
     pub total_amount: f64,
