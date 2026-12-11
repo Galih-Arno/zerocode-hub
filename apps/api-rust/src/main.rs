@@ -10,7 +10,7 @@ use axum::{routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, invoices, licenses, organizations, products, public, quotations};
+use handlers::{auth as h_auth, invoices, licenses, orders, organizations, plans_admin, products, public, quotations};
 use security::build_cors;
 use state::AppState;
 
@@ -45,6 +45,14 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
         .route("/api/v1/licenses/{id}/renew", post(licenses::renew_license))
         .route("/api/v1/organizations", get(organizations::list_organizations))
+        .route("/api/v1/plans", get(orders::list_plans))
+        .route("/api/v1/checkout", post(orders::create_checkout))
+        .route("/api/v1/orders/{order_number}/confirm-payment", post(orders::confirm_payment))
+        .route("/api/v1/portal/lookup", get(orders::portal_lookup))
+        .route("/api/v1/admin/orders", get(orders::list_admin_orders))
+        .route("/api/v1/admin/orders/{id}/approve", post(orders::approve_order))
+        .route("/api/v1/admin/plans", post(plans_admin::upsert_plan))
+        .route("/api/v1/admin/plans/{id}", axum::routing::delete(plans_admin::delete_plan))
         .route("/api/v1/invoices", get(invoices::list_invoices).post(invoices::create_invoice))
         .route("/api/v1/invoices/{id}/pay", patch(invoices::mark_paid))
         .route("/api/v1/invoices/{id}/provision-license", post(invoices::provision_license_from_invoice))

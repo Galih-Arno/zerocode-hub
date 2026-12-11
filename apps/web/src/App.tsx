@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { Terminal, ArrowLeft, Radio } from "lucide-react";
+import { Terminal, Radio, KeyRound } from "lucide-react";
 import { CatalogView, Product } from "./features/catalog/CatalogView";
 import { AdminPanel } from "./features/admin/AdminPanel";
+import { CustomerPortalView } from "./features/portal/CustomerPortalView";
 
 export function App() {
   const [path, setPath] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>([]);
+  const [portalPrefill, setPortalPrefill] = useState<{ email: string; code: string }>({ email: "", code: "" });
 
   const navigate = (to: string) => {
     window.history.pushState({}, "", to);
@@ -27,6 +29,7 @@ export function App() {
   }, []);
 
   const isStudio = path === "/studio" || path.startsWith("/studio/");
+  const isPortal = path === "/portal" || path.startsWith("/portal/");
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-indigo-600 selection:text-white">
@@ -46,17 +49,22 @@ export function App() {
             </div>
           </button>
 
-          {isStudio ? (
-            <button
-              onClick={() => navigate("/")}
-              className="ag-btn inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-1.5 font-mono-code text-xs font-bold text-slate-700 shadow-2xs hover:border-indigo-300 hover:text-indigo-600"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" /> EXIT STUDIO
-            </button>
-          ) : (
-            <span className="hidden sm:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50/90 px-3.5 py-1 font-mono-code text-[11px] font-semibold text-slate-600">
-              <Radio className="h-3.5 w-3.5 text-emerald-500 animate-pulse" /> RELEASE 2026.4
-            </span>
+          {!isStudio && (
+            <div className="flex items-center gap-2.5">
+              <button
+                onClick={() => navigate("/portal")}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  isPortal
+                    ? "border-indigo-600 bg-indigo-600 text-white"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-indigo-300 hover:text-indigo-600"
+                }`}
+              >
+                <KeyRound className="h-3.5 w-3.5" /> Cek Pesanan &amp; Lisensi
+              </button>
+              <span className="hidden md:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50/90 px-3.5 py-1 font-mono-code text-[11px] font-semibold text-slate-600">
+                <Radio className="h-3.5 w-3.5 text-emerald-500 animate-pulse" /> RELEASE 2026.4
+              </span>
+            </div>
           )}
         </div>
       </header>
@@ -64,11 +72,21 @@ export function App() {
       <main className="flex-1 w-full">
         {isStudio ? (
           <AdminPanel products={products} onProductsUpdated={fetchProducts} />
+        ) : isPortal ? (
+          <CustomerPortalView
+            initialEmail={portalPrefill.email}
+            initialCode={portalPrefill.code}
+            onBackStore={() => navigate("/")}
+          />
         ) : (
           <CatalogView
             products={products}
             onOpenStudioInvoice={(productName) => {
               navigate(`/studio?tab=invoice&product=${encodeURIComponent(productName)}`);
+            }}
+            onOpenCustomerPortal={(email, orderNumber) => {
+              setPortalPrefill({ email, code: orderNumber });
+              navigate("/portal");
             }}
           />
         )}

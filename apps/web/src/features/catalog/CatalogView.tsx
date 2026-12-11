@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
-import { ArrowUpRight, Layers, CheckCircle2, Shield } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowUpRight, Layers, CheckCircle2, Shield, ShoppingBag, Play, Wrench, LogOut } from "lucide-react";
 import { HeroSection } from "./HeroSection";
 import { EcosystemHighlights } from "./EcosystemHighlights";
-import { ProductSpecModal, QuotationRequestModal } from "./ProductModals";
+import { ProductSpecModal } from "./ProductModals";
+import { DirectCheckoutModal, type ProductPlan } from "./DirectCheckoutModal";
 
 export interface Product {
   id: string;
@@ -23,27 +24,36 @@ const ACCENTS = [
 
 export function CatalogView({
   products,
-  onOpenStudioInvoice,
+  onOpenCustomerPortal,
 }: {
   products: Product[];
-  onOpenStudioInvoice: (productName: string) => void;
+  onOpenStudioInvoice?: (productName: string) => void;
+  onOpenCustomerPortal: (email: string, orderNumber: string) => void;
 }) {
   const [filter, setFilter] = useState<string>("ALL");
   const [detail, setDetail] = useState<Product | null>(null);
-  const [quoteProduct, setQuoteProduct] = useState<Product | null>(null);
+  const [demoProduct, setDemoProduct] = useState<Product | null>(null);
+  const [plans, setPlans] = useState<ProductPlan[]>([]);
+  const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
   const catalogRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    fetch("/api/v1/plans")
+      .then((r) => r.json())
+      .then((j) => { if (j.success) setPlans(j.data); })
+      .catch(() => {});
+  }, []);
 
   const categories = ["ALL", ...Array.from(new Set(products.map((p) => p.category)))];
   const visible = filter === "ALL" ? products : products.filter((p) => p.category === filter);
-
   const scrollToCatalog = () => catalogRef.current?.scrollIntoView({ behavior: "smooth" });
 
-  const handleRequestQuote = (prod: Product) => {
-    if (localStorage.getItem("zc_admin_token")) {
-      onOpenStudioInvoice(prod.name);
+  const handleOpenDemo = (prod: Product) => {
+    if (prod.demo_url && prod.demo_url.trim()) {
+      window.open(prod.demo_url, "_blank", "noopener,noreferrer");
       return;
     }
-    setQuoteProduct(prod);
+    setDemoProduct(prod);
   };
 
   return (
@@ -54,7 +64,7 @@ export function CatalogView({
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 pb-5">
           <div>
             <span className="font-mono-code text-xs font-semibold uppercase tracking-widest text-indigo-600">
-              // INDEX KATALOG PERANGKAT LUNAK
+              // KATALOG &amp; LISENSI RESMI
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">
               Portofolio Solusi Komersial ZEROCODE
@@ -80,6 +90,8 @@ export function CatalogView({
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((p, idx) => {
             const accent = ACCENTS[idx % ACCENTS.length];
+            const prodPlans = plans.filter((pl) => pl.product_slug === p.slug);
+            const lowestPlan = prodPlans.reduce<ProductPlan | null>((min, cur) => (!min || cur.price_idr < min.price_idr ? cur : min), null);
             return (
               <article
                 key={p.id}
@@ -99,31 +111,53 @@ export function CatalogView({
                     {p.name}
                   </h3>
                   <p className={`mt-1 text-xs font-semibold ${accent.sub}`}>{p.tagline}</p>
+
+                  {lowestPlan && (
+                    <div className="mt-3 rounded-2xl bg-slate-50 border border-slate-200/80 px-3.5 py-2.5">
+                      <span className="block font-mono-code text-[10px] uppercase text-slate-400">
+                        Mulai Dari • {prodPlans.length} Opsi Lisensi
+                      </span>
+                      <span className="font-display text-lg font-extrabold text-slate-950">
+                        Rp {Math.round(lowestPlan.price_idr).toLocaleString("id-ID")}
+                        <span className="text-xs font-normal text-slate-500">/bln</span>
+                      </span>
+                    </div>
+                  )}
+
                   <p className="mt-3 text-sm leading-relaxed text-slate-600 line-clamp-3">{p.description}</p>
 
                   <ul className="mt-4 space-y-1.5 border-t border-slate-100 pt-3 font-mono-code text-[11px] text-slate-500">
                     <li className="flex items-center gap-1.5">
-                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Serial Aktivasi Resmi
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Bulanan / Tahunan / Jual Putus
                     </li>
                     <li className="flex items-center gap-1.5">
-                      <Shield className="h-3.5 w-3.5 text-indigo-600 shrink-0" /> Update &amp; Dukungan SLA
+                      <Shield className="h-3.5 w-3.5 text-indigo-600 shrink-0" /> Serial Aktivasi &amp; Dukungan SLA
                     </li>
                   </ul>
                 </div>
 
-                <div className="mt-6 flex items-center gap-2">
+                <div className="mt-6 space-y-2">
                   <button
-                    onClick={() => setDetail(p)}
-                    className="ag-btn rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono-code text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-white hover:text-indigo-600"
+                    onClick={() => setCheckoutProduct(p)}
+                    className="ag-btn w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
                   >
-                    SPEC
+                    <ShoppingBag className="h-3.5 w-3.5" /> Beli Lisensi Sekarang
                   </button>
-                  <button
-                    onClick={() => handleRequestQuote(p)}
-                    className="ag-btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-bold text-white hover:bg-indigo-600"
-                  >
-                    Ajukan Penawaran <ArrowUpRight className="h-4 w-4" />
-                  </button>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => setDetail(p)}
+                      className="ag-btn rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono-code text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-white hover:text-indigo-600"
+                    >
+                      SPEC
+                    </button>
+                    <button
+                      onClick={() => handleOpenDemo(p)}
+                      className="ag-btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600 transition-colors"
+                    >
+                      <Play className="h-3.5 w-3.5 fill-current" /> Live Demo
+                      {p.demo_url && <ArrowUpRight className="h-3.5 w-3.5" />}
+                    </button>
+                  </div>
                 </div>
               </article>
             );
@@ -133,8 +167,44 @@ export function CatalogView({
 
       <EcosystemHighlights onScrollToCatalog={scrollToCatalog} />
 
-      <ProductSpecModal product={detail} onClose={() => setDetail(null)} onRequestQuote={handleRequestQuote} />
-      <QuotationRequestModal product={quoteProduct} onClose={() => setQuoteProduct(null)} />
+      <ProductSpecModal
+        product={detail}
+        onClose={() => setDetail(null)}
+        onRequestQuote={(prod) => { setDetail(null); setCheckoutProduct(prod); }}
+      />
+
+      {/* Modal Live Demo Maintenance / Pengembangan dengan tombol Keluar dari Live Demo */}
+      {demoProduct && (
+        <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-7 text-center shadow-2xl space-y-4">
+            <div className="mx-auto h-12 w-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-600 flex items-center justify-center">
+              <Wrench className="h-6 w-6" />
+            </div>
+            <span className="inline-block font-mono-code text-[11px] font-bold uppercase tracking-widest text-amber-700 bg-amber-50 px-3 py-1 rounded-full">
+              SANDBOX ENVIRONMENT // MAINTENANCE
+            </span>
+            <h3 className="font-display text-xl font-extrabold text-slate-950">
+              Live Demo {demoProduct.name} Sedang Pengembangan
+            </h3>
+            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              Server uji coba interaktif untuk <span className="font-semibold text-slate-900">{demoProduct.name}</span> sedang dalam pembaruan modul versi terbaru oleh tim ZEROCODE. Silakan kembali beberapa saat lagi.
+            </p>
+            <button
+              onClick={() => setDemoProduct(null)}
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 hover:bg-rose-600 text-white font-semibold py-3 text-sm transition-colors"
+            >
+              <LogOut className="h-4 w-4" /> Keluar dari Live Demo
+            </button>
+          </div>
+        </div>
+      )}
+
+      <DirectCheckoutModal
+        product={checkoutProduct}
+        plans={checkoutProduct ? plans.filter((pl) => pl.product_slug === checkoutProduct.slug) : []}
+        onClose={() => setCheckoutProduct(null)}
+        onOpenPortal={(email, orderNumber) => onOpenCustomerPortal(email, orderNumber)}
+      />
     </div>
   );
 }

@@ -5,3 +5,5 @@ pub mod products;
 pub mod public;
 pub mod quotations;
 pub mod organizations;
+pub mod orders;
+pub mod plans_admin;

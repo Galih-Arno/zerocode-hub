@@ -1,0 +1,159 @@
+use axum::{extract::{Path, Query, State}, http::{HeaderMap, StatusCode}, Json};
+use chrono::{NaiveDate, Utc};
+use serde::Deserialize;
+use serde_json::{json, Value};
+use sqlx::Row;
+use uuid::Uuid;
+use crate::{auth::require_admin, error::AppError, models::{CheckoutReq, ConfirmPaymentReq, OrderRow, ProductPlanRow}, state::AppState};
+
+pub async fn list_plans(State(st): State<AppState>) -> Result<Json<Value>, AppError> {
+    let rows = sqlx::query_as::<_, ProductPlanRow>(
+        "SELECT pp.id, pp.product_id, p.slug AS product_slug, p.name AS product_name,
+                pp.plan_code, pp.name, pp.billing_cycle, pp.price_idr::float8 AS price_idr,
+                pp.max_quota, pp.features, pp.is_popular
+         FROM product_plans pp
+         JOIN products p ON p.id = pp.product_id
+         WHERE pp.is_active = TRUE AND p.is_active = TRUE
+         ORDER BY pp.price_idr ASC"
+    ).fetch_all(&st.db).await?;
+    Ok(Json(json!({ "success": true, "data": rows })))
+}
+
+pub async fn create_checkout(State(st): State<AppState>, Json(body): Json<CheckoutReq>) -> Result<(StatusCode, Json<Value>), AppError> {
+    if body.customer_name.trim().is_empty() || body.pic_email.trim().is_empty() {
+        return Err(AppError::BadRequest("Nama usaha/sekolah dan email PIC wajib diisi".into()));
+    }
+    let plan = sqlx::query(
+        "SELECT pp.id, pp.product_id, pp.price_idr::float8 AS price, p.slug AS product_slug
+         FROM product_plans pp JOIN products p ON p.id = pp.product_id
+         WHERE pp.plan_code = $1 AND pp.is_active = TRUE"
+    ).bind(body.plan_code.trim()).fetch_optional(&st.db).await?
+     .ok_or_else(|| AppError::NotFound("Paket produk tidak ditemukan".into()))?;
+
+    let plan_id: Uuid = plan.get("id");
+    let product_id: Uuid = plan.get("product_id");
+    let subtotal: f64 = plan.get("price");
+    let promo = body.promo_code.unwrap_or_default().trim().to_uppercase();
+    let discount = match promo.as_str() {
+        "ZEROCODE10" => (subtotal * 0.10).round(),
+        "SEKOLAH2026" => 250_000.0_f64.min(subtotal),
+        _ => 0.0,
+    };
+    let total = (subtotal - discount).max(0.0);
+
+    let org_code = format!("ORG-{}", Utc::now().timestamp_millis() % 1_000_000);
+    let org_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO organizations (code, name, org_type, pic_name, pic_phone, pic_email, city)
+         VALUES ($1, $2, 'COMMERCIAL', $3, $4, $5, $6)
+         ON CONFLICT (pic_email) DO UPDATE SET name = EXCLUDED.name, pic_name = EXCLUDED.pic_name, pic_phone = EXCLUDED.pic_phone
+         RETURNING id"
+    ).bind(org_code).bind(body.customer_name.trim()).bind(body.pic_name.trim())
+     .bind(body.pic_phone.trim()).bind(body.pic_email.trim().to_lowercase())
+     .bind(body.city.unwrap_or_else(|| "Indonesia".into())).fetch_one(&st.db).await?;
+
+    let order_number = format!("ORD-{}-{}", Utc::now().format("%Y%m"), &Uuid::new_v4().simple().to_string()[..5].to_uppercase());
+    sqlx::query(
+        "INSERT INTO orders (order_number, organization_id, product_id, plan_id, customer_name, pic_name, pic_phone, pic_email, promo_code, subtotal_amount, discount_amount, total_amount, payment_method)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)"
+    ).bind(&order_number).bind(org_id).bind(product_id).bind(plan_id)
+     .bind(body.customer_name.trim()).bind(body.pic_name.trim()).bind(body.pic_phone.trim())
+     .bind(body.pic_email.trim().to_lowercase()).bind(if promo.is_empty() { None } else { Some(promo) })
+     .bind(subtotal).bind(discount).bind(total)
+     .bind(body.payment_method.unwrap_or_else(|| "TRANSFER_BANK".into())).execute(&st.db).await?;
+
+    Ok((StatusCode::CREATED, Json(json!({ "success": true, "data": { "order_number": order_number, "subtotal": subtotal, "discount": discount, "total_amount": total } }))))
+}
+
+pub async fn confirm_payment(State(st): State<AppState>, Path(order_number): Path<String>, Json(body): Json<ConfirmPaymentReq>) -> Result<Json<Value>, AppError> {
+    let res = sqlx::query("UPDATE orders SET status = 'VERIFYING', payment_proof_note = $1 WHERE order_number = $2 AND status = 'PENDING_PAYMENT'")
+        .bind(body.payment_proof_note.trim()).bind(order_number.trim().to_uppercase()).execute(&st.db).await?;
+    if res.rows_affected() == 0 {
+        return Err(AppError::BadRequest("Nomor order tidak ditemukan atau sudah dikonfirmasi".into()));
+    }
+    Ok(Json(json!({ "success": true })))
+}
+
+#[derive(Deserialize)]
+pub struct PortalQuery { pub email: String, pub code: String }
+
+pub async fn portal_lookup(State(st): State<AppState>, Query(q): Query<PortalQuery>) -> Result<Json<Value>, AppError> {
+    let rows = sqlx::query_as::<_, OrderRow>(
+        "SELECT o.id, o.order_number, o.customer_name, o.pic_name, o.pic_phone, o.pic_email,
+                p.name AS product_name, COALESCE(pp.name, 'Lisensi Resmi') AS plan_name,
+                COALESCE(pp.billing_cycle, 'YEARLY') AS billing_cycle,
+                o.subtotal_amount::float8 AS subtotal_amount, o.discount_amount::float8 AS discount_amount,
+                o.total_amount::float8 AS total_amount, o.payment_method, o.payment_proof_note, o.status,
+                inv.invoice_number, lic.license_key, o.created_at
+         FROM orders o
+         JOIN products p ON p.id = o.product_id
+         LEFT JOIN product_plans pp ON pp.id = o.plan_id
+         LEFT JOIN invoices_payments inv ON inv.id = o.invoice_id
+         LEFT JOIN licenses_subscriptions lic ON lic.id = o.license_id
+         WHERE LOWER(o.pic_email) = LOWER($1) AND (UPPER(o.order_number) = UPPER($2) OR UPPER(COALESCE(lic.license_key, '')) = UPPER($2))
+         ORDER BY o.created_at DESC"
+    ).bind(q.email.trim()).bind(q.code.trim()).fetch_all(&st.db).await?;
+    Ok(Json(json!({ "success": true, "data": rows })))
+}
+
+pub async fn list_admin_orders(State(st): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, AppError> {
+    require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
+    let rows = sqlx::query_as::<_, OrderRow>(
+        "SELECT o.id, o.order_number, o.customer_name, o.pic_name, o.pic_phone, o.pic_email,
+                p.name AS product_name, COALESCE(pp.name, 'Lisensi Resmi') AS plan_name,
+                COALESCE(pp.billing_cycle, 'YEARLY') AS billing_cycle,
+                o.subtotal_amount::float8 AS subtotal_amount, o.discount_amount::float8 AS discount_amount,
+                o.total_amount::float8 AS total_amount, o.payment_method, o.payment_proof_note, o.status,
+                inv.invoice_number, lic.license_key, o.created_at
+         FROM orders o
+         JOIN products p ON p.id = o.product_id
+         LEFT JOIN product_plans pp ON pp.id = o.plan_id
+         LEFT JOIN invoices_payments inv ON inv.id = o.invoice_id
+         LEFT JOIN licenses_subscriptions lic ON lic.id = o.license_id
+         ORDER BY o.created_at DESC"
+    ).fetch_all(&st.db).await?;
+    Ok(Json(json!({ "success": true, "data": rows })))
+}
+
+pub async fn approve_order(State(st): State<AppState>, headers: HeaderMap, Path(id): Path<Uuid>) -> Result<Json<Value>, AppError> {
+    require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
+    let mut tx = st.db.begin().await?;
+    let ord = sqlx::query(
+        "SELECT o.organization_id, o.product_id, o.total_amount::float8 AS total, o.payment_method, o.status,
+                p.slug AS product_slug, p.name AS product_name, COALESCE(pp.billing_cycle, 'YEARLY') AS cycle
+         FROM orders o JOIN products p ON p.id = o.product_id LEFT JOIN product_plans pp ON pp.id = o.plan_id
+         WHERE o.id = $1 FOR UPDATE"
+    ).bind(id).fetch_optional(&mut *tx).await?.ok_or_else(|| AppError::NotFound("Order tidak ditemukan".into()))?;
+
+    let status: String = ord.get("status");
+    if status == "COMPLETED" { return Err(AppError::BadRequest("Order ini sudah disetujui sebelumnya".into())); }
+
+    let org_id: Uuid = ord.get("organization_id");
+    let prod_id: Uuid = ord.get("product_id");
+    let slug: String = ord.get("product_slug");
+    let prod_name: String = ord.get("product_name");
+    let cycle: String = ord.get("cycle");
+    let total: f64 = ord.get("total");
+    let method: String = ord.get("payment_method");
+
+    let model = if cycle == "ONE_TIME" { "PERPETUAL_ONPREMISE" } else { "SUBSCRIPTION" };
+    let prefix = slug.chars().take(4).collect::<String>().to_uppercase();
+    let license_key = format!("ZC-{prefix}-2026-{}", &Uuid::new_v4().simple().to_string()[..8].to_uppercase());
+    let lic_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status, valid_until)
+         VALUES ($1, $2, $3, $4, 'ACTIVE', CASE WHEN $5 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $5 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END) RETURNING id"
+    ).bind(org_id).bind(prod_id).bind(&license_key).bind(model).bind(&cycle).fetch_one(&mut *tx).await?;
+
+    let inv_num = format!("INV-{}-{}", Utc::now().format("%Y%m"), &Uuid::new_v4().simple().to_string()[..5].to_uppercase());
+    let due: NaiveDate = Utc::now().date_naive();
+    let inv_id: Uuid = sqlx::query_scalar(
+        "INSERT INTO invoices_payments (invoice_number, organization_id, license_id, transaction_type, items, total_amount, status, payment_method, due_date, paid_at)
+         VALUES ($1, $2, $3, $4, $5, $6, 'PAID', $7, $8, NOW()) RETURNING id"
+    ).bind(&inv_num).bind(org_id).bind(lic_id).bind(model)
+     .bind(json!([{ "description": format!("Lisensi Resmi {}", prod_name), "amount": total }]))
+     .bind(total).bind(&method).bind(due).fetch_one(&mut *tx).await?;
+
+    sqlx::query("UPDATE orders SET status = 'COMPLETED', invoice_id = $1, license_id = $2, paid_at = NOW() WHERE id = $3")
+        .bind(inv_id).bind(lic_id).bind(id).execute(&mut *tx).await?;
+    tx.commit().await?;
+    Ok(Json(json!({ "success": true, "data": { "invoice_number": inv_num, "license_key": license_key } })))
+}

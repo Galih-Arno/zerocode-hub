@@ -9,6 +9,7 @@ import { LicenseManagerTab } from "../studio/LicenseManagerTab";
 import { QuotationPipelineTab } from "../studio/QuotationPipelineTab";
 import { ProductCatalogTab } from "../studio/ProductCatalogTab";
 import { OrganizationsTab } from "../studio/OrganizationsTab";
+import { OrdersFulfillmentTab } from "../studio/OrdersFulfillmentTab";
 import type { InvoiceDraftContext, LicenseRow, OrganizationRow, QuotationRow } from "../studio/types";
 
 export function AdminPanel({
@@ -23,7 +24,7 @@ export function AdminPanel({
   const initialTab = params.get("tab") === "invoice" ? "invoice" : "licenses";
   const initialProd = params.get("product") || "Raporin";
 
-  const [subTab, setSubTab] = useState<"licenses" | "organizations" | "quotations" | "products" | "invoice">(initialTab);
+  const [subTab, setSubTab] = useState<"orders" | "licenses" | "organizations" | "quotations" | "products" | "invoice">(initialTab);
   const [quotations, setQuotations] = useState<QuotationRow[]>([]);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationRow[]>([]);
@@ -104,6 +105,7 @@ export function AdminPanel({
 
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
         {[
+          { id: "orders", label: "Pesanan Checkout", icon: FileSpreadsheet },
           { id: "licenses", label: "Manajemen Lisensi", icon: KeyRound },
           { id: "organizations", label: `Direktori Klien (${organizations.length})`, icon: Building2 },
           { id: "quotations", label: `Penawaran Masuk (${quotations.filter((q) => q.status === "NEW").length} Baru)`, icon: Sparkles },
@@ -134,6 +136,7 @@ export function AdminPanel({
       {subTab === "licenses" && (
         <LicenseManagerTab token={token} products={products} licenses={licenses} onReload={() => loadData(token)} />
       )}
+      {subTab === "orders" && <OrdersFulfillmentTab token={token} onApproved={() => loadData(token)} />}
       {subTab === "organizations" && <OrganizationsTab organizations={organizations} />}
       {subTab === "quotations" && (
         <QuotationPipelineTab

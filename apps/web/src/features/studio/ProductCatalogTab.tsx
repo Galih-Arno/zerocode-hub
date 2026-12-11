@@ -1,6 +1,27 @@
-import { useState, type FormEvent } from "react";
-import { Plus, Pencil, X, Save } from "lucide-react";
-import type { Product } from "../catalog/CatalogView";
+import { useEffect, useState, type FormEvent } from "react";
+import { Pencil, Plus, Save, X, Layers, CheckCircle2 } from "lucide-react";
+
+interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  tagline: string;
+  description: string;
+  demo_url?: string | null;
+}
+
+interface ProductPlan {
+  id: string;
+  product_slug: string;
+  plan_code: string;
+  name: string;
+  billing_cycle: string;
+  price_idr: number;
+  is_popular: boolean;
+}
+
+const fmtRp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 
 export function ProductCatalogTab({
   token,
@@ -11,123 +32,326 @@ export function ProductCatalogTab({
   products: Product[];
   onProductsUpdated: () => void;
 }) {
-  const [pSlug, setPSlug] = useState("");
-  const [pName, setPName] = useState("");
-  const [pCat, setPCat] = useState("EDTECH");
-  const [pTagline, setPTagline] = useState("");
-  const [pDesc, setPDesc] = useState("");
-  const [pDemo, setPDemo] = useState("");
-  const [editing, setEditing] = useState<Product | null>(null);
+  const [plans, setPlans] = useState<ProductPlan[]>([]);
+  const [mode, setMode] = useState<"IDLE" | "CREATE" | "EDIT">("IDLE");
+  const [editingId, setEditingId] = useState<string | null>(null);
 
-  const handleCreateProduct = async (e: FormEvent) => {
-    e.preventDefault();
-    const res = await fetch("/api/v1/products", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({
-        slug: pSlug.toLowerCase().trim(),
-        name: pName,
-        category: pCat,
-        tagline: pTagline,
-        description: pDesc,
-        demo_url: pDemo || null,
-      }),
-    });
-    if (res.ok) {
-      setPSlug(""); setPName(""); setPTagline(""); setPDesc(""); setPDemo("");
-      onProductsUpdated();
-    }
+  const [slug, setSlug] = useState("");
+  const [name, setName] = useState("");
+  const [category, setCategory] = useState("EDTECH");
+  const [tagline, setTagline] = useState("");
+  const [description, setDescription] = useState("");
+  const [demoUrl, setDemoUrl] = useState("");
+  const [priceMonthly, setPriceMonthly] = useState("150000");
+  const [priceYearly, setPriceYearly] = useState("1500000");
+  const [priceOnetime, setPriceOnetime] = useState("3500000");
+  const [saving, setSaving] = useState(false);
+
+  const loadPlans = () => {
+    fetch("/api/v1/plans")
+      .then((r) => r.json())
+      .then((j) => { if (j.success) setPlans(j.data); })
+      .catch(() => {});
   };
 
-  const handleUpdateProduct = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!editing) return;
-    const res = await fetch(`/api/v1/products/${editing.id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-      body: JSON.stringify({
-        name: editing.name,
-        category: editing.category,
-        tagline: editing.tagline,
-        description: editing.description,
-        demo_url: editing.demo_url || null,
-        is_active: true,
-      }),
-    });
-    if (res.ok) {
-      setEditing(null);
-      onProductsUpdated();
+  useEffect(() => { loadPlans(); }, []);
+
+  const resetForm = () => {
+    setMode("IDLE");
+    setEditingId(null);
+    setSlug("");
+    setName("");
+    setCategory("EDTECH");
+    setTagline("");
+    setDescription("");
+    setDemoUrl("");
+    setPriceMonthly("150000");
+    setPriceYearly("1500000");
+    setPriceOnetime("3500000");
+  };
+
+  const openCreate = () => {
+    resetForm();
+    setMode("CREATE");
+  };
+
+  const openEdit = (p: Product) => {
+    const pPlans = plans.filter((pl) => pl.product_slug === p.slug);
+    const m = pPlans.find((pl) => pl.billing_cycle === "MONTHLY");
+    const y = pPlans.find((pl) => pl.billing_cycle === "YEARLY");
+    const o = pPlans.find((pl) => pl.billing_cycle === "ONE_TIME");
+    setEditingId(p.id);
+    setSlug(p.slug);
+    setName(p.name);
+    setCategory(p.category);
+    setTagline(p.tagline);
+    setDescription(p.description);
+    setDemoUrl(p.demo_url || "");
+    setPriceMonthly(m ? String(Math.round(m.price_idr)) : "0");
+    setPriceYearly(y ? String(Math.round(y.price_idr)) : "0");
+    setPriceOnetime(o ? String(Math.round(o.price_idr)) : "0");
+    setMode("EDIT");
+  };
+
+  const syncTierPlans = async (prodSlug: string, mVal: string, yVal: string, oVal: string) => {
+    const prefix = prodSlug.toUpperCase().replace(/[^A-Z0-9]/g, "-");
+    const existing = plans.filter((pl) => pl.product_slug === prodSlug);
+    const tiers = [
+      { cycle: "MONTHLY", code: `${prefix}-MONTHLY`, label: "Langganan Bulanan", val: Number(mVal) || 0, popular: false },
+      { cycle: "YEARLY", code: `${prefix}-YEARLY`, label: "Langganan Tahunan", val: Number(yVal) || 0, popular: true },
+      { cycle: "ONE_TIME", code: `${prefix}-ONETIME`, label: "Jual Putus (Lisensi Permanen)", val: Number(oVal) || 0, popular: false },
+    ];
+
+    for (const t of tiers) {
+      const matched = existing.find((e) => e.billing_cycle === t.cycle);
+      if (t.val > 0) {
+        await fetch("/api/v1/admin/plans", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            product_slug: prodSlug,
+            plan_code: matched ? matched.plan_code : t.code,
+            name: matched ? matched.name : t.label,
+            billing_cycle: t.cycle,
+            price_idr: t.val,
+            is_popular: t.popular,
+          }),
+        });
+      } else if (matched) {
+        await fetch(`/api/v1/admin/plans/${matched.id}`, {
+          method: "DELETE",
+          headers: { Authorization: `Bearer ${token}` },
+        });
+      }
     }
+    loadPlans();
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setSaving(true);
+    if (mode === "CREATE") {
+      const cleanSlug = slug.trim().toLowerCase();
+      const res = await fetch("/api/v1/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          slug: cleanSlug,
+          name: name.trim(),
+          category,
+          tagline: tagline.trim(),
+          description: description.trim(),
+          demo_url: demoUrl.trim() || null,
+        }),
+      });
+      if (res.ok) {
+        await syncTierPlans(cleanSlug, priceMonthly, priceYearly, priceOnetime);
+        resetForm();
+        onProductsUpdated();
+      }
+    } else if (mode === "EDIT" && editingId) {
+      const res = await fetch(`/api/v1/products/${editingId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({
+          name: name.trim(),
+          category,
+          tagline: tagline.trim(),
+          description: description.trim(),
+          demo_url: demoUrl.trim() || null,
+          is_active: true,
+        }),
+      });
+      if (res.ok) {
+        await syncTierPlans(slug, priceMonthly, priceYearly, priceOnetime);
+        resetForm();
+        onProductsUpdated();
+      }
+    }
+    setSaving(false);
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-6">
-      <form onSubmit={handleCreateProduct} className="lg:col-span-4 ag-card rounded-2xl p-6 space-y-4 h-fit">
-        <h3 className="font-display font-extrabold text-base text-slate-950">Tambah Produk Baru ke Katalog</h3>
-        <input required placeholder="Slug unik (mis: rapor-smk)" value={pSlug} onChange={(e) => setPSlug(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm" />
-        <input required placeholder="Nama Produk Komersial" value={pName} onChange={(e) => setPName(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm" />
-        <select value={pCat} onChange={(e) => setPCat(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm">
-          <option value="EDTECH">EDTECH (Pendidikan &amp; Sekolah)</option>
-          <option value="POS_FNB">POS_FNB (Kasir Resto &amp; Cafe)</option>
-          <option value="POS_HOSPITALITY">POS_HOSPITALITY (Karaoke &amp; Lounge)</option>
-          <option value="ENTERPRISE_ERP">ENTERPRISE_ERP (Bisnis &amp; Perusahaan)</option>
-        </select>
-        <input required placeholder="Tagline singkat produk" value={pTagline} onChange={(e) => setPTagline(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm" />
-        <textarea required rows={3} placeholder="Deskripsi nilai jual & fitur utama produk..." value={pDesc} onChange={(e) => setPDesc(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm" />
-        <input placeholder="URL Live Demo (opsional)" value={pDemo} onChange={(e) => setPDemo(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm" />
-        <button type="submit" className="ag-btn w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-950 py-3 text-sm font-bold text-white hover:bg-indigo-600">
-          <Plus className="h-4 w-4" /> Publikasikan Produk
-        </button>
-      </form>
+    <div className="space-y-6">
+      {/* Header Aksi Tanpa Modal */}
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl px-5 py-4">
+        <div>
+          <h3 className="font-display font-extrabold text-base text-slate-950">Katalog Produk &amp; Pengaturan Skema Harga</h3>
+          <p className="text-xs text-slate-500">Klik Edit pada kartu produk untuk mengubah detail &amp; harga langsung di bawah tanpa popup modal.</p>
+        </div>
+        {mode === "IDLE" ? (
+          <button
+            onClick={openCreate}
+            className="inline-flex items-center gap-2 rounded-full bg-slate-950 hover:bg-indigo-600 px-4 py-2 text-xs font-bold text-white transition-colors"
+          >
+            <Plus className="h-3.5 w-3.5" /> Tambah Produk Baru
+          </button>
+        ) : (
+          <button
+            onClick={resetForm}
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-slate-50 hover:bg-slate-100 px-4 py-2 text-xs font-bold text-slate-700"
+          >
+            <X className="h-3.5 w-3.5" /> Tutup Form Editor
+          </button>
+        )}
+      </div>
 
-      <div className="lg:col-span-8 grid sm:grid-cols-2 gap-4 h-fit">
-        {products.map((prod) => (
-          <div key={prod.id} className="ag-card rounded-2xl p-5 space-y-2.5 flex flex-col justify-between">
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-indigo-50 border border-indigo-200 px-2.5 py-0.5 font-mono-code text-[11px] font-bold text-indigo-700">{prod.category}</span>
-                <span className="font-mono-code text-xs text-slate-400">{prod.slug}</span>
-              </div>
-              <h4 className="font-display text-lg font-extrabold text-slate-950">{prod.name}</h4>
-              <p className="text-xs font-semibold text-indigo-600">{prod.tagline}</p>
-              <p className="text-xs text-slate-600 leading-relaxed">{prod.description}</p>
+      {/* Inline Full-Width Form Editor (Muncul tanpa menutupi layar) */}
+      {mode !== "IDLE" && (
+        <form onSubmit={handleSubmit} className="bg-white border-2 border-indigo-600/30 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <span className="font-mono-code text-xs font-bold uppercase tracking-wider text-indigo-700">
+              {mode === "CREATE" ? "+ TAMBAH PRODUK & SKEMA HARGA BARU" : `EDIT PRODUK & HARGA — ${name}`}
+            </span>
+            <button type="button" onClick={resetForm} className="text-slate-400 hover:text-slate-700">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+            <div className="md:col-span-3">
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Slug Produk</label>
+              <input
+                required
+                disabled={mode === "EDIT"}
+                placeholder="mis: rapor-smk"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 disabled:bg-slate-100 px-3 py-2 text-xs font-mono-code"
+              />
             </div>
-            <div className="pt-3 border-t border-slate-100 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setEditing(prod)}
-                className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-white hover:text-indigo-600"
+            <div className="md:col-span-3">
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Nama Produk Komersial</label>
+              <input
+                required
+                placeholder="Nama Produk"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="md:col-span-3">
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Kategori</label>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs"
               >
-                <Pencil className="h-3.5 w-3.5" /> Edit Detail
+                <option value="EDTECH">EDTECH</option>
+                <option value="POS_FNB">POS_FNB</option>
+                <option value="POS_HOSPITALITY">POS_HOSPITALITY</option>
+                <option value="ENTERPRISE_ERP">ENTERPRISE_ERP</option>
+              </select>
+            </div>
+            <div className="md:col-span-3">
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">URL Live Demo (Opsional)</label>
+              <input
+                placeholder="Kosong = Mode Maintenance"
+                value={demoUrl}
+                onChange={(e) => setDemoUrl(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              />
+            </div>
+
+            <div className="md:col-span-5">
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Tagline Singkat</label>
+              <input
+                required
+                placeholder="Tagline utama produk"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="md:col-span-7">
+              <label className="block text-[11px] font-semibold text-slate-600 mb-1">Deskripsi Lengkap</label>
+              <input
+                required
+                placeholder="Deskripsi fitur & keunggulan utama..."
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              />
+            </div>
+          </div>
+
+          <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1">
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Harga Bulanan (Rp)</label>
+                <input type="number" min="0" step="1000" value={priceMonthly} onChange={(e) => setPriceMonthly(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Harga Tahunan (Rp)</label>
+                <input type="number" min="0" step="1000" value={priceYearly} onChange={(e) => setPriceYearly(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Harga Jual Putus (Rp)</label>
+                <input type="number" min="0" step="1000" value={priceOnetime} onChange={(e) => setPriceOnetime(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs" />
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              <button type="button" onClick={resetForm} className="rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-bold text-slate-600 hover:bg-slate-100">
+                Batal
+              </button>
+              <button disabled={saving} type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-indigo-600 hover:bg-indigo-700 px-5 py-2 text-xs font-bold text-white shadow-sm">
+                <Save className="h-3.5 w-3.5" /> {saving ? "Menyimpan..." : "Simpan Produk & Harga"}
               </button>
             </div>
           </div>
-        ))}
-      </div>
-
-      {editing && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-xs p-4">
-          <form onSubmit={handleUpdateProduct} className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-display text-lg font-extrabold text-slate-950">Edit Produk: {editing.slug}</h3>
-              <button type="button" onClick={() => setEditing(null)} className="rounded-full p-1.5 text-slate-500 hover:bg-slate-100">
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <input required value={editing.name} onChange={(e) => setEditing({ ...editing, name: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <input required value={editing.category} onChange={(e) => setEditing({ ...editing, category: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <input required value={editing.tagline} onChange={(e) => setEditing({ ...editing, tagline: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <textarea required rows={3} value={editing.description} onChange={(e) => setEditing({ ...editing, description: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <input placeholder="URL Live Demo" value={editing.demo_url || ""} onChange={(e) => setEditing({ ...editing, demo_url: e.target.value })} className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm" />
-            <div className="flex justify-end gap-2">
-              <button type="button" onClick={() => setEditing(null)} className="rounded-full border border-slate-200 px-4 py-2 text-xs font-bold text-slate-600">Batal</button>
-              <button type="submit" className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-5 py-2 text-xs font-bold text-white hover:bg-indigo-600">
-                <Save className="h-3.5 w-3.5" /> Simpan Perubahan
-              </button>
-            </div>
-          </form>
-        </div>
+        </form>
       )}
+
+      {/* Grid Kartu Produk Lapang 4 Kolom */}
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {products.map((p) => {
+          const pPlans = plans.filter((pl) => pl.product_slug === p.slug);
+          const isSelected = mode === "EDIT" && editingId === p.id;
+          return (
+            <div
+              key={p.id}
+              className={`ag-card rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all ${
+                isSelected ? "ring-2 ring-indigo-600 bg-indigo-50/20" : ""
+              }`}
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-indigo-600">
+                    <Layers className="h-3 w-3" /> {p.category}
+                  </span>
+                  <span className="font-mono-code text-[11px] text-slate-400">{p.slug}</span>
+                </div>
+                <h4 className="mt-2.5 font-display font-extrabold text-base text-slate-950">{p.name}</h4>
+                <p className="text-xs text-indigo-600 font-medium mt-0.5">{p.tagline}</p>
+                <p className="text-xs text-slate-500 mt-2 line-clamp-2">{p.description}</p>
+
+                <div className="mt-3 pt-2.5 border-t border-slate-100 space-y-1">
+                  {pPlans.length > 0 ? pPlans.map((pl) => (
+                    <div key={pl.id} className="flex items-center justify-between text-[11px] font-mono-code text-slate-700 bg-slate-50 rounded-lg px-2.5 py-1">
+                      <span>{pl.billing_cycle === "MONTHLY" ? "Bulanan" : pl.billing_cycle === "YEARLY" ? "Tahunan" : "Jual Putus"}</span>
+                      <span className="font-bold text-slate-950">{fmtRp(pl.price_idr)}</span>
+                    </div>
+                  )) : (
+                    <span className="text-[11px] text-amber-600">Belum ada harga diatur</span>
+                  )}
+                </div>
+              </div>
+
+              <button
+                onClick={() => openEdit(p)}
+                className={`w-full inline-flex items-center justify-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold transition-colors ${
+                  isSelected
+                    ? "bg-indigo-600 text-white"
+                    : "border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-white hover:text-indigo-600"
+                }`}
+              >
+                {isSelected ? <><CheckCircle2 className="h-3.5 w-3.5" /> Sedang Diedit</> : <><Pencil className="h-3 w-3" /> Edit Detail &amp; Harga</>}
+              </button>
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 }

@@ -62,7 +62,7 @@ export function ProductSpecModal({
             }}
             className="ag-btn inline-flex items-center gap-1.5 rounded-full bg-slate-950 px-5 py-2.5 text-xs font-bold text-white hover:bg-indigo-600"
           >
-            Ajukan Penawaran <ArrowUpRight className="h-4 w-4" />
+            Pilih Paket & Beli Lisensi <ArrowUpRight className="h-4 w-4" />
           </button>
         </div>
       </div>

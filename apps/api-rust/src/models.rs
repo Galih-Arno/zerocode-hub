@@ -149,3 +149,67 @@ pub struct OrganizationRow {
 pub struct RenewLicenseReq {
     pub months: Option<i32>,
 }
+
+#[derive(Serialize, FromRow)]
+pub struct ProductPlanRow {
+    pub id: Uuid,
+    pub product_id: Uuid,
+    pub product_slug: String,
+    pub product_name: String,
+    pub plan_code: String,
+    pub name: String,
+    pub billing_cycle: String,
+    pub price_idr: f64,
+    pub max_quota: i32,
+    pub features: Value,
+    pub is_popular: bool,
+}
+
+#[derive(Deserialize)]
+pub struct CheckoutReq {
+    pub plan_code: String,
+    pub customer_name: String,
+    pub pic_name: String,
+    pub pic_phone: String,
+    pub pic_email: String,
+    pub city: Option<String>,
+    pub promo_code: Option<String>,
+    pub payment_method: Option<String>,
+}
+
+#[derive(Deserialize)]
+pub struct ConfirmPaymentReq {
+    pub payment_proof_note: String,
+}
+
+#[derive(Serialize, FromRow)]
+pub struct OrderRow {
+    pub id: Uuid,
+    pub order_number: String,
+    pub customer_name: String,
+    pub pic_name: String,
+    pub pic_phone: String,
+    pub pic_email: String,
+    pub product_name: String,
+    pub plan_name: String,
+    pub billing_cycle: String,
+    pub subtotal_amount: f64,
+    pub discount_amount: f64,
+    pub total_amount: f64,
+    pub payment_method: String,
+    pub payment_proof_note: Option<String>,
+    pub status: String,
+    pub invoice_number: Option<String>,
+    pub license_key: Option<String>,
+    pub created_at: DateTime<Utc>,
+}
+
+#[derive(Deserialize)]
+pub struct UpsertPlanReq {
+    pub product_slug: String,
+    pub plan_code: String,
+    pub name: String,
+    pub billing_cycle: String,
+    pub price_idr: f64,
+    pub is_popular: bool,
+}

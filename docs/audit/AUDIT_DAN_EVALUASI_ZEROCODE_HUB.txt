@@ -357,6 +357,31 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
   [x] 6.3 KPI Finansial real-time (Total Omzet Lunas) dan modal Edit Detail Produk di /studio.
 
 
+[TAHAP 7 — PROPRIETARY SOFTWARE E-COMMERCE ENGINE & PORTAL KLIEN] -> [SELESAI]
+  [x] 7.1 Migrasi 0003 & 0004 (product_plans, orders, product_releases) dengan 3 opsi harga pasar
+          (Langganan Bulanan, Langganan Tahunan, dan Jual Putus Permanen) untuk seluruh produk.
+  [x] 7.2 Backend Rust E-Commerce API: GET /api/v1/plans, POST /api/v1/checkout (kalkulasi diskon
+          promo server-side), POST /api/v1/orders/{code}/confirm-payment, GET /api/v1/portal/lookup,
+          GET /api/v1/admin/orders, POST /api/v1/admin/orders/{id}/approve (SQL transaction atomik
+          terbit Invoice PAID + Serial License Key), serta CRUD harga admin (/api/v1/admin/plans).
+  [x] 7.3 Customer Experience: Modal Checkout Multi-Skema, Modal Live Demo (redirect URL demo atau
+          status Maintenance dengan tombol Keluar), & Portal Pelanggan (/portal) untuk cek status
+          dan menyalin Serial License Key.
+  [x] 7.4 Studio Admin UX Refinement: Hapus tombol redundan EXIT STUDIO, Inline Full-Width Editor
+          Produk + Harga tanpa popup modal, & Split-View Enterprise Invoice Builder A4.
+
+[TAHAP 8 — INTEGRASI KLIEN NYATA LINTAS REPOSITORI (RAPORIN <-> ZEROCODE HUB)] -> [BELUM]
+  [ ] 8.1 Sambungkan layar aktivasi & pengecekan lisensi di RAPORIN ke POST /api/v1/license/verify.
+  [ ] 8.2 Implementasi cache verifikasi offline 14 hari (grace period) di sisi aplikasi klien.
+  [ ] 8.3 Uji coba end-to-end: Checkout -> Approve di /studio -> Aktivasi Serial Key di RAPORIN
+          -> Uji Suspend & Perpanjang +1 Tahun.
+
+[TAHAP 9 — PRODUCTION HARDENING, SECURITY & DEPLOYMENT] -> [BELUM]
+  [ ] 9.1 Validasi ketat secret produksi (tolak default secret jika APP_ENV=production).
+  [ ] 9.2 Konfigurasi release build (cargo build --release + static Vite bundle) & reverse proxy HTTPS.
+  [ ] 9.3 Skrip automated backup & restore PostgreSQL 16.
+
+
 10. LOG AKTIVITAS & KEPUTUSAN HARIAN
 --------------------------------------------------------------------------------
 - [2026-12-11 15:20] Audit sistem mendalam selesai & disimpan di docs/audit/AUDIT_DAN_EVALUASI_ZEROCODE_HUB.txt.
@@ -371,3 +396,4 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 - [2026-12-11 18:15] Tahap 5 selesai (Dual-Theme Dark/Light switcher + hapus akses/ikon admin dari UI publik).
 - [2026-12-11 20:10] Konversi penuh ke Pure Light Mode ala Google Antigravity (tanpa theme switcher) & isolasi ketat rute /studio.
 - [2026-12-11 22:05] Tahap 6 & butir 3.4 selesai (License Renewal +1 Thn, Direktori Klien 360°, Edit Produk, & KPI Omzet).
+- [2026-12-11 22:47] Tahap 7 selesai 100% (Multi-Tier E-Commerce Checkout, Portal Pelanggan /portal, Live Demo Maintenance Mode, Inline Product+Price Editor, & Split-View Enterprise Invoice A4). Roadmap Tahap 8 (Integrasi RAPORIN) & Tahap 9 (Production Hardening) tercatat.
