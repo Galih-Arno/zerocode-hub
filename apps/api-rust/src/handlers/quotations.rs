@@ -11,8 +11,10 @@ use crate::{
 
 pub async fn submit_quotation(
     State(st): State<AppState>,
+    headers: HeaderMap,
     Json(body): Json<CreateQuotationReq>,
 ) -> Result<(StatusCode, Json<Value>), StatusCode> {
+    if crate::security::check_rate_limit(&headers, "public_quote", 5, 60).is_err() { return Err(StatusCode::TOO_MANY_REQUESTS); }
     if body.org_name.trim().is_empty() || body.pic_name.trim().is_empty() || body.pic_contact.trim().is_empty() {
         return Err(StatusCode::BAD_REQUEST);
     }

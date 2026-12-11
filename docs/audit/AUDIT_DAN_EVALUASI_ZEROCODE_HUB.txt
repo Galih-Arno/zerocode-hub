@@ -159,11 +159,11 @@ Matriks Penilaian Per Aspek:
         halaman publik (/).
 
 [PRIORITAS 2 — FASE 3: INVOICE LEDGER & AUTO-LICENSE PROVISIONING]
-[ ] 2.1 Sambungkan formulir Invoice A4 ke `POST /api/v1/invoices` sehingga setiap
+[x] 2.1 Sambungkan formulir Invoice A4 ke `POST /api/v1/invoices` sehingga setiap
         invoice tersimpan permanen di PostgreSQL dengan nomor unik `INV-YYYYMM-XXXX`.
-[ ] 2.2 Tambahkan tabel riwayat tagihan di tab "Invoice A4 & Tagihan" lengkap dengan
+[x] 2.2 Tambahkan tabel riwayat tagihan di tab "Invoice A4 & Tagihan" lengkap dengan
         filter status (`UNPAID` / `PAID`) dan tombol konfirmasi pelunasan.
-[ ] 2.3 Tambahkan alur "1-Click License Provisioning": saat invoice berstatus `PAID`,
+[x] 2.3 Tambahkan alur "1-Click License Provisioning": saat invoice berstatus `PAID`,
         admin dapat langsung menerbitkan License Key resmi untuk instansi tersebut.
 
 [PRIORITAS 3 — TATA KELOLA DATABASE & HARDENING PRODUKSI]
@@ -319,14 +319,14 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
           antara backend Rust `models.rs` dan frontend `AdminPanel.tsx`.
   [x] 1.3 Sembunyikan label stack internal (`RUST-AXUM // POSTGRES-16`) dari footer publik (`/`).
 
-[TAHAP 2 — REFAKTOR MODULAR BACKEND & MIGRASI TERSTRUKTUR] -> [BERJALAN]
-  [ ] 2.1 Ekspor skema PostgreSQL lengkap ke `apps/api-rust/migrations/` (`0001_core_schema.sql`,
+[TAHAP 2 — REFAKTOR MODULAR BACKEND & MIGRASI TERSTRUKTUR] -> [SELESAI]
+  [x] 2.1 Ekspor skema PostgreSQL lengkap ke `apps/api-rust/migrations/` (`0001_core_schema.sql`,
           `0002_quotations.sql`) dan aktifkan `sqlx::migrate!("./migrations")`.
-  [ ] 2.2 Pecah `main.rs` & `handlers/admin.rs` menjadi modul ringkas (`config.rs`, `error.rs`,
+  [x] 2.2 Pecah `main.rs` & `handlers/admin.rs` menjadi modul ringkas (`config.rs`, `error.rs`,
           `handlers/auth.rs`, `handlers/licenses.rs`, `handlers/products.rs`) bebas `.unwrap()`.
-  [ ] 2.3 Hardening lokal-ready: allowlist CORS via `.env` & rate limiter login/quotations.
+  [x] 2.3 Hardening lokal-ready: allowlist CORS via `.env` & rate limiter login/quotations.
 
-[TAHAP 3 — FASE 3: INVOICE LEDGER & 1-CLICK LICENSE PROVISIONING] -> [MENUNGGU TAHAP 2]
+[TAHAP 3 — FASE 3: INVOICE LEDGER & 1-CLICK LICENSE PROVISIONING] -> [BERJALAN]
   [ ] 3.1 Pecah `AdminPanel.tsx` menjadi sub-komponen modular di `apps/web/src/features/studio/`
           (`StudioLogin.tsx`, `KpiStrip.tsx`, `LicensesTab.tsx`, `QuotationsTab.tsx`,
           `ProductsTab.tsx`, `InvoicesTab.tsx`).
@@ -347,3 +347,4 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 - [2026-12-11 17:01] Piagam RPL Modular Monolith & Roadmap 4 Tahap (Local-First) dikunci; memulai Tahap 1.
 ================================================================================
 - [2026-12-11 17:05] Tahap 1 selesai (auto-start DB di npm run dev, sync DTO lisensi Rust-TS, & hide stack footer publik).
+- [2026-12-11 17:18] Tahap 2 selesai (sqlx::migrate!, modul Rust <= 135 LOC bebas unwrap, CORS allowlist & rate limiter).
