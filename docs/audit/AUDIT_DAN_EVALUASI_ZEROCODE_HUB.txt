@@ -340,6 +340,15 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
   [x] 4.2 Dashboard analitik konversi (Lead -> Quotation -> Paid Invoice -> Active License).
 
 
+[TAHAP 5 — DUAL THEME (OBSIDIAN DARK & CRISP LIGHT) & STRICT ADMIN ROUTE ISOLATION] -> [SELESAI]
+  [x] 5.1 Implementasi Dual-Theme Engine (Obsidian Dark & Crisp Daylight) dengan CSS variables
+          dan tombol sakelar tema di header tanpa menghilangkan animasi telemetry.
+  [x] 5.2 Audit & Isolasi Rute Studio Admin: hapus ikon gembok/tautan /studio dari footer publik,
+          sembunyikan DEV AUTOFILL di non-localhost, & wajibkan verifikasi token server-side
+          sebelum merender workspace Studio Admin.
+  [x] 5.3 Penyelarasan komponen Studio & Invoice Ledger agar mendukung mode terang & gelap secara utuh.
+
+
 10. LOG AKTIVITAS & KEPUTUSAN HARIAN
 --------------------------------------------------------------------------------
 - [2026-12-11 15:20] Audit sistem mendalam selesai & disimpan di docs/audit/AUDIT_DAN_EVALUASI_ZEROCODE_HUB.txt.
@@ -350,3 +359,5 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 - [2026-12-11 17:18] Tahap 2 selesai (sqlx::migrate!, modul Rust <= 135 LOC bebas unwrap, CORS allowlist & rate limiter).
 - [2026-12-11 17:30] Tahap 3 selesai (AdminPanel dipecah ke features/studio/, Invoice Ledger & 1-Click License Provisioning saat PAID aktif).
 - [2026-12-11 17:35] Tahap 4 selesai (docs/ARCHITECTURE.md, README.md, & seluruh 4 tahap audit tuntas 100%).
+- [2026-12-11 18:12] Tahap 5 ditambahkan ke roadmap (Dual-Theme Dark/Light & Strict Admin Route Isolation).
+- [2026-12-11 18:15] Tahap 5 selesai (Dual-Theme Dark/Light switcher + hapus akses/ikon admin dari UI publik).

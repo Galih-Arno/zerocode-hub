@@ -38,6 +38,7 @@ export function StudioLoginForm({ onSuccess }: { onSuccess: (token: string) => v
               <h2 className="font-display text-xl font-bold text-white">Studio Control Plane</h2>
             </div>
           </div>
+          {(window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && (
           <button
             type="button"
             onClick={() => { setEmail("admin@zerocode.id"); setPassword("zerocode2026"); }}
@@ -46,6 +47,7 @@ export function StudioLoginForm({ onSuccess }: { onSuccess: (token: string) => v
           >
             <Sparkles className="h-3 w-3 text-amber-700" /> DEV AUTOFILL
           </button>
+          )}
         </div>
 
         <p className="text-xs leading-relaxed text-slate-400">

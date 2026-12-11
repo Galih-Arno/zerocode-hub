@@ -28,7 +28,7 @@ export function HeroSection({
   const currentEvent = LIVE_EVENTS[eventIdx];
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#06080d] crt-grid text-slate-100 py-16 sm:py-24 px-4 sm:px-8 lg:px-12 border-b border-slate-800/90">
+    <section className="relative w-full overflow-hidden keep-dark bg-[#06080d] crt-grid text-slate-100 py-16 sm:py-24 px-4 sm:px-8 lg:px-12 border-b border-slate-800/90">
       <div className="animate-aurora pointer-events-none absolute -top-28 left-1/4 h-96 w-96 rounded-full bg-violet-600/25 blur-[110px]" />
       <div className="animate-aurora pointer-events-none absolute -bottom-24 right-1/4 h-96 w-96 rounded-full bg-emerald-500/20 blur-[110px]" />
 

@@ -48,7 +48,7 @@ export function EcosystemHighlights({ onScrollToCatalog }: { onScrollToCatalog: 
         ))}
       </div>
 
-      <div className="relative overflow-hidden rounded-2xl border border-violet-500/35 bg-gradient-to-br from-[#0e1322] via-[#0a0e18] to-[#081214] p-6 sm:p-10 shadow-[0_25px_60px_-20px_rgba(139,92,246,0.3)]">
+      <div className="relative overflow-hidden rounded-2xl border border-violet-500/35 bg-gradient-to-br keep-dark from-[#0e1322] via-[#0a0e18] to-[#081214] p-6 sm:p-10 shadow-[0_25px_60px_-20px_rgba(139,92,246,0.3)]">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-800 pb-6">
           <div>
             <span className="font-mono-code text-xs font-bold uppercase tracking-widest text-cyan-300">
