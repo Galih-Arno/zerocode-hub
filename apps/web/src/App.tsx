@@ -47,6 +47,7 @@ export function App() {
   const [path, setPath] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>(FALLBACK_PRODUCTS);
   const [portalPrefill, setPortalPrefill] = useState<{ email: string; code: string }>({ email: "", code: "" });
+  const [scrollPct, setScrollPct] = useState(0);
 
   const navigate = (to: string) => {
     window.history.pushState({}, "", to);
@@ -78,9 +79,16 @@ export function App() {
         window.dispatchEvent(new PopStateEvent("popstate"));
       }
     };
+    const onScrollBar = () => {
+      const doc = document.documentElement;
+      const max = doc.scrollHeight - doc.clientHeight;
+      setScrollPct(max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0);
+    };
+    window.addEventListener("scroll", onScrollBar, { passive: true });
     window.addEventListener("popstate", onPop);
     window.addEventListener("keydown", onKeyDown);
     return () => {
+      window.removeEventListener("scroll", onScrollBar);
       window.removeEventListener("popstate", onPop);
       window.removeEventListener("keydown", onKeyDown);
     };
@@ -91,7 +99,12 @@ export function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-slate-900 selection:bg-indigo-600 selection:text-white">
-      <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
+      <header className="no-print sticky top-0 z-40 w-full border-b-2 border-slate-950 bg-white/90 backdrop-blur-xl">
+        <div
+          aria-hidden="true"
+          style={{ width: `${scrollPct}%` }}
+          className="h-1 bg-gradient-to-r from-lime-400 via-cyan-400 to-fuchsia-500 transition-[width] duration-75"
+        />
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
           <button onClick={() => navigate("/")} className="flex items-center gap-2.5 group text-left cursor-pointer">
             <span

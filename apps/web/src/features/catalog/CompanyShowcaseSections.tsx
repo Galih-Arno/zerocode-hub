@@ -11,6 +11,7 @@ import {
   Store,
   Users,
   ArrowUpRight,
+  Zap,
 } from "lucide-react";
 import { Reveal } from "./Reveal";
 
@@ -22,7 +23,8 @@ const USE_CASES = [
     problem: "Rekap nilai guru mapel sering tercecer di puluhan file Excel dan rawan salah salin saat cetak rapor.",
     solution:
       "Dengan Raporin dan Sakti SIMS, guru menginput sekali dari HP atau laptop—nilai otomatis teragregasi ke wali kelas lengkap dengan cetak PDF standar Kurikulum Merdeka.",
-    accent: "text-emerald-700 bg-emerald-50 border-emerald-200",
+    headerBg: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white",
+    pill: "bg-lime-300 text-slate-950 border-slate-950",
   },
   {
     icon: Store,
@@ -31,7 +33,8 @@ const USE_CASES = [
     problem: "Antrean kasir melambat saat jam sibuk, stok bahan baku bocor, dan laporan omzet harian baru selesai tengah malam.",
     solution:
       "Paparu POS mempercepat transaksi meja hingga dapur dengan kontrol resep otomatis dan ringkasan laba rugi real-time dari satu dasbor.",
-    accent: "text-indigo-700 bg-indigo-50 border-indigo-200",
+    headerBg: "bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white",
+    pill: "bg-amber-300 text-slate-950 border-slate-950",
   },
   {
     icon: Music,
@@ -40,7 +43,8 @@ const USE_CASES = [
     problem: "Perhitungan durasi room, paket happy hour, dan pesanan F&B ke ruangan sering memicu selisih kasir.",
     solution:
       "Tirta POS mengunci timer ruangan secara otomatis, menggabungkan tagihan F&B dalam satu struk transparan, dan mencegah kebocoran transaksi.",
-    accent: "text-cyan-700 bg-cyan-50 border-cyan-200",
+    headerBg: "bg-gradient-to-r from-cyan-500 to-blue-600 text-white",
+    pill: "bg-pink-300 text-slate-950 border-slate-950",
   },
 ];
 
@@ -51,6 +55,8 @@ const TESTIMONIALS = [
     author: "Drs. H. Sutrisno, M.Pd.",
     role: "Wakil Kepala Sekolah Bidang Kurikulum",
     org: "SMK PGRI Pasir Sakti",
+    cardBg: "bg-amber-50",
+    badgeBg: "bg-amber-300 text-slate-950",
   },
   {
     quote:
@@ -58,6 +64,8 @@ const TESTIMONIALS = [
     author: "Raka Pratama",
     role: "Founder & Operational Lead",
     org: "Kopi Pajar & Roastery",
+    cardBg: "bg-indigo-50",
+    badgeBg: "bg-lime-300 text-slate-950",
   },
   {
     quote:
@@ -65,6 +73,8 @@ const TESTIMONIALS = [
     author: "Dewi Anggraini",
     role: "General Manager",
     org: "Tirta Lounge & Family KTV",
+    cardBg: "bg-cyan-50",
+    badgeBg: "bg-cyan-300 text-slate-950",
   },
 ];
 
@@ -87,6 +97,8 @@ const FAQS = [
   },
 ];
 
+const WORDMARK_CHARS = "ZEROCODE".split("");
+
 export function CompanyShowcaseSections({
   onExploreCatalog,
 }: {
@@ -96,15 +108,19 @@ export function CompanyShowcaseSections({
 
   return (
     <div className="space-y-24">
-      {/* SECTION 1: KASUS PENGGUNAAN */}
+      {/* SECTION 1: KASUS PENGGUNAAN NYATA */}
       <section id="kasus-penggunaan" className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 scroll-mt-24 space-y-10">
         <Reveal>
-          <div className="max-w-2xl space-y-3">
-            <span className="font-mono-code text-xs font-bold uppercase tracking-widest text-indigo-600">
-              // KASUS PENGGUNAAN NYATA
+          <div className="max-w-3xl space-y-3">
+            <span className="zc-badge-float inline-flex items-center gap-1.5 rounded-full border-2 border-slate-950 bg-lime-300 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-slate-950 shadow-[3px_3px_0px_#090d16]">
+              <Zap className="h-3.5 w-3.5" /> KASUS PENGGUNAAN NYATA
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-950">
-              Dirancang untuk alur kerja lapangan, bukan sekadar tampilan cantik.
+            <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-slate-950 leading-[1.08]">
+              Dirancang untuk alur kerja lapangan,{" "}
+              <span className="inline-block rounded-2xl bg-indigo-600 text-white px-3 py-0.5 rotate-1">
+                bukan sekadar
+              </span>{" "}
+              tampilan cantik.
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
               Setiap produk lahir dari observasi langsung terhadap hambatan operasional sekolah dan pelaku usaha di Indonesia.
@@ -112,42 +128,48 @@ export function CompanyShowcaseSections({
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-7">
           {USE_CASES.map((uc, idx) => {
             const Icon = uc.icon;
             return (
-              <Reveal key={uc.title} delayMs={idx * 150}>
-                <div className="zc-card-lift h-full rounded-3xl border border-slate-200/90 bg-white p-7 flex flex-col justify-between space-y-6 hover:border-indigo-200 hover:shadow-lg hover:shadow-slate-200/60">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between">
-                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono-code text-[10px] font-bold tracking-wider ${uc.accent}`}>
+              <Reveal key={uc.title} delayMs={idx * 120}>
+                <div className="zc-neo-card h-full rounded-3xl bg-white overflow-hidden flex flex-col justify-between">
+                  <div>
+                    <div className={`${uc.headerBg} p-5 flex items-center justify-between`}>
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono-code text-[10px] font-black tracking-wider ${uc.pill}`}>
                         <Icon className="h-3.5 w-3.5" /> {uc.tag}
                       </span>
+                      <span className="font-mono-code text-xs font-black opacity-85">0{idx + 1}</span>
                     </div>
-                    <h3 className="font-display text-xl font-extrabold text-slate-950">{uc.title}</h3>
 
-                    <div className="space-y-3 pt-2 border-t border-slate-100 text-xs sm:text-sm leading-relaxed">
-                      <div>
-                        <span className="font-mono-code text-[10px] font-bold uppercase text-slate-400 block mb-1">
-                          Tantangan di Lapangan
-                        </span>
-                        <p className="text-slate-600">{uc.problem}</p>
-                      </div>
-                      <div>
-                        <span className="font-mono-code text-[10px] font-bold uppercase text-indigo-600 block mb-1">
-                          Solusi ZEROCODE
-                        </span>
-                        <p className="text-slate-800 font-medium">{uc.solution}</p>
+                    <div className="p-6 space-y-4">
+                      <h3 className="font-display text-xl font-black text-slate-950">{uc.title}</h3>
+
+                      <div className="space-y-3 pt-2 border-t-2 border-dashed border-slate-200 text-xs sm:text-sm leading-relaxed">
+                        <div className="rounded-2xl bg-rose-50/80 border border-rose-200 p-3.5">
+                          <span className="font-mono-code text-[10px] font-black uppercase text-rose-600 block mb-1">
+                            Tantangan di Lapangan
+                          </span>
+                          <p className="text-slate-700">{uc.problem}</p>
+                        </div>
+                        <div className="rounded-2xl bg-emerald-50/80 border border-emerald-200 p-3.5">
+                          <span className="font-mono-code text-[10px] font-black uppercase text-emerald-700 block mb-1">
+                            Solusi ZEROCODE
+                          </span>
+                          <p className="text-slate-900 font-semibold">{uc.solution}</p>
+                        </div>
                       </div>
                     </div>
                   </div>
 
-                  <button
-                    onClick={onExploreCatalog}
-                    className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-950 hover:text-indigo-600 transition-colors pt-2 cursor-pointer"
-                  >
-                    Lihat produk terkait di katalog <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="px-6 pb-6">
+                    <button
+                      onClick={onExploreCatalog}
+                      className="zc-neo-btn w-full inline-flex items-center justify-center gap-1.5 rounded-2xl bg-slate-950 hover:bg-indigo-600 text-white py-3 text-xs font-black uppercase tracking-wide cursor-pointer"
+                    >
+                      Lihat produk terkait di katalog <ArrowUpRight className="h-4 w-4" />
+                    </button>
+                  </div>
                 </div>
               </Reveal>
             );
@@ -155,32 +177,34 @@ export function CompanyShowcaseSections({
         </div>
       </section>
 
-      {/* SECTION 2: TENTANG PERUSAHAAN */}
-      <section id="tentang-perusahaan" className="border-y border-slate-200/80 bg-slate-50/70 py-20 scroll-mt-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+      {/* SECTION 2: TENTANG PERUSAHAAN (DARK CYBER BENTO) */}
+      <section id="tentang-perusahaan" className="relative overflow-hidden border-y-2 border-slate-950 bg-[#07080F] text-white py-20 scroll-mt-20">
+        <div aria-hidden="true" className="zc-cyber-grid pointer-events-none absolute inset-0 opacity-80" />
+        <div aria-hidden="true" className="animate-aurora pointer-events-none absolute -top-20 right-10 h-80 w-80 rounded-full bg-indigo-600/30 blur-[110px]" />
+        <div aria-hidden="true" className="animate-aurora pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-full bg-emerald-500/20 blur-[110px]" />
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <Reveal className="lg:col-span-6 space-y-5">
-            <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold uppercase tracking-widest text-indigo-600">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-400/15 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-cyan-300">
               <Building2 className="h-3.5 w-3.5" /> TENTANG ZEROCODE SOFTWARE STUDIO
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-950 leading-tight">
-              Membangun perangkat lunak komersial yang ringkas, tangguh, dan berpihak pada pengguna.
+            <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]">
+              Membangun perangkat lunak komersial yang{" "}
+              <span className="zc-gradient-text">ringkas, tangguh,</span> dan berpihak pada pengguna.
             </h2>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               ZEROCODE adalah studio rekayasa perangkat lunak yang berfokus pada sistem informasi pendidikan (EdTech) dan otomasi bisnis ritel/hospitality (POS). Kami menolak pendekatan perangkat lunak yang rumit, lambat, dan penuh biaya tersembunyi.
             </p>
-            <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Dengan fondasi sistem yang dirancang ringan dan presisi, setiap produk kami diuji langsung bersama pengguna nyata—mulai dari guru senior di ruang kelas hingga kasir di jam operasional tersibuk.
-            </p>
 
-            <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
               {[
                 "Zero Bloatware & Antarmuka Bersih",
                 "Dukungan Mode Offline-First",
                 "Lisensi Transparan Tanpa Biaya Tersembunyi",
                 "Keamanan Data & Isolasi Multi-Tenant",
               ].map((item) => (
-                <div key={item} className="flex items-start gap-2 text-xs font-semibold text-slate-800">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
+                <div key={item} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-bold text-slate-100">
+                  <CheckCircle2 className="h-4 w-4 text-lime-300 shrink-0" />
                   <span>{item}</span>
                 </div>
               ))}
@@ -189,37 +213,37 @@ export function CompanyShowcaseSections({
 
           <Reveal delayMs={120} className="lg:col-span-6">
             <div className="grid grid-cols-2 gap-4">
-              <Reveal delayMs={0}><div className="zc-card-lift h-full rounded-3xl bg-white border border-slate-200/90 p-6 space-y-2 shadow-2xs hover:shadow-md">
-                <span className="font-mono-code text-xs font-bold text-indigo-600">01 // PERFORMANCE</span>
-                <p className="font-display text-3xl sm:text-4xl font-black text-slate-950">&lt; 50ms</p>
-                <p className="text-xs text-slate-500 leading-relaxed">
+              <div className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 border-2 border-white/20 p-6 space-y-2 transition-transform duration-300 hover:-translate-y-2">
+                <span className="font-mono-code text-xs font-black text-lime-300">01 // PERFORMANCE</span>
+                <p className="font-display text-3xl sm:text-5xl font-black text-white">&lt; 50ms</p>
+                <p className="text-xs text-indigo-100 leading-relaxed">
                   Waktu respons mesin backend berkinerja tinggi untuk validasi lisensi &amp; transaksi harian.
                 </p>
-              </div></Reveal>
+              </div>
 
-              <Reveal delayMs={130}><div className="zc-card-lift h-full rounded-3xl bg-white border border-slate-200/90 p-6 space-y-2 shadow-2xs hover:shadow-md">
-                <span className="font-mono-code text-xs font-bold text-emerald-600">02 // RELIABILITY</span>
-                <p className="font-display text-3xl sm:text-4xl font-black text-slate-950">99.9%</p>
-                <p className="text-xs text-slate-500 leading-relaxed">
+              <div className="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-700 border-2 border-white/20 p-6 space-y-2 transition-transform duration-300 hover:-translate-y-2">
+                <span className="font-mono-code text-xs font-black text-slate-950 bg-lime-300 px-2 py-0.5 rounded-md inline-block">02 // RELIABILITY</span>
+                <p className="font-display text-3xl sm:text-5xl font-black text-white">99.9%</p>
+                <p className="text-xs text-emerald-50 leading-relaxed">
                   Kesiapan operasional dengan penyimpanan lokal otomatis saat jaringan internet terputus.
                 </p>
-              </div></Reveal>
+              </div>
 
-              <Reveal delayMs={260}><div className="zc-card-lift h-full rounded-3xl bg-white border border-slate-200/90 p-6 space-y-2 shadow-2xs hover:shadow-md">
-                <span className="font-mono-code text-xs font-bold text-cyan-600">03 // FLEXIBILITY</span>
-                <p className="font-display text-3xl sm:text-4xl font-black text-slate-950">3 Skema</p>
-                <p className="text-xs text-slate-500 leading-relaxed">
+              <div className="rounded-3xl bg-gradient-to-br from-cyan-500 to-blue-700 border-2 border-white/20 p-6 space-y-2 transition-transform duration-300 hover:-translate-y-2">
+                <span className="font-mono-code text-xs font-black text-amber-200">03 // FLEXIBILITY</span>
+                <p className="font-display text-3xl sm:text-5xl font-black text-white">3 Skema</p>
+                <p className="text-xs text-cyan-50 leading-relaxed">
                   Kebebasan memilih paket Bulanan, Tahunan, atau Jual Putus permanen sesuai anggaran.
                 </p>
-              </div></Reveal>
+              </div>
 
-              <Reveal delayMs={390}><div className="zc-card-lift h-full rounded-3xl bg-slate-950 text-white p-6 space-y-2 shadow-sm hover:shadow-lg">
-                <span className="font-mono-code text-xs font-bold text-indigo-400">04 // DIRECT SLA</span>
-                <p className="font-display text-3xl sm:text-4xl font-black">1-on-1</p>
-                <p className="text-xs text-slate-300 leading-relaxed">
+              <div className="rounded-3xl bg-lime-300 text-slate-950 border-2 border-white p-6 space-y-2 transition-transform duration-300 hover:-translate-y-2">
+                <span className="font-mono-code text-xs font-black text-indigo-700">04 // DIRECT SLA</span>
+                <p className="font-display text-3xl sm:text-5xl font-black">1-on-1</p>
+                <p className="text-xs text-slate-800 font-semibold leading-relaxed">
                   Pendampingan langsung dari tim engineering &amp; product support untuk setiap institusi.
                 </p>
-              </div></Reveal>
+              </div>
             </div>
           </Reveal>
         </div>
@@ -228,33 +252,35 @@ export function CompanyShowcaseSections({
       {/* SECTION 3: TESTIMONI PENGGUNA */}
       <section id="testimoni" className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 scroll-mt-24 space-y-10">
         <Reveal>
-          <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold uppercase tracking-widest text-indigo-600">
+          <div className="space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-950 bg-cyan-300 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-slate-950 shadow-[3px_3px_0px_#090d16]">
               <Users className="h-3.5 w-3.5" /> DIPERCAYA OLEH PRAKTISI LAPANGAN
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-950">
+            <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
               Cerita dari sekolah dan bisnis yang beralih ke ZEROCODE.
             </h2>
           </div>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
           {TESTIMONIALS.map((t, idx) => (
-            <Reveal key={t.author} delayMs={idx * 150}>
-              <figure className="zc-card-lift h-full rounded-3xl border border-slate-200/90 bg-white p-7 flex flex-col justify-between space-y-6 shadow-2xs hover:shadow-lg hover:shadow-slate-200/60">
+            <Reveal key={t.author} delayMs={idx * 120}>
+              <figure className={`zc-neo-card h-full rounded-3xl ${t.cardBg} p-7 flex flex-col justify-between space-y-6`}>
                 <div className="space-y-4">
-                  <div className="h-9 w-9 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <div className={`h-10 w-10 rounded-2xl border-2 border-slate-950 ${t.badgeBg} flex items-center justify-center`}>
                     <Quote className="h-4 w-4" />
                   </div>
-                  <blockquote className="text-sm text-slate-700 leading-relaxed">
+                  <blockquote className="text-sm font-medium text-slate-800 leading-relaxed">
                     &ldquo;{t.quote}&rdquo;
                   </blockquote>
                 </div>
 
-                <figcaption className="border-t border-slate-100 pt-4">
-                  <p className="font-display font-extrabold text-sm text-slate-950">{t.author}</p>
-                  <p className="text-xs text-slate-500">{t.role}</p>
-                  <p className="font-mono-code text-[11px] font-bold text-indigo-600 mt-0.5">{t.org}</p>
+                <figcaption className="border-t-2 border-slate-950/15 pt-4">
+                  <p className="font-display font-black text-base text-slate-950">{t.author}</p>
+                  <p className="text-xs font-semibold text-slate-600">{t.role}</p>
+                  <span className={`mt-2 inline-block rounded-full border border-slate-950 px-2.5 py-0.5 font-mono-code text-[10px] font-black ${t.badgeBg}`}>
+                    {t.org}
+                  </span>
                 </figcaption>
               </figure>
             </Reveal>
@@ -266,33 +292,42 @@ export function CompanyShowcaseSections({
       <section id="faq" className="mx-auto max-w-4xl px-4 sm:px-8 scroll-mt-24 space-y-8">
         <Reveal>
           <div className="text-center space-y-2">
-            <span className="font-mono-code text-xs font-bold uppercase tracking-widest text-indigo-600">
+            <span className="inline-block rounded-full border-2 border-slate-950 bg-amber-300 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-slate-950">
               // TANYA JAWAB &amp; LISENSI
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-black text-slate-950">
+            <h2 className="font-display text-3xl sm:text-4xl font-black text-slate-950">
               Hal yang sering ditanyakan sebelum memulai
             </h2>
           </div>
         </Reveal>
 
         <Reveal delayMs={80}>
-          <div className="divide-y divide-slate-200 border border-slate-200 rounded-3xl bg-white overflow-hidden">
+          <div className="space-y-3.5">
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div key={item.q} className="p-5 sm:p-6">
+                <div
+                  key={item.q}
+                  className={`zc-neo-card rounded-2xl overflow-hidden transition-colors ${
+                    isOpen ? "bg-indigo-50" : "bg-white"
+                  }`}
+                >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full flex items-center justify-between gap-4 text-left cursor-pointer"
+                    className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
                   >
-                    <span className="font-display font-bold text-sm sm:text-base text-slate-950">{item.q}</span>
-                    <ChevronDown
-                      className={`h-4 w-4 text-slate-500 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                    />
+                    <span className="font-display font-black text-sm sm:text-base text-slate-950">{item.q}</span>
+                    <span className={`h-8 w-8 rounded-full border-2 border-slate-950 flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180 bg-lime-300" : "bg-white"}`}>
+                      <ChevronDown className="h-4 w-4 text-slate-950" />
+                    </span>
                   </button>
                   {isOpen && (
-                    <p className="mt-3 text-xs sm:text-sm text-slate-600 leading-relaxed pr-6">{item.a}</p>
+                    <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                      <p className="text-xs sm:text-sm text-slate-700 leading-relaxed border-t-2 border-dashed border-slate-950/15 pt-3">
+                        {item.a}
+                      </p>
+                    </div>
                   )}
                 </div>
               );
@@ -301,98 +336,106 @@ export function CompanyShowcaseSections({
         </Reveal>
       </section>
 
-      {/* SECTION 5: FINAL CTA BANNER */}
+      {/* SECTION 5: FINAL VIVID CTA BANNER */}
       <section className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
         <Reveal>
-          <div className="rounded-[2rem] bg-slate-950 text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
-            <div className="space-y-3 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold uppercase tracking-widest text-indigo-400">
+          <div className="zc-neo-card relative overflow-hidden rounded-[2rem] bg-gradient-to-r from-indigo-600 via-fuchsia-600 to-amber-500 text-white p-8 sm:p-14 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-8">
+            <div aria-hidden="true" className="zc-cyber-grid pointer-events-none absolute inset-0 opacity-40" />
+            <div className="relative z-10 space-y-3 max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 text-lime-300 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest">
                 <Sparkles className="h-3.5 w-3.5" /> SIAP MENINGKATKAN EFISIENSI OPERASIONAL?
               </span>
-              <h2 className="font-display text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-                Pilih modul perangkat lunak Anda dan aktifkan lisensi dalam hitungan menit.
+              <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+                Pilih modul perangkat lunak Anda &amp; aktifkan lisensi hitungan menit.
               </h2>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Gunakan kode promo <span className="font-mono-code font-bold text-white">ZEROCODE10</span> atau{" "}
-                <span className="font-mono-code font-bold text-white">SEKOLAH2026</span> saat checkout untuk potongan harga perdana.
+              <p className="text-xs sm:text-sm text-white/90 leading-relaxed">
+                Gunakan kode promo <span className="rounded bg-slate-950 px-2 py-0.5 font-mono-code font-bold text-lime-300">ZEROCODE10</span> atau{" "}
+                <span className="rounded bg-slate-950 px-2 py-0.5 font-mono-code font-bold text-cyan-300">SEKOLAH2026</span> saat checkout!
               </p>
             </div>
             <button
               onClick={onExploreCatalog}
-              className="shrink-0 inline-flex items-center gap-2 rounded-full bg-white hover:bg-indigo-500 text-slate-950 hover:text-white px-7 py-4 text-sm font-extrabold transition-colors cursor-pointer"
+              className="zc-neo-btn relative z-10 shrink-0 inline-flex items-center gap-2 rounded-full bg-lime-300 hover:bg-cyan-300 text-slate-950 px-8 py-4 text-sm font-black uppercase tracking-wide cursor-pointer"
             >
-              Pilih Paket &amp; Beli Sekarang <ArrowUpRight className="h-4 w-4" />
+              Pilih Paket &amp; Beli Sekarang <ArrowUpRight className="h-5 w-5" />
             </button>
           </div>
         </Reveal>
       </section>
 
-      {/* SECTION 6: ANTIGRAVITY-STYLE GIANT WORDMARK FOOTER */}
-      <footer className="border-t border-slate-200 bg-white pt-16 pb-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 space-y-14">
+      {/* SECTION 6: INTERACTIVE GIANT KINETIC WORDMARK FOOTER */}
+      <footer className="border-t-2 border-slate-950 bg-white pt-16 pb-12 overflow-hidden">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 space-y-12">
           <div className="grid grid-cols-2 md:grid-cols-12 gap-8 text-xs">
             <div className="col-span-2 md:col-span-5 space-y-3">
               <div className="flex items-center gap-2">
                 <span aria-hidden="true" className="font-mono-code text-2xl font-black leading-none text-indigo-600 select-none">
                   ;
                 </span>
-                <span className="font-display text-lg font-black tracking-tight text-slate-950 border-l border-slate-200 pl-2">
+                <span className="font-display text-lg font-black tracking-tight text-slate-950 border-l-2 border-slate-950 pl-2">
                   ZEROCODE
                 </span>
               </div>
-              <p className="text-slate-500 max-w-xs leading-relaxed">
-                Ekosistem perangkat lunak kasir POS dan manajemen akademik sekolah berarsitektur cepat, bersih, dan offline-first.
+              <p className="text-slate-600 max-w-xs leading-relaxed">
+                Ekosistem perangkat lunak kasir POS dan manajemen akademik sekolah berarsitektur cepat, berwarna, dan offline-first.
               </p>
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-mono-code text-slate-500">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 border border-emerald-300 px-3 py-1 text-[11px] font-mono-code font-bold text-emerald-800">
                 <Shield className="h-3.5 w-3.5 text-emerald-600" /> Verified Commercial Software Licensing
               </div>
             </div>
 
             <div className="col-span-1 md:col-span-2 space-y-2.5">
-              <p className="font-bold text-slate-950">Produk</p>
-              <ul className="space-y-2 text-slate-600">
-                <li><a href="#katalog-produk" className="hover:text-slate-950">Paparu POS</a></li>
-                <li><a href="#katalog-produk" className="hover:text-slate-950">Tirta POS</a></li>
-                <li><a href="#katalog-produk" className="hover:text-slate-950">Raporin E-Rapor</a></li>
-                <li><a href="#katalog-produk" className="hover:text-slate-950">Sakti SIMS</a></li>
+              <p className="font-black text-slate-950 uppercase tracking-wider">Produk</p>
+              <ul className="space-y-2 text-slate-600 font-medium">
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">Paparu POS</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">Tirta POS</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">Raporin E-Rapor</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">Sakti SIMS</a></li>
               </ul>
             </div>
 
             <div className="col-span-1 md:col-span-3 space-y-2.5">
-              <p className="font-bold text-slate-950">Eksplorasi</p>
-              <ul className="space-y-2 text-slate-600">
-                <li><a href="#kasus-penggunaan" className="hover:text-slate-950">Kasus Penggunaan</a></li>
-                <li><a href="#katalog-produk" className="hover:text-slate-950">Harga &amp; Skema Lisensi</a></li>
-                <li><a href="#tentang-perusahaan" className="hover:text-slate-950">Tentang Perusahaan</a></li>
-                <li><a href="#testimoni" className="hover:text-slate-950">Testimoni Klien</a></li>
-                <li><a href="#faq" className="hover:text-slate-950">Tanya Jawab (FAQ)</a></li>
+              <p className="font-black text-slate-950 uppercase tracking-wider">Eksplorasi</p>
+              <ul className="space-y-2 text-slate-600 font-medium">
+                <li><a href="#kasus-penggunaan" className="hover:text-indigo-600">Kasus Penggunaan</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">Harga &amp; Skema Lisensi</a></li>
+                <li><a href="#tentang-perusahaan" className="hover:text-indigo-600">Tentang Perusahaan</a></li>
+                <li><a href="#testimoni" className="hover:text-indigo-600">Testimoni Klien</a></li>
+                <li><a href="#faq" className="hover:text-indigo-600">Tanya Jawab (FAQ)</a></li>
               </ul>
             </div>
 
             <div className="col-span-2 md:col-span-2 space-y-2.5">
-              <p className="font-bold text-slate-950">Layanan Klien</p>
-              <ul className="space-y-2 text-slate-600">
-                <li><a href="/portal" className="hover:text-slate-950 font-semibold text-indigo-600">Portal Pelanggan &amp; Lisensi</a></li>
+              <p className="font-black text-slate-950 uppercase tracking-wider">Layanan Klien</p>
+              <ul className="space-y-2 text-slate-600 font-medium">
+                <li><a href="/portal" className="hover:text-indigo-600 font-extrabold text-indigo-600">Portal Pelanggan &amp; Lisensi</a></li>
                 <li><span>billing@zerocode.id</span></li>
                 <li><span>support@zerocode.id</span></li>
               </ul>
             </div>
           </div>
 
-          <Reveal>
-            <div className="pt-4 select-none overflow-hidden">
-              <p className="font-display font-black tracking-tight text-slate-950 text-[13vw] sm:text-[11vw] lg:text-[124px] leading-[0.95] text-center">
-                ZEROCODE
-              </p>
+          {/* Interactive Per-Letter Kinetic Giant ZEROCODE Wordmark */}
+          <div className="py-4 select-none text-center" aria-label="ZEROCODE">
+            <div className="inline-flex items-center justify-center flex-nowrap">
+              {WORDMARK_CHARS.map((ch, idx) => (
+                <span
+                  key={`${ch}-${idx}`}
+                  style={{ animationDelay: `${idx * 180}ms` }}
+                  className="zc-giant-letter font-display font-black tracking-tighter text-[13vw] sm:text-[11vw] lg:text-[128px] leading-[0.95]"
+                >
+                  {ch}
+                </span>
+              ))}
             </div>
-          </Reveal>
+          </div>
 
-          <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-slate-500">
+          <div className="border-t-2 border-slate-950/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-medium text-slate-500">
             <p>© 2026 ZEROCODE Software Studio. Hak Cipta Dilindungi Undang-Undang.</p>
             <div className="flex items-center gap-5">
-              <a href="#tentang-perusahaan" className="hover:text-slate-900">Tentang Kami</a>
-              <a href="#katalog-produk" className="hover:text-slate-900">Katalog Produk</a>
-              <a href="/portal" className="hover:text-slate-900">Cek Status Lisensi</a>
+              <a href="#tentang-perusahaan" className="hover:text-slate-950">Tentang Kami</a>
+              <a href="#katalog-produk" className="hover:text-slate-950">Katalog Produk</a>
+              <a href="/portal" className="hover:text-slate-950">Cek Status Lisensi</a>
               <a
                 href="/studio"
                 title="Akses Internal Studio (Shortcut: Alt + S)"
