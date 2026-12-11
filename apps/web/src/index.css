@@ -2,19 +2,21 @@
 
 @layer base {
   :root {
-    --font-display: 'Space Grotesk', sans-serif;
-    --font-sans: 'Plus Jakarta Sans', sans-serif;
-    --font-mono: 'JetBrains Mono', monospace;
+    --font-display: "Space Grotesk", sans-serif;
+    --font-sans: "Plus Jakarta Sans", sans-serif;
+    --font-mono: "JetBrains Mono", monospace;
   }
 
   body {
     font-family: var(--font-sans);
-    background-color: #f6f3eb;
-    color: #161d1a;
+    background-color: #07090e;
+    color: #f1f5f9;
     background-image:
-      linear-gradient(to right, rgba(22, 29, 26, 0.04) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(22, 29, 26, 0.04) 1px, transparent 1px);
-    background-size: 32px 32px;
+      radial-gradient(circle at 15% 10%, rgba(139, 92, 246, 0.14), transparent 38%),
+      radial-gradient(circle at 85% 25%, rgba(16, 185, 129, 0.11), transparent 36%),
+      linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
   }
 
   h1, h2, h3, .font-display {
@@ -26,68 +28,80 @@
   }
 }
 
-/* Kartu & tombol taktil bergaya retro-editorial modern */
-.retro-card {
-  background-color: #fffdf9;
-  border: 1.5px solid #1c2420;
-  box-shadow: 4px 4px 0px #1c2420;
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+/* Kartu Obsidian Glass ala Kiro & Antigravity */
+.obsidian-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(17, 22, 34, 0.92), rgba(10, 13, 22, 0.96));
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(14px);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
 }
 
-.retro-card:hover {
-  transform: translate(-2px, -2px);
-  box-shadow: 6px 6px 0px #059669;
-  border-color: #059669;
+.obsidian-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(167, 139, 250, 0.55);
+  box-shadow: 0 24px 50px -15px rgba(139, 92, 246, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
-.retro-btn {
-  border: 1.5px solid #1c2420;
-  box-shadow: 3px 3px 0px #1c2420;
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+.cyber-btn {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  transition: transform 0.18s ease, box-shadow 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.retro-btn:hover {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0px #1c2420;
+.cyber-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 26px -6px rgba(139, 92, 246, 0.45);
 }
 
-.retro-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 0px 0px 0px #1c2420;
+.cyber-btn:active {
+  transform: translateY(1px);
 }
 
 .crt-grid {
   background-image:
-    linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
-  background-size: 28px 28px;
+    linear-gradient(to right, rgba(139, 92, 246, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.07) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
-}
-
-.animate-fade-up {
-  animation: fadeUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-@media print {
-  .no-print { display: none !important; }
-  body { background: #fff !important; background-image: none !important; }
 }
 
 @keyframes floatSlow {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes auroraPulse {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.08); }
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(400%); }
+}
+
+.animate-fade-up {
+  animation: fadeUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-float {
-  animation: floatSlow 4.5s ease-in-out infinite;
+  animation: floatSlow 5s ease-in-out infinite;
 }
 
-.glass-dark {
-  background: linear-gradient(145deg, rgba(18, 26, 23, 0.94), rgba(11, 16, 14, 0.98));
-  border: 1px solid rgba(52, 211, 153, 0.25);
-  box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+.animate-aurora {
+  animation: auroraPulse 7s ease-in-out infinite;
+}
+
+.animate-scanline {
+  animation: scanline 6s linear infinite;
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #0f172a !important; background-image: none !important; }
 }

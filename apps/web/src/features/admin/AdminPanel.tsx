@@ -79,10 +79,10 @@ export function AdminPanel({
           { label: "Lisensi Status Aktif", val: activeCount, icon: CheckCircle2, color: "text-indigo-600 bg-indigo-50" },
           { label: "Institusi Klien", val: new Set(licenses.map((l) => l.org)).size, icon: Building2, color: "text-amber-600 bg-amber-50" },
         ].map((kpi, i) => (
-          <div key={i} className="retro-card rounded-xl p-5 flex items-center justify-between shadow-sm">
+          <div key={i} className="obsidian-card rounded-xl p-5 flex items-center justify-between shadow-sm">
             <div>
-              <p className="text-xs font-semibold text-slate-500">{kpi.label}</p>
-              <p className="text-2xl font-black text-slate-950 mt-1">{kpi.val}</p>
+              <p className="text-xs font-semibold text-slate-400">{kpi.label}</p>
+              <p className="text-2xl font-black text-white mt-1">{kpi.val}</p>
             </div>
             <div className={`h-11 w-11 rounded-xl flex items-center justify-center ${kpi.color}`}>
               <kpi.icon className="h-5 w-5" />
@@ -104,7 +104,7 @@ export function AdminPanel({
             className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
               subTab === t.id
                 ? "bg-[#0f1412] text-emerald-300 border border-[#1c2420] shadow-[2px_2px_0px_#059669]"
-                : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+                : "bg-[#0e1320] text-slate-300 border border-slate-800 hover:border-violet-400/50 hover:text-white"
             }`}
           >
             <t.icon className="h-4 w-4" /> {t.label}
