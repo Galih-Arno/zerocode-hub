@@ -6,7 +6,7 @@ use uuid::Uuid;
 use crate::{
     auth::require_admin,
     error::AppError,
-    models::{CreateLicenseReq, LicenseListRow, UpdateStatusReq},
+    models::{CreateLicenseReq, LicenseListRow, RenewLicenseReq, UpdateStatusReq},
     state::AppState,
 };
 
@@ -64,8 +64,9 @@ pub async fn create_license(
     let license_key = format!("ZC-{prefix}-2026-{rand_part}");
 
     let row = sqlx::query(
-        "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status)
-         VALUES ($1, $2, $3, $4, 'ACTIVE')
+        "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status, valid_until)
+         VALUES ($1, $2, $3, $4, 'ACTIVE',
+                 CASE WHEN $4 = 'SUBSCRIPTION' THEN NOW() + INTERVAL '1 year' ELSE NULL END)
          RETURNING id, license_key"
     )
     .bind(org_id)
@@ -96,6 +97,28 @@ pub async fn update_license_status(
         .bind(id)
         .execute(&st.db)
         .await?;
+
+    Ok(Json(json!({ "success": true })))
+}
+
+pub async fn renew_license(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+    Json(body): Json<RenewLicenseReq>,
+) -> Result<Json<Value>, AppError> {
+    require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
+    let months = body.months.unwrap_or(12).clamp(1, 60);
+    sqlx::query(
+        "UPDATE licenses_subscriptions
+         SET status = 'ACTIVE',
+             valid_until = GREATEST(COALESCE(valid_until, NOW()), NOW()) + make_interval(months => $1)
+         WHERE id = $2"
+    )
+    .bind(months)
+    .bind(id)
+    .execute(&st.db)
+    .await?;
 
     Ok(Json(json!({ "success": true })))
 }

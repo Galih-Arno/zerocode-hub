@@ -10,7 +10,7 @@ use axum::{routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, invoices, licenses, products, public, quotations};
+use handlers::{auth as h_auth, invoices, licenses, organizations, products, public, quotations};
 use security::build_cors;
 use state::AppState;
 
@@ -43,6 +43,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/auth/login", post(h_auth::login))
         .route("/api/v1/licenses", get(licenses::list_licenses).post(licenses::create_license))
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
+        .route("/api/v1/licenses/{id}/renew", post(licenses::renew_license))
+        .route("/api/v1/organizations", get(organizations::list_organizations))
         .route("/api/v1/invoices", get(invoices::list_invoices).post(invoices::create_invoice))
         .route("/api/v1/invoices/{id}/pay", patch(invoices::mark_paid))
         .route("/api/v1/invoices/{id}/provision-license", post(invoices::provision_license_from_invoice))

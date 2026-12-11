@@ -5,7 +5,7 @@
     "apps/web"
   ],
   "scripts": {
-    "dev": "docker start zerocode-hub-db >/dev/null 2>&1 || true; fuser -k 8787/tcp >/dev/null 2>&1 || true; trap \"kill 0\" EXIT; (cd apps/api-rust && cargo run) & npm --workspace=apps/web run dev",
+    "dev": "docker start zerocode-hub-db >/dev/null 2>&1 || true; until docker exec zerocode-hub-db pg_isready -U postgres >/dev/null 2>&1; do sleep 0.3; done; fuser -k 8787/tcp >/dev/null 2>&1 || true; trap \"kill 0\" EXIT; (cd apps/api-rust && cargo run) & npm --workspace=apps/web run dev",
     "dev:api": "cd apps/api-rust && cargo run",
     "dev:web": "npm --workspace=apps/web run dev",
     "build": "npm --workspace=apps/web run build && (cd apps/api-rust && cargo build --release)",

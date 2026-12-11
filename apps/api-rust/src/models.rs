@@ -131,3 +131,21 @@ pub struct CreateQuotationReq {
 pub struct UpdateQuotationStatusReq {
     pub status: String,
 }
+
+#[derive(Serialize, FromRow)]
+pub struct OrganizationRow {
+    pub id: Uuid,
+    pub code: String,
+    pub name: String,
+    pub org_type: String,
+    pub pic_name: String,
+    pub pic_phone: String,
+    pub pic_email: String,
+    pub active_licenses: i64,
+    pub paid_revenue: f64,
+}
+
+#[derive(Deserialize)]
+pub struct RenewLicenseReq {
+    pub months: Option<i32>,
+}

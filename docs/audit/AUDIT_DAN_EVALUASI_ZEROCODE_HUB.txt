@@ -332,7 +332,7 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
           `ProductsTab.tsx`, `InvoicesTab.tsx`).
   [x] 3.2 Sambungkan form Invoice A4 ke `POST /api/v1/invoices` & tabel riwayat tagihan (`UNPAID`/`PAID`).
   [x] 3.3 Tambahkan fitur 1-Click License Provisioning saat invoice ditandai lunas (`PAID`).
-  [ ] 3.4 Tambahkan fitur Edit & Arsip Produk pada kartu katalog di `/studio`.
+  [x] 3.4 Tambahkan fitur Edit & Arsip Produk pada kartu katalog di `/studio`.
 
 [TAHAP 4 — OPTIMASI PERFORMA JUTAAN HIT & BI ANALYTICS] -> [SELESAI]
   [x] 4.1 In-memory TTL cache untuk endpoint baca tinggi (`GET /api/v1/products` &
@@ -349,6 +349,14 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
   [x] 5.3 Penyelarasan komponen Studio & Invoice Ledger agar mendukung mode terang & gelap secara utuh.
 
 
+[TAHAP 6 — BUSINESS OPERATIONS DASHBOARD V2 (/studio)] -> [SELESAI]
+  [x] 6.1 Siklus Hidup Lisensi Lengkap: valid_until +1 tahun otomatis untuk subscription,
+          tombol Perpanjang +1 Thn (POST /api/v1/licenses/{id}/renew), Tangguhkan, & Salin Serial.
+  [x] 6.2 Direktori Klien 360° (GET /api/v1/organizations) dengan rekap omzet lunas per klien,
+          jumlah lisensi aktif, dan tombol WhatsApp Direct.
+  [x] 6.3 KPI Finansial real-time (Total Omzet Lunas) dan modal Edit Detail Produk di /studio.
+
+
 10. LOG AKTIVITAS & KEPUTUSAN HARIAN
 --------------------------------------------------------------------------------
 - [2026-12-11 15:20] Audit sistem mendalam selesai & disimpan di docs/audit/AUDIT_DAN_EVALUASI_ZEROCODE_HUB.txt.
@@ -362,3 +370,4 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 - [2026-12-11 18:12] Tahap 5 ditambahkan ke roadmap (Dual-Theme Dark/Light & Strict Admin Route Isolation).
 - [2026-12-11 18:15] Tahap 5 selesai (Dual-Theme Dark/Light switcher + hapus akses/ikon admin dari UI publik).
 - [2026-12-11 20:10] Konversi penuh ke Pure Light Mode ala Google Antigravity (tanpa theme switcher) & isolasi ketat rute /studio.
+- [2026-12-11 22:05] Tahap 6 & butir 3.4 selesai (License Renewal +1 Thn, Direktori Klien 360°, Edit Produk, & KPI Omzet).

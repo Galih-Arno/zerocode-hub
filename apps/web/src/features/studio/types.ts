@@ -15,6 +15,7 @@ export interface QuotationRow {
 export interface LicenseRow {
   id: string;
   key: string;
+  valid_until?: string | null;
   org: string;
   product: string;
   product_slug: string;
@@ -27,4 +28,16 @@ export interface InvoiceDraftContext {
   picEmail: string;
   productSlug: string;
   productName: string;
+}
+
+export interface OrganizationRow {
+  id: string;
+  code: string;
+  name: string;
+  org_type: string;
+  pic_name: string;
+  pic_phone: string;
+  pic_email: string;
+  active_licenses: number;
+  paid_revenue: number;
 }
