@@ -361,3 +361,4 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 - [2026-12-11 17:35] Tahap 4 selesai (docs/ARCHITECTURE.md, README.md, & seluruh 4 tahap audit tuntas 100%).
 - [2026-12-11 18:12] Tahap 5 ditambahkan ke roadmap (Dual-Theme Dark/Light & Strict Admin Route Isolation).
 - [2026-12-11 18:15] Tahap 5 selesai (Dual-Theme Dark/Light switcher + hapus akses/ikon admin dari UI publik).
+- [2026-12-11 20:10] Konversi penuh ke Pure Light Mode ala Google Antigravity (tanpa theme switcher) & isolasi ketat rute /studio.
