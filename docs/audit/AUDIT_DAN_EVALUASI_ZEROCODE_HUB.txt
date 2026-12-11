@@ -370,6 +370,16 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
   [x] 7.4 Studio Admin UX Refinement: Hapus tombol redundan EXIT STUDIO, Inline Full-Width Editor
           Produk + Harga tanpa popup modal, & Split-View Enterprise Invoice Builder A4.
 
+[TAHAP 7B — EDITORIAL STOREFRONT (ANTIGRAVITY UX), MOTION SYSTEM & DISCREET ADMIN ACCESS] -> [SELESAI]
+  [x] 7B.1 Redesain Storefront Editorial: Dot-matrix parallax hero, copywriting bebas jargon teknis,
+           seksi Kasus Penggunaan (Masalah -> Solusi), Tentang Perusahaan & Metrik Kepercayaan,
+           Testimoni Praktisi Lapangan, FAQ Akordeon, dan Giant Wordmark Footer.
+  [x] 7B.2 GPU-Accelerated Sequential Staggered Cascade Motion (word-by-word headline reveal,
+           scroll-triggered card cascade 60fps, dan spring hover lift).
+  [x] 7B.3 Pembersihan Navbar (hapus lencana statis RELEASE 2026.4 & deduplikasi footer).
+  [x] 7B.4 Mekanisme Akses Admin Tersembunyi namun Cepat: Direct URL (/studio), Global Shortcut
+           (Alt + S / Ctrl + Shift + L), serta discreet footer link (>_ Studio).
+
 [TAHAP 8 — INTEGRASI KLIEN NYATA LINTAS REPOSITORI (RAPORIN <-> ZEROCODE HUB)] -> [BELUM]
   [ ] 8.1 Sambungkan layar aktivasi & pengecekan lisensi di RAPORIN ke POST /api/v1/license/verify.
   [ ] 8.2 Implementasi cache verifikasi offline 14 hari (grace period) di sisi aplikasi klien.
@@ -397,3 +407,4 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 - [2026-12-11 20:10] Konversi penuh ke Pure Light Mode ala Google Antigravity (tanpa theme switcher) & isolasi ketat rute /studio.
 - [2026-12-11 22:05] Tahap 6 & butir 3.4 selesai (License Renewal +1 Thn, Direktori Klien 360°, Edit Produk, & KPI Omzet).
 - [2026-12-11 22:47] Tahap 7 selesai 100% (Multi-Tier E-Commerce Checkout, Portal Pelanggan /portal, Live Demo Maintenance Mode, Inline Product+Price Editor, & Split-View Enterprise Invoice A4). Roadmap Tahap 8 (Integrasi RAPORIN) & Tahap 9 (Production Hardening) tercatat.
+- [2026-12-11 23:18] Tahap 7B selesai 100%: Pembaruan tampilan depan editorial bergaya Antigravity, animasi staggered cascade ringan 60fps, penghapusan badge RELEASE 2026.4, dan jalur masuk admin diskret (/studio, shortcut Alt+S / Ctrl+Shift+L, & footer >_ Studio). Audit & roadmap diperbarui.

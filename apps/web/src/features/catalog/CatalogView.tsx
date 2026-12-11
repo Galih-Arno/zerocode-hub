@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Layers, CheckCircle2, Shield, ShoppingBag, Play, Wrench, LogOut } from "lucide-react";
 import { HeroSection } from "./HeroSection";
-import { EcosystemHighlights } from "./EcosystemHighlights";
+import { Reveal } from "./Reveal";
+import { CompanyShowcaseSections } from "./CompanyShowcaseSections";
 import { ProductSpecModal } from "./ProductModals";
 import { DirectCheckoutModal, type ProductPlan } from "./DirectCheckoutModal";
 
@@ -47,6 +48,7 @@ export function CatalogView({
   const categories = ["ALL", ...Array.from(new Set(products.map((p) => p.category)))];
   const visible = filter === "ALL" ? products : products.filter((p) => p.category === filter);
   const scrollToCatalog = () => catalogRef.current?.scrollIntoView({ behavior: "smooth" });
+  const scrollToSection = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   const handleOpenDemo = (prod: Product) => {
     if (prod.demo_url && prod.demo_url.trim()) {
@@ -57,17 +59,25 @@ export function CatalogView({
   };
 
   return (
-    <div className="w-full space-y-20 pb-24">
-      <HeroSection productCount={products.length} onExploreCatalog={scrollToCatalog} />
+    <div className="w-full space-y-24">
+      <HeroSection
+        productCount={products.length}
+        onExploreCatalog={scrollToCatalog}
+        onScrollToSection={scrollToSection}
+      />
 
-      <section ref={catalogRef} className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 space-y-8 scroll-mt-20">
+      <section
+        id="katalog-produk"
+        ref={catalogRef}
+        className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 space-y-8 scroll-mt-24"
+      >
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200/80 pb-5">
           <div>
             <span className="font-mono-code text-xs font-semibold uppercase tracking-widest text-indigo-600">
-              // KATALOG &amp; LISENSI RESMI
+              // KATALOG &amp; SKEMA LISENSI
             </span>
-            <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950 mt-1">
-              Portofolio Solusi Komersial ZEROCODE
+            <h2 className="font-display text-3xl sm:text-4xl font-black tracking-tight text-slate-950 mt-1">
+              Portofolio Produk Komersial ZEROCODE
             </h2>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -75,28 +85,31 @@ export function CatalogView({
               <button
                 key={cat}
                 onClick={() => setFilter(cat)}
-                className={`rounded-full px-4 py-1.5 font-mono-code text-xs font-bold tracking-wide transition-all border ${
+                className={`rounded-full px-4 py-1.5 font-mono-code text-xs font-bold tracking-wide transition-all border cursor-pointer ${
                   filter === cat
                     ? "bg-slate-950 text-white border-slate-950 shadow-sm"
                     : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600"
                 }`}
               >
-                {cat === "ALL" ? "SEMUA MODUL" : cat}
+                {cat === "ALL" ? "SEMUA PRODUK" : cat}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div key={filter} className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((p, idx) => {
             const accent = ACCENTS[idx % ACCENTS.length];
             const prodPlans = plans.filter((pl) => pl.product_slug === p.slug);
-            const lowestPlan = prodPlans.reduce<ProductPlan | null>((min, cur) => (!min || cur.price_idr < min.price_idr ? cur : min), null);
+            const lowestPlan = prodPlans.reduce<ProductPlan | null>(
+              (min, cur) => (!min || cur.price_idr < min.price_idr ? cur : min),
+              null
+            );
             return (
               <article
                 key={p.id}
-                style={{ animationDelay: `${idx * 80}ms` }}
-                className="animate-fade-up ag-card group flex flex-col justify-between rounded-3xl p-6 overflow-hidden"
+                style={{ animationDelay: `${idx * 140}ms` }}
+                className="zc-pop-in zc-card-lift ag-card group flex flex-col justify-between rounded-3xl p-6 overflow-hidden bg-white hover:shadow-xl hover:shadow-slate-200/70"
               >
                 <div>
                   <div className={`h-1 w-full rounded-full bg-gradient-to-r ${accent.bar} mb-4 opacity-85 group-hover:opacity-100 transition-opacity`} />
@@ -139,20 +152,20 @@ export function CatalogView({
                 <div className="mt-6 space-y-2">
                   <button
                     onClick={() => setCheckoutProduct(p)}
-                    className="ag-btn w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm"
+                    className="ag-btn w-full inline-flex items-center justify-center gap-1.5 rounded-full bg-indigo-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-700 shadow-sm cursor-pointer"
                   >
                     <ShoppingBag className="h-3.5 w-3.5" /> Beli Lisensi Sekarang
                   </button>
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => setDetail(p)}
-                      className="ag-btn rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono-code text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-white hover:text-indigo-600"
+                      className="ag-btn rounded-full border border-slate-200 bg-slate-50 px-3.5 py-2 font-mono-code text-xs font-bold text-slate-700 hover:border-indigo-300 hover:bg-white hover:text-indigo-600 cursor-pointer"
                     >
                       SPEC
                     </button>
                     <button
                       onClick={() => handleOpenDemo(p)}
-                      className="ag-btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600 transition-colors"
+                      className="ag-btn flex-1 inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-950 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-600 transition-colors cursor-pointer"
                     >
                       <Play className="h-3.5 w-3.5 fill-current" /> Live Demo
                       {p.demo_url && <ArrowUpRight className="h-3.5 w-3.5" />}
@@ -165,15 +178,17 @@ export function CatalogView({
         </div>
       </section>
 
-      <EcosystemHighlights onScrollToCatalog={scrollToCatalog} />
+      <CompanyShowcaseSections onExploreCatalog={scrollToCatalog} />
 
       <ProductSpecModal
         product={detail}
         onClose={() => setDetail(null)}
-        onRequestQuote={(prod) => { setDetail(null); setCheckoutProduct(prod); }}
+        onRequestQuote={(prod) => {
+          setDetail(null);
+          setCheckoutProduct(prod);
+        }}
       />
 
-      {/* Modal Live Demo Maintenance / Pengembangan dengan tombol Keluar dari Live Demo */}
       {demoProduct && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-md p-7 text-center shadow-2xl space-y-4">
@@ -191,7 +206,7 @@ export function CatalogView({
             </p>
             <button
               onClick={() => setDemoProduct(null)}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 hover:bg-rose-600 text-white font-semibold py-3 text-sm transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 hover:bg-rose-600 text-white font-semibold py-3 text-sm transition-colors cursor-pointer"
             >
               <LogOut className="h-4 w-4" /> Keluar dari Live Demo
             </button>

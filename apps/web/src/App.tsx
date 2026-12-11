@@ -25,7 +25,20 @@ export function App() {
     fetchProducts();
     const onPop = () => setPath(window.location.pathname);
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+      // studio-shortcut: Tekan Alt+S atau Ctrl+Shift+L untuk masuk cepat ke /studio
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.altKey && e.key.toLowerCase() === "s") || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "l")) {
+        e.preventDefault();
+        window.history.pushState({}, "", "/studio");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   const isStudio = path === "/studio" || path.startsWith("/studio/");
@@ -36,9 +49,7 @@ export function App() {
       <header className="no-print sticky top-0 z-40 w-full border-b border-slate-200/80 bg-white/85 backdrop-blur-xl">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
           <button onClick={() => navigate("/")} className="flex items-center gap-3 group text-left">
-            <div className="h-9 w-9 rounded-2xl bg-slate-950 flex items-center justify-center text-white shadow-sm group-hover:bg-indigo-600 transition-colors">
-              <Terminal className="h-4 w-4" />
-            </div>
+            
             <div>
               <span className="font-display font-extrabold tracking-tight text-xl text-slate-950 block leading-none">
                 ZEROCODE<span className="text-indigo-600">.</span>
@@ -61,9 +72,7 @@ export function App() {
               >
                 <KeyRound className="h-3.5 w-3.5" /> Cek Pesanan &amp; Lisensi
               </button>
-              <span className="hidden md:inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50/90 px-3.5 py-1 font-mono-code text-[11px] font-semibold text-slate-600">
-                <Radio className="h-3.5 w-3.5 text-emerald-500 animate-pulse" /> RELEASE 2026.4
-              </span>
+              
             </div>
           )}
         </div>
@@ -92,16 +101,6 @@ export function App() {
         )}
       </main>
 
-      <footer className="no-print w-full border-t border-slate-200/80 bg-slate-50/60 py-7 px-4 sm:px-8 lg:px-12 text-xs text-slate-500">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="font-medium text-slate-700">
-            © 2026 ZEROCODE Software Studio — Ekosistem Perangkat Lunak &amp; Layanan Digital
-          </p>
-          <span className="font-mono-code text-[11px] text-slate-400">
-            {isStudio ? "INTERNAL STUDIO SESSION" : "ENTERPRISE & EDTECH SUITE"}
-          </span>
-        </div>
-      </footer>
     </div>
   );
 }
