@@ -76,3 +76,18 @@
   .no-print { display: none !important; }
   body { background: #fff !important; background-image: none !important; }
 }
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+.animate-float {
+  animation: floatSlow 4.5s ease-in-out infinite;
+}
+
+.glass-dark {
+  background: linear-gradient(145deg, rgba(18, 26, 23, 0.94), rgba(11, 16, 14, 0.98));
+  border: 1px solid rgba(52, 211, 153, 0.25);
+  box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+}

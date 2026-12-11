@@ -56,16 +56,19 @@ export function AdminPanel({
 
   return (
     <div className="w-full px-4 sm:px-8 lg:px-12 py-8 space-y-8 animate-fade-up">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-black text-slate-950">Studio Manajemen Komersial</h1>
-          <p className="text-sm text-slate-500">Kontrol penuh portofolio produk jual dan penerbitan lisensi institusi klien.</p>
+      <div className="rounded-2xl border-2 border-[#1c2420] bg-[#0f1412] crt-grid text-[#f6f3eb] p-6 sm:p-7 shadow-[6px_6px_0px_#1c2420] flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1">
+          <span className="font-mono-code text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+            // COMMERCIAL_OPERATIONS_HUB
+          </span>
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">Studio Manajemen Komersial</h1>
+          <p className="text-xs sm:text-sm text-slate-300">Kontrol terpusat portofolio produk, pipeline penawaran, invoice A4, dan aktivasi lisensi klien.</p>
         </div>
         <button
           onClick={() => { localStorage.removeItem("zc_admin_token"); setToken(""); }}
-          className="inline-flex items-center gap-1.5 rounded-lg border-2 border-[#1c2420] bg-white px-4 py-2 text-xs font-bold text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors"
+          className="retro-btn inline-flex items-center gap-1.5 rounded-xl bg-[#fffdf9] px-4 py-2.5 font-mono-code text-xs font-bold text-[#161d1a] hover:bg-rose-500 hover:text-white"
         >
-          <LogOut className="h-3.5 w-3.5" /> Keluar Sesi
+          <LogOut className="h-3.5 w-3.5" /> KELUAR SESI
         </button>
       </div>
 
