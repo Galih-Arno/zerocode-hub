@@ -4,6 +4,45 @@ import { CatalogView, Product } from "./features/catalog/CatalogView";
 import { AdminPanel } from "./features/admin/AdminPanel";
 import { CustomerPortalView } from "./features/portal/CustomerPortalView";
 
+const FALLBACK_PRODUCTS: Product[] = [
+  {
+    id: "fallback-paparu-pos",
+    slug: "paparu-pos",
+    name: "Paparu POS",
+    category: "POS & RETAIL",
+    tagline: "Kasir outlet & F&B cepat dengan mode offline-first dan laporan harian terstruktur.",
+    description: "Aplikasi kasir operasional untuk kedai, kafe, dan toko ritel yang tetap mencatat transaksi saat jaringan internet terputus lalu menyinkronkan data saat kembali online.",
+    demo_url: "",
+  },
+  {
+    id: "fallback-tirta-pos",
+    slug: "tirta-pos",
+    name: "Tirta POS",
+    category: "HOSPITALITY & VENUE",
+    tagline: "Manajemen billing durasi ruangan, paket layanan, dan pesanan F&B terpusat.",
+    description: "Dirancang untuk pengelolaan room/venue dan kasir operasional dengan perhitungan waktu, paket promo, serta rekap transaksi yang akurat.",
+    demo_url: "",
+  },
+  {
+    id: "fallback-raporin",
+    slug: "raporin",
+    name: "Raporin",
+    category: "AKADEMIK SEKOLAH",
+    tagline: "Sistem e-rapor Kurikulum Merdeka & SMK dengan alur kerja offline-first.",
+    description: "Memudahkan guru mapel, wali kelas, kurikulum, dan kepala sekolah dalam mengelola nilai, capaian pembelajaran, leger, dan dokumen rapor terstandar.",
+    demo_url: "",
+  },
+  {
+    id: "fallback-sakti-sims",
+    slug: "sakti-sims",
+    name: "Sakti SIMS",
+    category: "SISTEM INFORMASI SEKOLAH",
+    tagline: "Administrasi data induk siswa, rombel, mutasi, dan informasi akademik sekolah.",
+    description: "Menyatukan pendataan siswa, rombongan belajar, mutasi, dan administrasi sekolah dalam satu alur kerja yang tertib dan mudah dipantau.",
+    demo_url: "",
+  },
+];
+
 export function App() {
   const [path, setPath] = useState<string>(() => window.location.pathname);
   const [products, setProducts] = useState<Product[]>([]);
@@ -16,10 +55,17 @@ export function App() {
   };
 
   const fetchProducts = () => {
+    setProducts((prev) => (prev.length > 0 ? prev : FALLBACK_PRODUCTS));
     fetch("/api/v1/products")
-      .then((r) => r.json())
-      .then((res) => { if (res.success) setProducts(res.data); })
-      .catch(() => {});
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("API unavailable"))))
+      .then((res) => {
+        if (res?.success && Array.isArray(res.data) && res.data.length > 0) {
+          setProducts(res.data);
+        }
+      })
+      .catch(() => {
+        setProducts((prev) => (prev.length > 0 ? prev : FALLBACK_PRODUCTS));
+      });
   };
 
   useEffect(() => {

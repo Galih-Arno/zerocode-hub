@@ -23,6 +23,37 @@ interface Props {
   onOpenPortal: (email: string, orderNumber: string) => void;
 }
 
+function buildFallbackPlans(product: Product): ProductPlan[] {
+  return [
+    {
+      id: `fb-yr-${product.slug}`,
+      product_id: product.id,
+      product_slug: product.slug,
+      product_name: product.name,
+      plan_code: `${product.slug.toUpperCase()}-YEARLY`,
+      name: "Lisensi Tahunan",
+      billing_cycle: "YEARLY",
+      price_idr: 1800000,
+      max_quota: 1,
+      features: ["Akses penuh 12 bulan", "Pembaruan & dukungan standar"],
+      is_popular: true,
+    },
+    {
+      id: `fb-ot-${product.slug}`,
+      product_id: product.id,
+      product_slug: product.slug,
+      product_name: product.name,
+      plan_code: `${product.slug.toUpperCase()}-ONETIME`,
+      name: "Lisensi Jual Putus",
+      billing_cycle: "ONE_TIME",
+      price_idr: 3500000,
+      max_quota: 1,
+      features: ["Sekali bayar untuk instalasi utama", "Operasional offline-first"],
+      is_popular: false,
+    },
+  ];
+}
+
 const fmtRp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 
 export function DirectCheckoutModal({ product, plans, onClose, onOpenPortal }: Props) {
@@ -52,7 +83,8 @@ export function DirectCheckoutModal({ product, plans, onClose, onOpenPortal }: P
 
   if (!product) return null;
 
-  const activePlan = plans.find((p) => p.plan_code === selectedPlanCode) || plans[0];
+  const effectivePlans = plans.length > 0 ? plans : buildFallbackPlans(product);
+  const activePlan = effectivePlans.find((p) => p.plan_code === selectedPlanCode) || effectivePlans[0];
 
   const submitCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -124,7 +156,7 @@ export function DirectCheckoutModal({ product, plans, onClose, onOpenPortal }: P
             <div className="mt-4">
               <label className="block text-xs font-bold text-slate-700 mb-2">1. Pilih Skema Lisensi yang Sesuai Kebutuhan Anda:</label>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {plans.map((pl) => {
+                {effectivePlans.map((pl) => {
                   const selected = activePlan?.plan_code === pl.plan_code;
                   return (
                     <button
