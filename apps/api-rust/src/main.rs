@@ -11,7 +11,8 @@ use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
 use handlers::{auth as h_auth, invoices, licenses, orders, organizations, plans_admin, products, public, quotations};
-use security::build_cors;
+use axum::middleware;
+use security::{build_cors, security_headers_middleware};
 use state::AppState;
 
 #[tokio::main]
@@ -56,6 +57,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/invoices", get(invoices::list_invoices).post(invoices::create_invoice))
         .route("/api/v1/invoices/{id}/pay", patch(invoices::mark_paid))
         .route("/api/v1/invoices/{id}/provision-license", post(invoices::provision_license_from_invoice))
+        .layer(middleware::from_fn(security_headers_middleware))
         .layer(build_cors(&cfg.allowed_origins))
         .with_state(state);
 

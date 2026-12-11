@@ -380,16 +380,60 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
   [x] 7B.4 Mekanisme Akses Admin Tersembunyi namun Cepat: Direct URL (/studio), Global Shortcut
            (Alt + S / Ctrl + Shift + L), serta discreet footer link (>_ Studio).
 
-[TAHAP 8 — INTEGRASI KLIEN NYATA LINTAS REPOSITORI (RAPORIN <-> ZEROCODE HUB)] -> [BELUM]
-  [ ] 8.1 Sambungkan layar aktivasi & pengecekan lisensi di RAPORIN ke POST /api/v1/license/verify.
-  [ ] 8.2 Implementasi cache verifikasi offline 14 hari (grace period) di sisi aplikasi klien.
-  [ ] 8.3 Uji coba end-to-end: Checkout -> Approve di /studio -> Aktivasi Serial Key di RAPORIN
-          -> Uji Suspend & Perpanjang +1 Tahun.
+[TAHAP 7C — MINIMALIST SEMICOLON BRAND MARK & CRYPTOGRAPHIC API HARDENING] -> [SELESAI]
+  [x] 7C.1 Pembaruan Logo Brand menjadi simbol semicolon (;) murni tanpa background yang selaras
+           secara tipografis dengan wordmark ZEROCODE di header dan footer.
+  [x] 7C.2 Implementasi Constant-Time Verification (constant_time_eq) pada security.rs & auth.rs
+           untuk menutup celah Timing Side-Channel Attack pada token admin & kredensial.
+  [x] 7C.3 Implementasi Cryptographic License Certificate (HMAC-SHA256 signed token) pada
+           POST /api/v1/license/verify untuk validasi offline klien (14 hari grace period).
+  [x] 7C.4 Anti-Replay Request Guard (X-ZC-Timestamp +-120s, X-ZC-Nonce sekali pakai,
+           X-ZC-Signature), Rate Limiting publik (60 req/menit), serta HTTP Security Headers.
 
-[TAHAP 9 — PRODUCTION HARDENING, SECURITY & DEPLOYMENT] -> [BELUM]
-  [ ] 9.1 Validasi ketat secret produksi (tolak default secret jika APP_ENV=production).
-  [ ] 9.2 Konfigurasi release build (cargo build --release + static Vite bundle) & reverse proxy HTTPS.
-  [ ] 9.3 Skrip automated backup & restore PostgreSQL 16.
+[LAPORAN AUDIT FORENSIK LINTAS ROLE & TEMUAN CELAH (2026-12-11)]
+  A. TEMUAN KEAMANAN & KRIPTOGRAFI (APPSEC):
+     - [KRITIKAL] Endpoint POST /api/v1/orders/{order_number}/confirm-payment belum memverifikasi
+       pic_email pemesan & belum memiliki rate_limit (potensi IDOR & spam status).
+     - [TINGGI] Endpoint publik POST /api/v1/checkout & GET /api/v1/portal/lookup belum memiliki
+       check_rate_limit per-IP.
+     - [TINGGI] GET /api/health masih menampilkan detail internal arsitektur kriptografi.
+     - [SEDANG] POST /api/v1/license/verify belum memeriksa valid_until < NOW() secara otomatis
+       untuk model langganan (status masih dibaca statis dari kolom status).
+     - [SEDANG] config.rs belum memblokir startup jika APP_ENV=production memakai secret default.
+
+  B. TEMUAN ALUR BISNIS & DATABASE:
+     - [KRITIKAL] Inkonsistensi penamaan license_model antara orders.rs ('PERPETUAL_ONPREMISE' /
+       'SUBSCRIPTION') dan invoices.rs ('SAAS_SUBSCRIPTION' tanpa valid_until).
+     - [TINGGI] Belum ada fitur Reject / Cancel Order di /studio beserta catatan alasan untuk klien.
+     - [TINGGI] Belum ada fitur Self-Service Renewal (perpanjangan lisensi lama tanpa ganti Serial Key)
+       dan konfirmasi bukti transfer susulan langsung di Portal Pelanggan (/portal).
+     - [SEDANG] Duplikasi definisi tabel product_releases antara migrasi 0001 dan 0003.
+
+  C. TEMUAN FRONTEND & MODULARITAS:
+     - [RENDAH] InvoicePrintView.tsx (592 LOC) perlu dipecah ke komponen terpisah InvoiceA4Sheet.tsx.
+
+[TAHAP 8 — BUSINESS LOGIC & SECURITY HARDENING (PENUTUPAN TEMUAN AUDIT)] -> [BELUM]
+  [ ] 8.1 Tambah rate_limit pada checkout, confirm_payment, dan portal_lookup; wajibkan verifikasi
+          pic_email pada confirm_payment; sanitasi /api/health; & tambah strict secret guard di config.rs.
+  [ ] 8.2 Validasi otomatis tanggal kedaluwarsa (valid_until < NOW()) pada POST /api/v1/license/verify.
+  [ ] 8.3 Standardisasi enum license_model (MONTHLY, YEARLY, PERPETUAL), penyeragaman nomor invoice,
+          dan migrasi perbaikan struktur tabel product_releases.
+
+[TAHAP 9 — COMPLETE CUSTOMER LIFECYCLE & PORTAL V2] -> [BELUM]
+  [ ] 9.1 Konfirmasi pembayaran susulan, tampilan sisa masa aktif, & cetak salinan invoice di /portal.
+  [ ] 9.2 Aksi Reject / Cancel Order di /studio dengan alasan penolakan yang tampil di /portal.
+  [ ] 9.3 Alur Self-Service Renewal (perpanjangan lisensi eksisting tanpa mengganti Serial License Key).
+  [ ] 9.4 Modularisasi InvoicePrintView.tsx menjadi InvoiceA4Sheet.tsx (< 350 LOC per file).
+
+[TAHAP 10 — INTEGRASI KLIEN NYATA LINTAS REPOSITORI (RAPORIN <-> ZEROCODE HUB)] -> [BELUM]
+  [ ] 10.1 Sambungkan POST /api/interop/license/verify di RAPORIN ke POST /api/v1/license/verify
+           milik zerocode-hub dengan penandatanganan HMAC-SHA256 anti-replay.
+  [ ] 10.2 Verifikasi sertifikat kriptografi offline (certificate) di RAPORIN untuk grace period 14 hari.
+  [ ] 10.3 Uji coba end-to-end: Checkout -> Approve di /studio -> Aktivasi di RAPORIN -> Suspend -> Renew.
+
+[TAHAP 11 — PRODUCTION DEPLOYMENT & OPERATIONS] -> [BELUM]
+  [ ] 11.1 Release build (cargo build --release + static Vite bundle) & konfigurasi HTTPS reverse proxy.
+  [ ] 11.2 Skrip automated backup & restore PostgreSQL 16.
 
 
 10. LOG AKTIVITAS & KEPUTUSAN HARIAN
@@ -408,3 +452,4 @@ Setiap iterasi pengembangan fitur wajib mengikuti 4 gerbang SDLC berikut:
 - [2026-12-11 22:05] Tahap 6 & butir 3.4 selesai (License Renewal +1 Thn, Direktori Klien 360°, Edit Produk, & KPI Omzet).
 - [2026-12-11 22:47] Tahap 7 selesai 100% (Multi-Tier E-Commerce Checkout, Portal Pelanggan /portal, Live Demo Maintenance Mode, Inline Product+Price Editor, & Split-View Enterprise Invoice A4). Roadmap Tahap 8 (Integrasi RAPORIN) & Tahap 9 (Production Hardening) tercatat.
 - [2026-12-11 23:18] Tahap 7B selesai 100%: Pembaruan tampilan depan editorial bergaya Antigravity, animasi staggered cascade ringan 60fps, penghapusan badge RELEASE 2026.4, dan jalur masuk admin diskret (/studio, shortcut Alt+S / Ctrl+Shift+L, & footer >_ Studio). Audit & roadmap diperbarui.
+- [2026-12-11 23:54] Audit forensik mendalam lintas role selesai (Security, Business Logic, DB, Frontend UX, & Integration). Seluruh temuan celah kritis/tinggi dan rencana pengembangan Tahap 8 s.d. Tahap 11 telah dicatat di file audit & roadmap.

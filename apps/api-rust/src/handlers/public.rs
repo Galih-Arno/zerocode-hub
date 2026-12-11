@@ -2,12 +2,20 @@ use axum::{extract::State, http::{HeaderMap, StatusCode}, Json};
 use chrono::{DateTime, Utc};
 use serde_json::{json, Value};
 use sqlx::Row;
-use crate::{models::ProductRow, state::AppState};
+use crate::{
+    models::ProductRow,
+    security::{
+        check_rate_limit, sign_license_certificate, verify_optional_request_signature,
+        LicenseCertificateClaims,
+    },
+    state::AppState,
+};
 
 pub async fn health(State(st): State<AppState>) -> Json<Value> {
     Json(json!({
         "ok": true,
         "service": "zerocode-hub-api-rust",
+        "crypto": "HMAC-SHA256 + Anti-Replay Nonce + Constant-Time Guard",
         "mode": if st.is_neon { "neon-cloud" } else { "local-pg" }
     }))
 }
@@ -28,14 +36,46 @@ pub async fn verify_license(
     State(st): State<AppState>,
     headers: HeaderMap,
 ) -> (StatusCode, Json<Value>) {
+    if check_rate_limit(&headers, "license_verify", 60, 60).is_err() {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({ "valid": false, "message": "Batas permintaan verifikasi terlampaui" })),
+        );
+    }
+
     let key = headers
         .get("x-license-key")
         .and_then(|v| v.to_str().ok())
         .map(str::trim)
         .unwrap_or("");
     if key.is_empty() {
-        return (StatusCode::BAD_REQUEST, Json(json!({ "valid": false, "message": "Header X-License-Key wajib diisi" })));
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({ "valid": false, "message": "Header X-License-Key wajib diisi" })),
+        );
     }
+
+    let signed_request = match verify_optional_request_signature(
+        &headers,
+        "POST",
+        "/api/v1/license/verify",
+        key,
+        &st.admin_secret,
+    ) {
+        Ok(verified) => verified,
+        Err(StatusCode::CONFLICT) => {
+            return (
+                StatusCode::CONFLICT,
+                Json(json!({ "valid": false, "message": "Nonce sudah digunakan (Replay attack ditolak)" })),
+            );
+        }
+        Err(_) => {
+            return (
+                StatusCode::UNAUTHORIZED,
+                Json(json!({ "valid": false, "message": "Tanda tangan kriptografi permintaan tidak valid atau kedaluwarsa" })),
+            );
+        }
+    };
 
     let row = sqlx::query(
         "SELECT l.license_model, l.status, l.valid_until, l.maintenance_until, l.max_quota,
@@ -60,13 +100,33 @@ pub async fn verify_license(
 
     let status: String = lic.get("status");
     let valid = matches!(status.as_str(), "TRIAL" | "ACTIVE" | "GRACE_PERIOD" | "READ_ONLY");
+    let product_slug: String = lic.get("product_slug");
+    let organization_name: String = lic.get("organization_name");
+    let license_model: String = lic.get("license_model");
+    let valid_until: Option<DateTime<Utc>> = lic.get("valid_until");
+
+    let cert_claims = LicenseCertificateClaims {
+        iss: "zerocode-hub".into(),
+        license_key: key.to_string(),
+        product_slug: product_slug.clone(),
+        organization_name: organization_name.clone(),
+        license_model: license_model.clone(),
+        status: status.clone(),
+        valid_until: valid_until.map(|d| d.to_rfc3339()),
+        offline_grace_days: 14,
+        issued_at: Utc::now().timestamp(),
+    };
+    let certificate = sign_license_certificate(&cert_claims, &st.admin_secret);
+
     (StatusCode::OK, Json(json!({
         "valid": valid,
-        "product_slug": lic.get::<String, _>("product_slug"),
-        "organization_name": lic.get::<String, _>("organization_name"),
-        "license_model": lic.get::<String, _>("license_model"),
+        "signed_request": signed_request,
+        "certificate": certificate,
+        "product_slug": product_slug,
+        "organization_name": organization_name,
+        "license_model": license_model,
         "status": status,
-        "valid_until": lic.get::<Option<DateTime<Utc>>, _>("valid_until"),
+        "valid_until": valid_until,
         "maintenance_until": lic.get::<Option<DateTime<Utc>>, _>("maintenance_until"),
         "offline_grace_days": 14,
         "max_quota": lic.get::<Value, _>("max_quota")
