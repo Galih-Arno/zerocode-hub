@@ -52,30 +52,69 @@ const USE_CASES = [
 const TESTIMONIALS = [
   {
     quote:
-      "Dulu wali kelas kami butuh waktu hampir seminggu hanya untuk menyatukan nilai dari puluhan guru. Sejak pakai Raporin, rekap beres otomatis dan guru senior pun langsung nyaman memakainya.",
-    author: "Drs. H. Sutrisno, M.Pd.",
-    role: "Wakil Kepala Sekolah Bidang Kurikulum",
+      "Sejak pakai Raporin di SMK PGRI Pasir Sakti, rekap nilai dari guru mapel langsung menyatu otomatis ke wali kelas. Tidak ada lagi drama file Excel tercecer dan cetak rapor Kurikulum Merdeka jadi super cepat.",
+    author: "Filma Andriani",
+    role: "Tim Kurikulum & Operator Akademik",
     org: "SMK PGRI Pasir Sakti • Lampung Timur",
+    app: "Raporin",
     cardBg: "bg-amber-50",
     badgeBg: "bg-amber-300 text-slate-950",
+    appBg: "bg-emerald-600 text-white",
   },
   {
     quote:
-      "Paparu POS enteng banget di tablet kasir kami. Pas Wi-Fi kedai sempat drop di malam minggu, transaksi tetap ngebut tanpa antre panjang dan stok bahan baku jauh lebih terkontrol.",
-    author: "Raka Pratama",
-    role: "Founder & Operational Lead",
-    org: "Kopi Pajar & Roastery",
+      "Paparu POS bikin alur kasir sampai dapur di Paparu jauh lebih ngebut. Pas jam ramai atau sinyal internet lagi turun, transaksi tetap jalan mulus tanpa antre dan laporan stok harian langsung beres.",
+    author: "Mas Adam",
+    role: "Owner & Operational Lead",
+    org: "Paparu",
+    app: "Paparu POS",
     cardBg: "bg-indigo-50",
     badgeBg: "bg-lime-300 text-slate-950",
+    appBg: "bg-indigo-600 text-white",
   },
   {
     quote:
-      "Timer room dan order F&B di Tirta POS langsung menyatu otomatis. Selisih kasir saat pergantian shift malam hilang dan kasir baru cukup 15 menit langsung lancar.",
-    author: "Dewi Anggraini",
-    role: "General Manager",
-    org: "Tirta Lounge & Family KTV",
+      "Durasi pemakaian ruangan dan pesanan F&B di Tirta Perkasa sekarang terkunci otomatis dalam satu billing presisi. Selisih kasir saat pergantian shift hilang dan tim baru cepat paham.",
+    author: "Ketut",
+    role: "Pengelola Operasional",
+    org: "Tirta Perkasa",
+    app: "Tirta POS",
     cardBg: "bg-cyan-50",
     badgeBg: "bg-cyan-300 text-slate-950",
+    appBg: "bg-cyan-600 text-white",
+  },
+  {
+    quote:
+      "Aplikasi kantor dari ZEROCODE membantu tim internal TMG NET merapikan alur administrasi, pelaporan operasional, dan koordinasi harian dalam satu sistem yang ringan tanpa ribet.",
+    author: "CEO",
+    role: "Chief Executive Officer",
+    org: "PT Tenggara Multimedia Gemilang (TMG NET)",
+    app: "Aplikasi Kantor TMG NET",
+    cardBg: "bg-fuchsia-50",
+    badgeBg: "bg-fuchsia-300 text-slate-950",
+    appBg: "bg-fuchsia-600 text-white",
+  },
+  {
+    quote:
+      "Administrasi data induk siswa, mutasi rombel, hingga rekap rapor di sekolah kami kini jauh lebih tertib dan transparan. Guru senior maupun muda sama-sama nyaman mengoperasikannya.",
+    author: "Kepala Sekolah",
+    role: "Pimpinan Satuan Pendidikan",
+    org: "SMA X",
+    app: "Sakti SIMS & Raporin",
+    cardBg: "bg-emerald-50",
+    badgeBg: "bg-lime-300 text-slate-950",
+    appBg: "bg-teal-600 text-white",
+  },
+  {
+    quote:
+      "Support teknis dari basecamp ZEROCODE responsif banget. Dari migrasi data awal sampai pelatihan operator kasir, semuanya dikawal langsung sampai siap jalan.",
+    author: "Nadia Putri",
+    role: "Store Supervisor",
+    org: "Kedai Kopi & Roastery Lampung",
+    app: "Paparu POS",
+    cardBg: "bg-rose-50",
+    badgeBg: "bg-amber-300 text-slate-950",
+    appBg: "bg-rose-600 text-white",
   },
 ];
 
@@ -260,41 +299,72 @@ export function CompanyShowcaseSections({
       </section>
 
       {/* SECTION 3: TESTIMONI PENGGUNA */}
-      <section id="testimoni" className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 scroll-mt-24 space-y-10">
-        <Reveal>
-          <div className="space-y-3">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-slate-950 bg-cyan-300 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-slate-950 shadow-[3px_3px_0px_#090d16]">
-              <Users className="h-3.5 w-3.5" /> KATA MEREKA YANG SUDAH PAKAI
-            </span>
-            <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
-              Cerita nyata dari sekolah dan bisnis yang beralih ke ZEROCODE.
-            </h2>
-          </div>
-        </Reveal>
+      <section id="testimoni" className="scroll-mt-24 space-y-10">
+        <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 space-y-10">
+          <Reveal>
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <div className="space-y-3">
+                <span className="zc-badge-float inline-flex items-center gap-1.5 rounded-full border-2 border-slate-950 bg-cyan-300 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-slate-950 shadow-[3px_3px_0px_#090d16]">
+                  <Users className="h-3.5 w-3.5" /> KATA MEREKA YANG SUDAH PAKAI
+                </span>
+                <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
+                  Cerita nyata dari sekolah, bisnis, &amp; perusahaan mitra ZEROCODE.
+                </h2>
+              </div>
+              <span className="font-mono-code text-xs font-bold text-slate-500">
+                Arahkan kursor ke kartu untuk efek 3D &amp; jeda aliran
+              </span>
+            </div>
+          </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {TESTIMONIALS.map((t, idx) => (
-            <Reveal key={t.author} delayMs={idx * 120}>
-              <InteractiveTiltCard className={`zc-neo-card h-full rounded-3xl ${t.cardBg} p-7 flex flex-col justify-between space-y-6`}>
-                <div className="space-y-4">
-                  <div className={`h-10 w-10 rounded-2xl border-2 border-slate-950 ${t.badgeBg} flex items-center justify-center`}>
-                    <Quote className="h-4 w-4" />
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {TESTIMONIALS.map((t, idx) => (
+              <Reveal key={`${t.author}-${t.org}`} delayMs={idx * 90}>
+                <InteractiveTiltCard className={`zc-neo-card h-full rounded-3xl ${t.cardBg} p-7 flex flex-col justify-between space-y-6`}>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className={`h-10 w-10 rounded-2xl border-2 border-slate-950 ${t.badgeBg} flex items-center justify-center`}>
+                        <Quote className="h-4 w-4" />
+                      </div>
+                      <span className={`rounded-full border border-slate-950 px-3 py-1 font-mono-code text-[10px] font-black uppercase tracking-wider ${t.appBg}`}>
+                        {t.app}
+                      </span>
+                    </div>
+                    <blockquote className="text-sm font-medium text-slate-800 leading-relaxed">
+                      &ldquo;{t.quote}&rdquo;
+                    </blockquote>
                   </div>
-                  <blockquote className="text-sm font-medium text-slate-800 leading-relaxed">
-                    &ldquo;{t.quote}&rdquo;
-                  </blockquote>
-                </div>
 
-                <figcaption className="border-t-2 border-slate-950/15 pt-4">
-                  <p className="font-display font-black text-base text-slate-950">{t.author}</p>
-                  <p className="text-xs font-semibold text-slate-600">{t.role}</p>
-                  <span className={`mt-2 inline-block rounded-full border border-slate-950 px-2.5 py-0.5 font-mono-code text-[10px] font-black ${t.badgeBg}`}>
-                    {t.org}
-                  </span>
-                </figcaption>
-              </InteractiveTiltCard>
-            </Reveal>
-          ))}
+                  <figcaption className="border-t-2 border-slate-950/15 pt-4">
+                    <p className="font-display font-black text-base text-slate-950">{t.author}</p>
+                    <p className="text-xs font-semibold text-slate-600">{t.role}</p>
+                    <span className={`mt-2 inline-block rounded-full border border-slate-950 px-2.5 py-0.5 font-mono-code text-[10px] font-black ${t.badgeBg}`}>
+                      {t.org}
+                    </span>
+                  </figcaption>
+                </InteractiveTiltCard>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+
+        {/* Kinetic Testimonial Ticker Ribbon (terus mengalir & berhenti saat disentuh) */}
+        <div className="zc-marquee-wrap border-y-2 border-slate-950 bg-slate-950 py-4 overflow-hidden select-none">
+          <div className="zc-marquee-track-left gap-4">
+            {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
+              <div
+                key={`tick-${i}`}
+                className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs text-white"
+              >
+                <span className={`rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-black ${t.badgeBg}`}>
+                  {t.app}
+                </span>
+                <span className="font-bold text-lime-300">{t.author}</span>
+                <span className="text-slate-300">({t.org})</span>
+                <span className="text-cyan-300 font-mono-code text-[11px]">★ Verified Partner</span>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
