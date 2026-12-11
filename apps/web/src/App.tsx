@@ -45,7 +45,7 @@ const FALLBACK_PRODUCTS: Product[] = [
 
 export function App() {
   const [path, setPath] = useState<string>(() => window.location.pathname);
-  const [products, setProducts] = useState<Product[]>([]);
+  const [products, setProducts] = useState<Product[]>(FALLBACK_PRODUCTS);
   const [portalPrefill, setPortalPrefill] = useState<{ email: string; code: string }>({ email: "", code: "" });
 
   const navigate = (to: string) => {

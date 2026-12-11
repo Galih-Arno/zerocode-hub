@@ -1,15 +1,22 @@
-import { useEffect, useRef } from "react";
-import { ArrowRight, Play, ShieldCheck, Sparkles, WifiOff, Zap } from "lucide-react";
+import { ArrowRight, Flame, Play, ShieldCheck, Sparkles, WifiOff, Zap } from "lucide-react";
 
-const HEADLINE_WORDS = [
-  "Perangkat",
-  "lunak",
-  "operasional",
-  "yang",
-  "bekerja",
-  "cepat,",
-  "tanpa",
-  "kompromi.",
+const MARQUEE_ROW_1 = [
+  "OFFLINE-FIRST ENGINE",
+  "PAPARU POS RETAIL",
+  "INSTANT SERIAL ACTIVATION",
+  "RAPORIN KURIKULUM MERDEKA",
+  "ZERO BLOATWARE",
+  "TIRTA POS KTV & LOUNGE",
+  "SAKTI SIMS TERPADU",
+];
+
+const MARQUEE_ROW_2 = [
+  "SUB-50MS API",
+  "JUAL PUTUS & LANGGANAN",
+  "SINKRONISASI OTOMATIS",
+  "MULTI-OUTLET READY",
+  "HMAC-SHA256 LICENSE GUARD",
+  "BUILT FOR SPEED",
 ];
 
 export function HeroSection({
@@ -21,118 +28,126 @@ export function HeroSection({
   onExploreCatalog: () => void;
   onScrollToSection?: (id: string) => void;
 }) {
-  const dotsRef = useRef<HTMLDivElement | null>(null);
-  const orbRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        const y = window.scrollY;
-        if (y < 950) {
-          if (dotsRef.current) dotsRef.current.style.transform = `translate3d(0, ${y * 0.24}px, 0)`;
-          if (orbRef.current) orbRef.current.style.transform = `translate3d(0, ${y * -0.16}px, 0)`;
-        }
-        ticking = false;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <section className="relative overflow-hidden border-b border-slate-200/80 bg-white pt-14 pb-20 sm:pt-24 sm:pb-28">
+    <section className="relative overflow-hidden bg-[#07080F] text-white border-b-2 border-slate-950">
+      {/* Cyber Grid & Animated Aurora Orbs */}
+      <div aria-hidden="true" className="zc-cyber-grid pointer-events-none absolute inset-0 opacity-90" />
       <div
-        ref={dotsRef}
         aria-hidden="true"
-        className="ag-dot-canvas pointer-events-none absolute -inset-y-24 inset-x-0 opacity-85 will-change-transform"
+        className="animate-aurora pointer-events-none absolute -top-24 -left-20 h-[380px] w-[380px] rounded-full bg-indigo-600/35 blur-[110px]"
       />
       <div
-        ref={orbRef}
         aria-hidden="true"
-        className="pointer-events-none absolute top-10 left-1/2 -translate-x-1/2 h-[340px] w-[680px] rounded-full bg-gradient-to-tr from-indigo-100/75 via-cyan-50/60 to-emerald-100/50 blur-3xl will-change-transform"
+        className="animate-aurora pointer-events-none absolute top-16 -right-24 h-[360px] w-[360px] rounded-full bg-cyan-400/25 blur-[110px]"
+        style={{ animationDelay: "3s" }}
+      />
+      <div
+        aria-hidden="true"
+        className="animate-aurora pointer-events-none absolute bottom-12 left-1/3 h-[300px] w-[420px] rounded-full bg-fuchsia-500/20 blur-[120px]"
+        style={{ animationDelay: "6s" }}
       />
 
-      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8 text-center space-y-8">
-        {/* 1. Eyebrow Pill */}
-        <div
-          style={{ animationDelay: "30ms" }}
-          className="zc-pop-in inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 px-4 py-1.5 shadow-2xs backdrop-blur-xs"
-        >
-          <Sparkles className="h-3.5 w-3.5 text-indigo-600" />
-          <span className="font-mono-code text-[11px] font-bold tracking-wider uppercase text-slate-700">
-            ZEROCODE SOFTWARE STUDIO • {productCount} PRODUK KOMERSIAL SIAP PAKAI
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-8 pt-14 pb-16 sm:pt-20 sm:pb-24 text-center space-y-8">
+        {/* Top Playful Sticker Pill */}
+        <div className="flex flex-wrap items-center justify-center gap-2.5">
+          <span
+            style={{ animationDelay: "40ms" }}
+            className="zc-pop-in inline-flex items-center gap-2 rounded-full border border-lime-300/40 bg-lime-300/15 px-4 py-1.5 font-mono-code text-[11px] font-bold tracking-wider uppercase text-lime-300 backdrop-blur-md"
+          >
+            <Flame className="h-3.5 w-3.5 text-lime-300" /> ZEROCODE STUDIO // {productCount} PRODUK AKTIF
+          </span>
+          <span
+            style={{ animationDelay: "120ms" }}
+            className="zc-pop-in animate-sticker hidden sm:inline-flex items-center gap-1.5 rounded-xl bg-fuchsia-500 px-3 py-1 font-mono-code text-[10px] font-black uppercase text-white shadow-lg shadow-fuchsia-500/30"
+          >
+            <Sparkles className="h-3 w-3" /> NO LAG • NO DRAMA
           </span>
         </div>
 
-        {/* 2. Word-by-Word Staggered Headline */}
-        <h1 className="mx-auto max-w-4xl font-display text-4xl sm:text-6xl lg:text-[64px] font-black tracking-tight text-slate-950 leading-[1.08]">
-          {HEADLINE_WORDS.map((word, idx) => (
-            <span
-              key={word + idx}
-              style={{ animationDelay: `${110 + idx * 65}ms` }}
-              className="zc-word mr-[0.26em] last:mr-0"
-            >
-              {word}
-            </span>
-          ))}
+        {/* Expressive Kinetic Headline */}
+        <h1 className="mx-auto max-w-5xl font-display text-4xl sm:text-6xl lg:text-[72px] font-black tracking-tight leading-[1.03]">
+          <span style={{ animationDelay: "120ms" }} className="zc-word mr-3">
+            Software
+          </span>
+          <span style={{ animationDelay: "200ms" }} className="zc-word mr-3">
+            operasional
+          </span>
+          <span style={{ animationDelay: "280ms" }} className="zc-word zc-gradient-text mr-3">
+            ngebut,
+          </span>
+          <br className="hidden sm:block" />
+          <span style={{ animationDelay: "360ms" }} className="zc-word mr-3">
+            berwarna,
+          </span>
+          <span style={{ animationDelay: "440ms" }} className="zc-word mr-3">
+            tanpa
+          </span>
+          <span
+            style={{ animationDelay: "520ms" }}
+            className="zc-word inline-block rounded-2xl bg-lime-300 text-slate-950 px-3.5 py-0.5 -rotate-1 shadow-lg shadow-lime-300/25"
+          >
+            ribet.
+          </span>
         </h1>
 
-        {/* 3. Subheadline */}
+        {/* Subheadline */}
         <p
-          style={{ animationDelay: "660ms" }}
-          className="zc-pop-in mx-auto max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed font-normal"
+          style={{ animationDelay: "620ms" }}
+          className="zc-pop-in mx-auto max-w-2xl text-sm sm:text-lg text-slate-300 leading-relaxed"
         >
-          Kami merancang ekosistem aplikasi kasir POS dan manajemen akademik sekolah berarsitektur{" "}
-          <span className="font-semibold text-slate-900">offline-first</span>—memangkas pekerjaan manual,
-          menjaga akurasi data, dan siap digunakan tim Anda sejak hari pertama.
+          Ekosistem kasir POS &amp; manajemen akademik sekolah generasi baru dengan arsitektur{" "}
+          <span className="font-bold text-cyan-300 underline decoration-cyan-400/60 underline-offset-4">
+            offline-first
+          </span>
+          . Tetap jalan ngebut meski Wi-Fi mati, lisensi aktif hitungan menit.
         </p>
 
-        {/* 4. Dual Pill CTA */}
+        {/* Dual Vivid CTA */}
         <div
-          style={{ animationDelay: "780ms" }}
-          className="zc-pop-in flex flex-wrap items-center justify-center gap-3 pt-2"
+          style={{ animationDelay: "740ms" }}
+          className="zc-pop-in flex flex-wrap items-center justify-center gap-3.5 pt-1"
         >
           <button
             onClick={onExploreCatalog}
-            className="group inline-flex items-center gap-2.5 rounded-full bg-slate-950 hover:bg-indigo-600 px-7 py-3.5 text-sm font-bold text-white shadow-sm hover:shadow-md transition-all cursor-pointer active:scale-[0.98]"
+            className="group inline-flex items-center gap-2.5 rounded-full bg-lime-300 hover:bg-cyan-300 text-slate-950 px-7 py-4 text-sm font-black shadow-xl shadow-lime-300/20 transition-all cursor-pointer active:scale-95"
           >
-            Jelajahi Produk &amp; Harga{" "}
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
+            Gas Eksplor Produk &amp; Harga
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1.5" />
           </button>
           <button
             onClick={() => onScrollToSection?.("tentang-perusahaan")}
-            className="inline-flex items-center gap-2 rounded-full bg-white hover:bg-slate-100 border border-slate-200 px-7 py-3.5 text-sm font-bold text-slate-900 transition-all cursor-pointer active:scale-[0.98]"
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 hover:bg-white/20 backdrop-blur-md px-7 py-4 text-sm font-bold text-white transition-all cursor-pointer active:scale-95"
           >
-            <Play className="h-3.5 w-3.5 fill-current" /> Kenali ZEROCODE
+            <Play className="h-3.5 w-3.5 fill-cyan-300 text-cyan-300" /> Kenali Vibe ZEROCODE
           </button>
         </div>
 
-        {/* 5. Sequential Staggered Value Cards (muncul satu per satu) */}
-        <div className="pt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto text-left">
+        {/* 3 Colorful Bento Highlights */}
+        <div className="pt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl mx-auto text-left">
           {[
             {
               icon: WifiOff,
-              bg: "bg-indigo-50 text-indigo-600",
-              title: "Tetap Jalan Tanpa Internet",
-              desc: "Transaksi kasir & input nilai tetap berjalan lancar saat koneksi terputus.",
-              delay: "900ms",
+              accent: "border-cyan-400/40 bg-cyan-400/10 text-cyan-300",
+              badge: "bg-cyan-400 text-slate-950",
+              title: "Anti Mati Gaya Saat Offline",
+              desc: "Kasir & input nilai tetap jalan lancar tanpa internet, sync otomatis saat online.",
+              delay: "860ms",
             },
             {
               icon: Zap,
-              bg: "bg-emerald-50 text-emerald-600",
-              title: "Aktivasi Lisensi Instan",
-              desc: "Pilih paket bulanan, tahunan, atau jual putus dengan serial key resmi.",
-              delay: "1060ms",
+              accent: "border-lime-300/40 bg-lime-300/10 text-lime-300",
+              badge: "bg-lime-300 text-slate-950",
+              title: "Aktivasi Kilat & Fleksibel",
+              desc: "Pilih paket Bulanan, Tahunan, atau Jual Putus dengan serial key resmi.",
+              delay: "980ms",
             },
             {
               icon: ShieldCheck,
-              bg: "bg-amber-50 text-amber-600",
-              title: "Dukungan & Pembaruan SLA",
-              desc: "Pendampingan migrasi data awal serta pembaruan regulasi berkala.",
-              delay: "1220ms",
+              accent: "border-fuchsia-400/40 bg-fuchsia-400/10 text-fuchsia-300",
+              badge: "bg-fuchsia-400 text-slate-950",
+              title: "Proteksi & Support SLA",
+              desc: "Keamanan lisensi kriptografis + pendampingan langsung tim studio.",
+              delay: "1100ms",
             },
           ].map((item) => {
             const Icon = item.icon;
@@ -140,18 +155,42 @@ export function HeroSection({
               <div
                 key={item.title}
                 style={{ animationDelay: item.delay }}
-                className="zc-pop-in zc-card-lift rounded-2xl border border-slate-200/90 bg-white/95 p-4 flex items-start gap-3 shadow-2xs hover:shadow-md"
+                className={`zc-pop-in rounded-3xl border ${item.accent} backdrop-blur-md p-5 flex items-start gap-3.5 transition-transform duration-300 hover:-translate-y-1.5`}
               >
-                <div className={`h-9 w-9 rounded-xl ${item.bg} flex items-center justify-center shrink-0`}>
-                  <Icon className="h-4 w-4" />
+                <div className={`h-10 w-10 rounded-2xl ${item.badge} flex items-center justify-center shrink-0 shadow-md`}>
+                  <Icon className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="font-display font-bold text-xs text-slate-950">{item.title}</p>
-                  <p className="text-[11px] text-slate-500 mt-0.5 leading-snug">{item.desc}</p>
+                  <p className="font-display font-extrabold text-sm text-white">{item.title}</p>
+                  <p className="text-xs text-slate-300 mt-1 leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* Dual-Track Kinetic Marquee Ribbon */}
+      <div className="zc-marquee-wrap relative z-10 border-t border-white/10 bg-white/[0.03] py-3.5 space-y-2.5 overflow-hidden select-none">
+        <div className="zc-marquee-track-left gap-3">
+          {[...MARQUEE_ROW_1, ...MARQUEE_ROW_1].map((item, i) => (
+            <span
+              key={`m1-${i}`}
+              className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1 font-mono-code text-[11px] font-bold tracking-wider text-lime-300"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" /> {item}
+            </span>
+          ))}
+        </div>
+        <div className="zc-marquee-track-right gap-3">
+          {[...MARQUEE_ROW_2, ...MARQUEE_ROW_2].map((item, i) => (
+            <span
+              key={`m2-${i}`}
+              className="inline-flex items-center gap-2 rounded-full border border-indigo-400/25 bg-indigo-500/15 px-4 py-1 font-mono-code text-[11px] font-bold tracking-wider text-cyan-200"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-400" /> {item}
+            </span>
+          ))}
         </div>
       </div>
     </section>
