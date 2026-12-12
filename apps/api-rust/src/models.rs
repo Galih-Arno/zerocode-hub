@@ -191,6 +191,7 @@ pub struct OrderRow {
     pub pic_name: String,
     pub pic_phone: String,
     pub pic_email: String,
+    pub product_slug: String,
     pub product_name: String,
     pub plan_name: String,
     pub billing_cycle: String,
@@ -199,10 +200,27 @@ pub struct OrderRow {
     pub total_amount: f64,
     pub payment_method: String,
     pub payment_proof_note: Option<String>,
+    pub rejection_reason: Option<String>,
+    pub renewal_license_id: Option<Uuid>,
     pub status: String,
     pub invoice_number: Option<String>,
     pub license_key: Option<String>,
+    pub license_status: Option<String>,
+    pub valid_until: Option<DateTime<Utc>>,
     pub created_at: DateTime<Utc>,
+}
+
+#[derive(Deserialize)]
+pub struct RejectOrderReq {
+    pub reason: String,
+}
+
+#[derive(Deserialize)]
+pub struct PortalRenewReq {
+    pub pic_email: String,
+    pub license_key: String,
+    pub plan_code: String,
+    pub payment_method: Option<String>,
 }
 
 #[derive(Deserialize)]

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckCircle2, ShoppingCart, Sparkles } from "lucide-react";
+import { Ban, CheckCircle2, RefreshCw, ShoppingCart, Sparkles, XCircle } from "lucide-react";
 
 interface AdminOrder {
   id: string;
@@ -12,6 +12,8 @@ interface AdminOrder {
   plan_name: string;
   total_amount: number;
   payment_proof_note?: string;
+  rejection_reason?: string;
+  renewal_license_id?: string | null;
   status: string;
   invoice_number?: string;
   license_key?: string;
@@ -22,6 +24,8 @@ const fmtRp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 export function OrdersFulfillmentTab({ token, onApproved }: { token: string; onApproved: () => void }) {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [rejectingId, setRejectingId] = useState<string | null>(null);
+  const [rejectReason, setRejectReason] = useState("");
 
   const loadOrders = () => {
     fetch("/api/v1/admin/orders", { headers: { Authorization: `Bearer ${token}` } })
@@ -49,6 +53,26 @@ export function OrdersFulfillmentTab({ token, onApproved }: { token: string; onA
     }
   };
 
+  const handleReject = async (id: string) => {
+    if (!rejectReason.trim()) return;
+    setBusyId(id);
+    try {
+      const res = await fetch(`/api/v1/admin/orders/${id}/reject`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ reason: rejectReason.trim() }),
+      });
+      const json = await res.json();
+      if (json.success) {
+        setRejectingId(null);
+        setRejectReason("");
+        loadOrders();
+      }
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
@@ -65,49 +89,97 @@ export function OrdersFulfillmentTab({ token, onApproved }: { token: string; onA
       ) : (
         <div className="grid grid-cols-1 gap-3.5">
           {orders.map((o) => (
-            <div key={o.id} className="rounded-3xl border border-slate-200 bg-white p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
-              <div className="space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-mono-code text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">{o.order_number}</span>
-                  <span className="font-bold text-slate-950 text-sm">{o.customer_name}</span>
-                  <span className="text-xs text-slate-500">• {o.product_name} ({o.plan_name})</span>
+            <div key={o.id} className="rounded-3xl border border-slate-200 bg-white p-5 space-y-3 shadow-sm">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-code text-xs font-bold text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full">
+                      {o.order_number}
+                    </span>
+                    {o.renewal_license_id && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-cyan-50 text-cyan-700 border border-cyan-200 px-2.5 py-0.5 font-mono-code text-[10px] font-bold">
+                        <RefreshCw className="h-3 w-3" /> PERPANJANGAN LISENSI
+                      </span>
+                    )}
+                    <span className="font-bold text-slate-950 text-sm">{o.customer_name}</span>
+                    <span className="text-xs text-slate-500">• {o.product_name} ({o.plan_name})</span>
+                  </div>
+                  <p className="text-xs text-slate-600">
+                    PIC: <span className="font-semibold">{o.pic_name}</span> ({o.pic_email} • {o.pic_phone})
+                  </p>
+                  {o.payment_proof_note && (
+                    <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 inline-block mt-1">
+                      Bukti Transfer: <span className="font-semibold">{o.payment_proof_note}</span>
+                    </p>
+                  )}
+                  {o.status === "REJECTED" && o.rejection_reason && (
+                    <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-1.5 inline-block mt-1">
+                      Ditolak/Dibatalkan: <span className="font-semibold">{o.rejection_reason}</span>
+                    </p>
+                  )}
+                  {o.license_key && (
+                    <p className="text-xs font-mono-code text-emerald-700 font-semibold mt-1">
+                      ✓ Invoice: {o.invoice_number || "-"} | Lisensi: {o.license_key}
+                    </p>
+                  )}
                 </div>
-                <p className="text-xs text-slate-600">
-                  PIC: <span className="font-semibold">{o.pic_name}</span> ({o.pic_email} • {o.pic_phone})
-                </p>
-                {o.payment_proof_note && (
-                  <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3 py-1.5 inline-block mt-1">
-                    Bukti Transfer: <span className="font-semibold">{o.payment_proof_note}</span>
-                  </p>
-                )}
-                {o.license_key && (
-                  <p className="text-xs font-mono-code text-emerald-700 font-semibold mt-1">
-                    ✓ Invoice: {o.invoice_number} | Lisensi: {o.license_key}
-                  </p>
-                )}
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <div className="text-right mr-1">
+                    <span className="block text-[11px] text-slate-400">Nominal Bersih</span>
+                    <span className="font-display font-extrabold text-base text-slate-950">{fmtRp(o.total_amount)}</span>
+                  </div>
+
+                  {o.status === "COMPLETED" ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 px-4 py-2.5 text-xs font-bold">
+                      <CheckCircle2 className="h-4 w-4" /> Lunas &amp; Aktif
+                    </span>
+                  ) : o.status === "REJECTED" ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-2xl bg-rose-50 text-rose-700 border border-rose-200 px-4 py-2.5 text-xs font-bold">
+                      <Ban className="h-4 w-4" /> Ditolak
+                    </span>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        disabled={busyId === o.id}
+                        onClick={() => { setRejectingId(rejectingId === o.id ? null : o.id); setRejectReason(""); }}
+                        className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 px-3.5 py-2.5 text-xs font-bold transition-colors"
+                      >
+                        <XCircle className="h-4 w-4" /> Tolak
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busyId === o.id}
+                        onClick={() => handleApprove(o.id)}
+                        className="inline-flex items-center gap-1.5 rounded-2xl bg-slate-950 hover:bg-indigo-600 text-white px-4 py-2.5 text-xs font-semibold transition-colors"
+                      >
+                        <Sparkles className="h-4 w-4 text-amber-300" />
+                        {busyId === o.id ? "Memproses..." : "Setujui & Aktifkan"}
+                      </button>
+                    </>
+                  )}
+                </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="text-right">
-                  <span className="block text-[11px] text-slate-400">Nominal Bersih</span>
-                  <span className="font-display font-extrabold text-base text-slate-950">{fmtRp(o.total_amount)}</span>
-                </div>
-
-                {o.status === "COMPLETED" ? (
-                  <span className="inline-flex items-center gap-1.5 rounded-2xl bg-emerald-50 text-emerald-700 border border-emerald-200 px-4 py-2.5 text-xs font-bold">
-                    <CheckCircle2 className="h-4 w-4" /> Lunas &amp; Aktif
-                  </span>
-                ) : (
+              {rejectingId === o.id && (
+                <div className="border-t border-slate-100 pt-3 flex flex-col sm:flex-row gap-2">
+                  <input
+                    value={rejectReason}
+                    onChange={(e) => setRejectReason(e.target.value)}
+                    placeholder="Tulis alasan penolakan/pembatalan (akan tampil di Portal Pelanggan)..."
+                    className="flex-1 rounded-xl border border-rose-200 px-3.5 py-2 text-xs focus:border-rose-500 focus:outline-none"
+                  />
                   <button
-                    disabled={busyId === o.id}
-                    onClick={() => handleApprove(o.id)}
-                    className="inline-flex items-center gap-1.5 rounded-2xl bg-slate-950 hover:bg-indigo-600 text-white px-4 py-2.5 text-xs font-semibold transition-colors"
+                    type="button"
+                    disabled={busyId === o.id || !rejectReason.trim()}
+                    onClick={() => handleReject(o.id)}
+                    className="rounded-xl bg-rose-600 hover:bg-rose-700 disabled:opacity-50 text-white px-4 py-2 text-xs font-bold"
                   >
-                    <Sparkles className="h-4 w-4 text-amber-300" />
-                    {busyId === o.id ? "Memproses..." : "Setujui Bayar & Terbitkan Lisensi"}
+                    Konfirmasi Tolak Order
                   </button>
-                )}
-              </div>
+                </div>
+              )}
             </div>
           ))}
         </div>
