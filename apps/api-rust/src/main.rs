@@ -1,5 +1,6 @@
 mod auth;
 mod config;
+mod customer_auth;
 mod error;
 mod handlers;
 mod models;
@@ -7,11 +8,11 @@ mod security;
 mod security_crypto;
 mod state;
 
-use axum::{routing::{get, patch, post}, Router};
+use axum::{extract::DefaultBodyLimit, routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, invoices, licenses, orders, organizations, plans_admin, products, public, quotations};
+use handlers::{auth as h_auth, customer_auth as c_auth, invoices, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin};
 use axum::middleware;
 use security::{build_cors, security_headers_middleware};
 use state::AppState;
@@ -43,6 +44,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/quotations", get(quotations::list_quotations).post(quotations::submit_quotation))
         .route("/api/v1/quotations/{id}/status", patch(quotations::update_quotation_status))
         .route("/api/v1/auth/login", post(h_auth::login))
+        .route("/api/v1/customer/register", post(c_auth::register_customer))
+        .route("/api/v1/customer/login", post(c_auth::login_customer))
+        .route("/api/v1/customer/dashboard", get(c_auth::customer_dashboard))
         .route("/api/v1/licenses", get(licenses::list_licenses).post(licenses::create_license))
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
         .route("/api/v1/licenses/{id}/renew", post(licenses::renew_license))
@@ -56,10 +60,12 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/admin/orders/{id}/approve", post(orders::approve_order))
         .route("/api/v1/admin/orders/{id}/reject", post(orders::reject_order))
         .route("/api/v1/admin/plans", post(plans_admin::upsert_plan))
+        .route("/api/v1/admin/releases", get(releases_admin::list_releases).post(releases_admin::upsert_release))
         .route("/api/v1/admin/plans/{id}", axum::routing::delete(plans_admin::delete_plan))
         .route("/api/v1/invoices", get(invoices::list_invoices).post(invoices::create_invoice))
         .route("/api/v1/invoices/{id}/pay", patch(invoices::mark_paid))
         .route("/api/v1/invoices/{id}/provision-license", post(invoices::provision_license_from_invoice))
+        .layer(DefaultBodyLimit::max(8 * 1024 * 1024))
         .layer(middleware::from_fn(security_headers_middleware))
         .layer(build_cors(&cfg.allowed_origins))
         .with_state(state);

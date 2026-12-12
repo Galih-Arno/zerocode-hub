@@ -86,16 +86,16 @@ pub struct CheckoutReq {
     pub customer_name: String,
     pub pic_name: String,
     pub pic_phone: String,
-    pub pic_email: String,
-    pub city: Option<String>,
     pub promo_code: Option<String>,
     pub payment_method: Option<String>,
 }
 
 #[derive(Deserialize)]
 pub struct ConfirmPaymentReq {
-    pub pic_email: String,
     pub payment_proof_note: String,
+    pub sender_bank: String,
+    pub sender_name: String,
+    pub proof_image_data: String,
 }
 
 #[derive(Serialize, FromRow)]
@@ -115,6 +115,9 @@ pub struct OrderRow {
     pub total_amount: f64,
     pub payment_method: String,
     pub payment_proof_note: Option<String>,
+    pub proof_image_data: Option<String>,
+    pub sender_bank: Option<String>,
+    pub sender_name: Option<String>,
     pub rejection_reason: Option<String>,
     pub renewal_license_id: Option<Uuid>,
     pub status: String,
@@ -132,7 +135,6 @@ pub struct RejectOrderReq {
 
 #[derive(Deserialize)]
 pub struct PortalRenewReq {
-    pub pic_email: String,
     pub license_key: String,
     pub plan_code: String,
     pub payment_method: Option<String>,

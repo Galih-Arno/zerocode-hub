@@ -10,6 +10,7 @@ import { QuotationPipelineTab } from "../studio/QuotationPipelineTab";
 import { ProductCatalogTab } from "../studio/ProductCatalogTab";
 import { OrganizationsTab } from "../studio/OrganizationsTab";
 import { OrdersFulfillmentTab } from "../studio/OrdersFulfillmentTab";
+import { ReleaseManagerTab } from "../studio/ReleaseManagerTab";
 import type { InvoiceDraftContext, LicenseRow, OrganizationRow, QuotationRow } from "../studio/types";
 
 export function AdminPanel({
@@ -24,7 +25,7 @@ export function AdminPanel({
   const initialTab = params.get("tab") === "invoice" ? "invoice" : "licenses";
   const initialProd = params.get("product") || "Raporin";
 
-  const [subTab, setSubTab] = useState<"orders" | "licenses" | "organizations" | "quotations" | "products" | "invoice">(initialTab);
+  const [subTab, setSubTab] = useState<"orders" | "licenses" | "organizations" | "quotations" | "products" | "releases" | "invoice">(initialTab);
   const [quotations, setQuotations] = useState<QuotationRow[]>([]);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationRow[]>([]);
@@ -111,6 +112,7 @@ export function AdminPanel({
           { id: "quotations", label: `Penawaran Masuk (${quotations.filter((q) => q.status === "NEW").length} Baru)`, icon: Sparkles },
           { id: "invoice", label: "Invoice A4 & Tagihan", icon: FileSpreadsheet },
           { id: "products", label: `Produk Jual (${products.length})`, icon: Package },
+          { id: "releases", label: "Rilis Installer", icon: Package },
         ].map((t) => (
           <button
             key={t.id}
@@ -152,6 +154,7 @@ export function AdminPanel({
       {subTab === "products" && (
         <ProductCatalogTab token={token} products={products} onProductsUpdated={onProductsUpdated} />
       )}
+      {subTab === "releases" && <ReleaseManagerTab token={token} products={products} />}
     </div>
   );
 }
