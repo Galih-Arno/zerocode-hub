@@ -262,7 +262,7 @@ pub async fn approve_order(State(st): State<AppState>, headers: HeaderMap, Path(
         "SELECT o.organization_id, o.product_id, o.renewal_license_id, o.total_amount::float8 AS total, o.payment_method, o.status,
                 p.slug AS product_slug, p.name AS product_name, COALESCE(pp.billing_cycle, 'YEARLY') AS cycle
          FROM orders o JOIN products p ON p.id = o.product_id LEFT JOIN product_plans pp ON pp.id = o.plan_id
-         WHERE o.id = $1 FOR UPDATE"
+         WHERE o.id = $1 FOR UPDATE OF o"
     ).bind(id).fetch_optional(&mut *tx).await?.ok_or_else(|| AppError::NotFound("Order tidak ditemukan".into()))?;
 
     let status: String = ord.get("status");
