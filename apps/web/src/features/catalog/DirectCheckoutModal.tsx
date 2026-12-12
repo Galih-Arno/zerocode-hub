@@ -24,7 +24,63 @@ interface Props {
 }
 
 function buildFallbackPlans(product: Product): ProductPlan[] {
-  const isPos = product.slug === "kasirin";
+  if (product.slug === "kasirin") {
+    return [
+      {
+        id: "fb-kasirin-umkm",
+        product_id: product.id,
+        product_slug: product.slug,
+        product_name: product.name,
+        plan_code: "KASIRIN-UMKM-1Y",
+        name: "KASIRIN UMKM & Retail (1 Tahun)",
+        billing_cycle: "YEARLY",
+        price_idr: 1500000,
+        max_quota: 1,
+        features: ["Preset Toko, Warung, & Usaha Mikro", "Kasir Cepat, Barcode & Stok Barang", "Mode Offline-First + Laporan Harian"],
+        is_popular: false,
+      },
+      {
+        id: "fb-kasirin-cafe",
+        product_id: product.id,
+        product_slug: product.slug,
+        product_name: product.name,
+        plan_code: "KASIRIN-CAFE-1Y",
+        name: "KASIRIN Cafe & Resto (1 Tahun)",
+        billing_cycle: "YEARLY",
+        price_idr: 2000000,
+        max_quota: 1,
+        features: ["Manajemen Meja, Order Dapur & Split Bill", "Kontrol Resep & Potong Stok Bahan Baku", "Offline-First + Auto Cloud Sync"],
+        is_popular: true,
+      },
+      {
+        id: "fb-kasirin-karaoke",
+        product_id: product.id,
+        product_slug: product.slug,
+        product_name: product.name,
+        plan_code: "KASIRIN-KARAOKE-1Y",
+        name: "KASIRIN Karaoke & Lounge (1 Tahun)",
+        billing_cycle: "YEARLY",
+        price_idr: 2400000,
+        max_quota: 1,
+        features: ["Timer Durasi Room & Tarif Happy Hour", "Billing Room + Pesanan F&B Terpadu", "Anti Selisih Shift Kasir"],
+        is_popular: false,
+      },
+      {
+        id: "fb-kasirin-custom",
+        product_id: product.id,
+        product_slug: product.slug,
+        product_name: product.name,
+        plan_code: "KASIRIN-CUSTOM-PERPETUAL",
+        name: "KASIRIN Custom / Jual Putus (Permanen)",
+        billing_cycle: "ONE_TIME",
+        price_idr: 4200000,
+        max_quota: 1,
+        features: ["Penyesuaian Modul Sesuai Alur Usaha", "Hak Pakai Permanen (Sekali Bayar)", "Pendampingan Setup & Migrasi Awal"],
+        is_popular: false,
+      },
+    ];
+  }
+
   return [
     {
       id: `fb-yr-${product.slug}`,
@@ -32,13 +88,11 @@ function buildFallbackPlans(product: Product): ProductPlan[] {
       product_slug: product.slug,
       product_name: product.name,
       plan_code: `${product.slug.toUpperCase()}-YEARLY`,
-      name: isPos ? "KASIRIN Pro (1 Tahun)" : `${product.name} Institusi (1 Tahun)`,
+      name: `${product.name} Institusi / Kantor (1 Tahun)`,
       billing_cycle: "YEARLY",
-      price_idr: isPos ? 2200000 : 1800000,
+      price_idr: 1800000,
       max_quota: 1,
-      features: isPos
-        ? ["Mode Retail/F&B + Room Karaoke Billing", "Offline-First & Auto Cloud Sync", "Dukungan Teknis & Update Fitur"]
-        : ["Akses Penuh 1 Tahun Ajaran", "Impor Data Massal & Cetak PDF Standar", "Update Regulasi & Support Studio"],
+      features: ["Akses Penuh 12 Bulan", "Impor Data Massal & Cetak Dokumen Standar", "Pembaruan Fitur & Dukungan Studio"],
       is_popular: true,
     },
     {
@@ -49,7 +103,7 @@ function buildFallbackPlans(product: Product): ProductPlan[] {
       plan_code: `${product.slug.toUpperCase()}-ONETIME`,
       name: `${product.name} Jual Putus (Permanen)`,
       billing_cycle: "ONE_TIME",
-      price_idr: isPos ? 4200000 : 3500000,
+      price_idr: 3500000,
       max_quota: 1,
       features: ["Sekali Bayar Hak Pakai Permanen", "Bisa Server Lokal Maupun Cloud Mandiri", "Pendampingan Instalasi Awal"],
       is_popular: false,

@@ -18,41 +18,41 @@ import { Reveal, InteractiveTiltCard } from "./Reveal";
 
 const USE_CASES = [
   {
-    icon: GraduationCap,
-    tag: "PENDIDIKAN & VOKASI",
-    title: "Sekolah Menengah & SMK Modern",
-    problem: "Rekap nilai puluhan guru mapel tercecer di banyak file Excel—wali kelas lembur berhari-hari dan rawan salah ketik saat cetak rapor.",
-    solution:
-      "Dengan RAPORIN & SKOLA, guru cukup input nilai sekali dari HP atau laptop. Nilai langsung teragregasi otomatis siap cetak PDF standar Kurikulum Merdeka!",
-    headerBg: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white",
-    pill: "bg-lime-300 text-slate-950 border-slate-950",
-  },
-  {
     icon: Store,
-    tag: "CULINARY & RETAIL",
-    title: "Kedai Kopi, Resto & Jaringan Kafe",
-    problem: "Jam sibuk bikin antrean kasir numpuk, stok bahan baku sering selisih, dan laporan omzet baru ketahuan tengah malam.",
+    tag: "CAFE, KARAOKE & UMKM",
+    title: "KASIRIN Adaptif Sesuai Jenis Usaha",
+    problem: "Setiap jenis usaha punya alur kasir berbeda—kedai kopi butuh manajemen meja & resep, karaoke butuh timer durasi room, sedangkan UMKM ritel butuh kasir cepat & stok ringkas.",
     solution:
-      "Paparu POS memangkas waktu transaksi meja hingga dapur dengan kontrol resep otomatis dan ringkasan profit real-time dari satu layar.",
+      "KASIRIN menyediakan preset khusus (KASIRIN Cafe, KASIRIN Karaoke, KASIRIN UMKM, hingga Custom) dalam satu mesin kasir offline-first yang ringan dan anti selisih.",
     headerBg: "bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white",
     pill: "bg-amber-300 text-slate-950 border-slate-950",
   },
   {
-    icon: Music,
-    tag: "HOSPITALITY & ENTERTAINMENT",
-    title: "Karaoke Keluarga, Lounge & KTV",
-    problem: "Hitung manual durasi room, tarif happy hour, dan pesanan F&B ke ruangan sering memicu selisih kasir saat tutup shift.",
+    icon: Building2,
+    tag: "PERUSAHAAN & KANTOR MODERN",
+    title: "KANTORIN untuk Administrasi & Tim",
+    problem: "Surat masuk-keluar, disposisi pimpinan, jadwal kerja tim, dan laporan operasional harian sering tercecer di banyak grup chat dan folder terpisah.",
     solution:
-      "KASIRIN (Mode Hospitality) mengunci timer room secara presisi, menggabungkan bill F&B dalam satu struk transparan, dan menutup celah kebocoran kas.",
+      "KANTORIN menyatukan persuratan digital, pelacakan tugas tim, arsip dokumen, dan rekap operasional kantor dalam satu dasbor rapi yang mudah dipantau kapan saja.",
     headerBg: "bg-gradient-to-r from-cyan-500 to-blue-600 text-white",
     pill: "bg-pink-300 text-slate-950 border-slate-950",
+  },
+  {
+    icon: GraduationCap,
+    tag: "PENDIDIKAN & VOKASI",
+    title: "RAPORIN & SKOLA untuk Sekolah",
+    problem: "Rekap nilai puluhan guru mapel dan data induk siswa sering tercecer di banyak file terpisah sehingga wali kelas & tata usaha kewalahan saat pembagian rapor.",
+    solution:
+      "Dengan RAPORIN & SKOLA, data induk siswa, rombel, dan input nilai guru langsung teragregasi otomatis siap cetak PDF standar Kurikulum Merdeka.",
+    headerBg: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white",
+    pill: "bg-lime-300 text-slate-950 border-slate-950",
   },
 ];
 
 const TESTIMONIALS = [
   {
     quote:
-      "Sejak pakai RAPORIN di SMK PGRI Pasir Sakti, rekap nilai dari guru mapel langsung menyatu otomatis ke wali kelas. Tidak ada lagi drama file Excel tercecer dan cetak rapor Kurikulum Merdeka jadi super cepat.",
+      "Sejak pakai RAPORIN, rekap nilai dari guru mapel langsung menyatu otomatis ke wali kelas. Tidak ada lagi drama file Excel tercecer dan cetak rapor Kurikulum Merdeka jadi jauh lebih cepat.",
     author: "Filma Andriani",
     role: "Tim Kurikulum & Operator Akademik",
     org: "SMK PGRI Pasir Sakti • Lampung Timur",
@@ -63,43 +63,43 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      "KASIRIN bikin alur kasir sampai dapur di Paparu jauh lebih ngebut. Pas jam ramai atau sinyal internet lagi turun, transaksi tetap jalan mulus tanpa antre dan laporan stok harian langsung beres.",
+      "KASIRIN Cafe bikin alur kasir sampai dapur di kedai kami jauh lebih ngebut. Pas jam ramai atau sinyal internet lagi turun, transaksi tetap jalan mulus tanpa antre dan stok harian langsung beres.",
     author: "Mas Adam",
     role: "Owner & Operational Lead",
-    org: "Paparu",
-    app: "KASIRIN (F&B Mode)",
+    org: "Mitra Kuliner & Kedai Kopi",
+    app: "KASIRIN Cafe",
     cardBg: "bg-indigo-50",
     badgeBg: "bg-lime-300 text-slate-950",
     appBg: "bg-indigo-600 text-white",
   },
   {
     quote:
-      "Durasi pemakaian ruangan dan pesanan F&B di Tirta Perkasa sekarang terkunci otomatis lewat KASIRIN dalam satu billing presisi. Selisih kasir saat pergantian shift hilang dan tim baru cepat paham.",
+      "Durasi pemakaian ruangan dan pesanan F&B di tempat kami sekarang terkunci otomatis dalam satu billing presisi lewat KASIRIN Karaoke. Selisih kasir saat pergantian shift langsung hilang.",
     author: "Ketut",
-    role: "Pengelola Operasional",
-    org: "Tirta Perkasa",
-    app: "KASIRIN (Room Billing)",
+    role: "Pengelola Operasional Venue",
+    org: "Mitra Hospitality & Family KTV",
+    app: "KASIRIN Karaoke",
     cardBg: "bg-cyan-50",
     badgeBg: "bg-cyan-300 text-slate-950",
     appBg: "bg-cyan-600 text-white",
   },
   {
     quote:
-      "Aplikasi kantor dari ZEROCODE membantu tim internal TMG NET merapikan alur administrasi, pelaporan operasional, dan koordinasi harian dalam satu sistem yang ringan tanpa ribet.",
+      "KANTORIN membantu tim internal kami merapikan alur persuratan, pelaporan operasional, dan koordinasi harian perusahaan dalam satu sistem yang ringan tanpa ribet.",
     author: "CEO",
     role: "Chief Executive Officer",
     org: "PT Tenggara Multimedia Gemilang (TMG NET)",
-    app: "Aplikasi Kantor TMG NET",
+    app: "KANTORIN",
     cardBg: "bg-fuchsia-50",
     badgeBg: "bg-fuchsia-300 text-slate-950",
     appBg: "bg-fuchsia-600 text-white",
   },
   {
     quote:
-      "Administrasi data induk siswa, mutasi rombel, hingga rekap rapor di sekolah kami kini jauh lebih tertib dan transparan. Guru senior maupun muda sama-sama nyaman mengoperasikannya.",
+      "Administrasi data induk siswa, mutasi rombel, hingga rekap rapor di sekolah kami kini jauh lebih tertib dan transparan. Guru senior maupun muda sama-sama nyaman memakainya.",
     author: "Kepala Sekolah",
     role: "Pimpinan Satuan Pendidikan",
-    org: "SMA X",
+    org: "SMA Mitra Pendidikan",
     app: "SKOLA & RAPORIN",
     cardBg: "bg-emerald-50",
     badgeBg: "bg-lime-300 text-slate-950",
@@ -107,11 +107,11 @@ const TESTIMONIALS = [
   },
   {
     quote:
-      "Support teknis dari basecamp ZEROCODE responsif banget. Dari migrasi data awal sampai pelatihan operator kasir, semuanya dikawal langsung sampai siap jalan.",
+      "Sebagai pelaku UMKM ritel, kami terbantu karena tampilan KASIRIN UMKM bisa menyesuaikan kebutuhan toko kami tanpa tombol yang membingungkan. Support tim ZEROCODE juga sangat sigap.",
     author: "Nadia Putri",
-    role: "Store Supervisor",
-    org: "Kedai Kopi & Roastery Lampung",
-    app: "KASIRIN (F&B Mode)",
+    role: "Pemilik Usaha Ritel & UMKM",
+    org: "Mitra UMKM Lampung Timur",
+    app: "KASIRIN UMKM",
     cardBg: "bg-rose-50",
     badgeBg: "bg-amber-300 text-slate-950",
     appBg: "bg-rose-600 text-white",
@@ -239,7 +239,7 @@ export function CompanyShowcaseSections({
               <span className="zc-gradient-text">performa kelas atas</span> untuk Indonesia.
             </h2>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Berbasis di <span className="font-bold text-white">Pasir Sakti, Kabupaten Lampung Timur, Provinsi Lampung</span>, ZEROCODE merancang sistem informasi sekolah (EdTech) dan otomasi kasir bisnis (POS) yang ringan, anti-lemot, dan mudah dipahami siapa saja.
+              Berbasis di <span className="font-bold text-white">Pasir Sakti, Kabupaten Lampung Timur, Provinsi Lampung</span>, ZEROCODE merancang ekosistem POS adaptif (KASIRIN), manajemen kantor modern (KANTORIN), serta sistem akademik sekolah (RAPORIN & SKOLA) yang ringan, anti-lemot, dan mudah dipahami siapa saja.
             </p>
             <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
               Kami percaya software yang hebat tidak harus rumit atau mahal berbelit-belit—cukup buka, pakai, dan rasakan pekerjaan harian selesai jauh lebih cepat.
@@ -458,7 +458,7 @@ export function CompanyShowcaseSections({
                 </span>
               </div>
               <p className="text-slate-600 max-w-xs leading-relaxed">
-                Studio rekayasa perangkat lunak kasir POS dan akademik sekolah berarsitektur cepat, berwarna, dan offline-first.
+                Studio rekayasa perangkat lunak POS adaptif, manajemen kantor, dan akademik sekolah berarsitektur cepat, berwarna, dan offline-first.
               </p>
               <p className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-800">
                 <MapPin className="h-3.5 w-3.5 text-indigo-600 shrink-0" />
@@ -474,7 +474,8 @@ export function CompanyShowcaseSections({
             <div className="col-span-1 md:col-span-2 space-y-2.5">
               <p className="font-black text-slate-950 uppercase tracking-wider">Produk</p>
               <ul className="space-y-2 text-slate-600 font-medium">
-                <li><a href="#katalog-produk" className="hover:text-indigo-600">KASIRIN (POS &amp; Room Billing)</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">KASIRIN (Cafe, Karaoke &amp; UMKM)</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">KANTORIN (Manajemen Kantor)</a></li>
                 <li><a href="#katalog-produk" className="hover:text-indigo-600">RAPORIN (E-Rapor Sekolah)</a></li>
                 <li><a href="#katalog-produk" className="hover:text-indigo-600">SKOLA (Manajemen Sekolah)</a></li>
               </ul>

@@ -124,7 +124,7 @@ export function CatalogView({
           </div>
         </Reveal>
 
-        <div key={filter} className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+        <div key={filter} className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
           {visible.map((p, idx) => {
             const theme = CARD_THEMES[idx % CARD_THEMES.length];
             const prodPlans = plans.filter((pl) => pl.product_slug === p.slug);
@@ -155,6 +155,19 @@ export function CatalogView({
 
                     <div className="p-5">
                       <p className={`text-xs font-bold leading-snug ${theme.sub}`}>{p.tagline}</p>
+
+                      {p.slug === "kasirin" && (
+                        <div className="mt-2.5 flex flex-wrap gap-1.5">
+                          {["KASIRIN Cafe", "KASIRIN Karaoke", "KASIRIN UMKM", "+ Custom Usaha"].map((preset) => (
+                            <span
+                              key={preset}
+                              className="rounded-lg border border-slate-950 bg-lime-200 px-2 py-0.5 font-mono-code text-[10px] font-black text-slate-950"
+                            >
+                              {preset}
+                            </span>
+                          ))}
+                        </div>
+                      )}
 
                       {lowestPlan && (
                         <div className="mt-3 rounded-2xl bg-slate-950 text-white px-3.5 py-2.5">
