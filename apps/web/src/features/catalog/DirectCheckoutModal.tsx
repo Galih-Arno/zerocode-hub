@@ -24,6 +24,7 @@ interface Props {
 }
 
 function buildFallbackPlans(product: Product): ProductPlan[] {
+  const isPos = product.slug === "kasirin";
   return [
     {
       id: `fb-yr-${product.slug}`,
@@ -31,11 +32,13 @@ function buildFallbackPlans(product: Product): ProductPlan[] {
       product_slug: product.slug,
       product_name: product.name,
       plan_code: `${product.slug.toUpperCase()}-YEARLY`,
-      name: "Lisensi Tahunan",
+      name: isPos ? "KASIRIN Pro (1 Tahun)" : `${product.name} Institusi (1 Tahun)`,
       billing_cycle: "YEARLY",
-      price_idr: 1800000,
+      price_idr: isPos ? 2200000 : 1800000,
       max_quota: 1,
-      features: ["Akses penuh 12 bulan", "Pembaruan & dukungan standar"],
+      features: isPos
+        ? ["Mode Retail/F&B + Room Karaoke Billing", "Offline-First & Auto Cloud Sync", "Dukungan Teknis & Update Fitur"]
+        : ["Akses Penuh 1 Tahun Ajaran", "Impor Data Massal & Cetak PDF Standar", "Update Regulasi & Support Studio"],
       is_popular: true,
     },
     {
@@ -44,11 +47,11 @@ function buildFallbackPlans(product: Product): ProductPlan[] {
       product_slug: product.slug,
       product_name: product.name,
       plan_code: `${product.slug.toUpperCase()}-ONETIME`,
-      name: "Lisensi Jual Putus",
+      name: `${product.name} Jual Putus (Permanen)`,
       billing_cycle: "ONE_TIME",
-      price_idr: 3500000,
+      price_idr: isPos ? 4200000 : 3500000,
       max_quota: 1,
-      features: ["Sekali bayar untuk instalasi utama", "Operasional offline-first"],
+      features: ["Sekali Bayar Hak Pakai Permanen", "Bisa Server Lokal Maupun Cloud Mandiri", "Pendampingan Instalasi Awal"],
       is_popular: false,
     },
   ];

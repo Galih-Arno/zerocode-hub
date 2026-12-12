@@ -124,7 +124,7 @@ export function CatalogView({
           </div>
         </Reveal>
 
-        <div key={filter} className="grid gap-7 sm:grid-cols-2 lg:grid-cols-4">
+        <div key={filter} className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
           {visible.map((p, idx) => {
             const theme = CARD_THEMES[idx % CARD_THEMES.length];
             const prodPlans = plans.filter((pl) => pl.product_slug === p.slug);

@@ -23,7 +23,7 @@ const USE_CASES = [
     title: "Sekolah Menengah & SMK Modern",
     problem: "Rekap nilai puluhan guru mapel tercecer di banyak file Excel—wali kelas lembur berhari-hari dan rawan salah ketik saat cetak rapor.",
     solution:
-      "Dengan Raporin & Sakti SIMS, guru cukup input nilai sekali dari HP atau laptop. Nilai langsung teragregasi otomatis siap cetak PDF standar Kurikulum Merdeka!",
+      "Dengan RAPORIN & SKOLA, guru cukup input nilai sekali dari HP atau laptop. Nilai langsung teragregasi otomatis siap cetak PDF standar Kurikulum Merdeka!",
     headerBg: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white",
     pill: "bg-lime-300 text-slate-950 border-slate-950",
   },
@@ -43,7 +43,7 @@ const USE_CASES = [
     title: "Karaoke Keluarga, Lounge & KTV",
     problem: "Hitung manual durasi room, tarif happy hour, dan pesanan F&B ke ruangan sering memicu selisih kasir saat tutup shift.",
     solution:
-      "Tirta POS mengunci timer room secara presisi, menggabungkan bill F&B dalam satu struk transparan, dan menutup celah kebocoran kas.",
+      "KASIRIN (Mode Hospitality) mengunci timer room secara presisi, menggabungkan bill F&B dalam satu struk transparan, dan menutup celah kebocoran kas.",
     headerBg: "bg-gradient-to-r from-cyan-500 to-blue-600 text-white",
     pill: "bg-pink-300 text-slate-950 border-slate-950",
   },
@@ -52,33 +52,33 @@ const USE_CASES = [
 const TESTIMONIALS = [
   {
     quote:
-      "Sejak pakai Raporin di SMK PGRI Pasir Sakti, rekap nilai dari guru mapel langsung menyatu otomatis ke wali kelas. Tidak ada lagi drama file Excel tercecer dan cetak rapor Kurikulum Merdeka jadi super cepat.",
+      "Sejak pakai RAPORIN di SMK PGRI Pasir Sakti, rekap nilai dari guru mapel langsung menyatu otomatis ke wali kelas. Tidak ada lagi drama file Excel tercecer dan cetak rapor Kurikulum Merdeka jadi super cepat.",
     author: "Filma Andriani",
     role: "Tim Kurikulum & Operator Akademik",
     org: "SMK PGRI Pasir Sakti • Lampung Timur",
-    app: "Raporin",
+    app: "RAPORIN",
     cardBg: "bg-amber-50",
     badgeBg: "bg-amber-300 text-slate-950",
     appBg: "bg-emerald-600 text-white",
   },
   {
     quote:
-      "Paparu POS bikin alur kasir sampai dapur di Paparu jauh lebih ngebut. Pas jam ramai atau sinyal internet lagi turun, transaksi tetap jalan mulus tanpa antre dan laporan stok harian langsung beres.",
+      "KASIRIN bikin alur kasir sampai dapur di Paparu jauh lebih ngebut. Pas jam ramai atau sinyal internet lagi turun, transaksi tetap jalan mulus tanpa antre dan laporan stok harian langsung beres.",
     author: "Mas Adam",
     role: "Owner & Operational Lead",
     org: "Paparu",
-    app: "Paparu POS",
+    app: "KASIRIN (F&B Mode)",
     cardBg: "bg-indigo-50",
     badgeBg: "bg-lime-300 text-slate-950",
     appBg: "bg-indigo-600 text-white",
   },
   {
     quote:
-      "Durasi pemakaian ruangan dan pesanan F&B di Tirta Perkasa sekarang terkunci otomatis dalam satu billing presisi. Selisih kasir saat pergantian shift hilang dan tim baru cepat paham.",
+      "Durasi pemakaian ruangan dan pesanan F&B di Tirta Perkasa sekarang terkunci otomatis lewat KASIRIN dalam satu billing presisi. Selisih kasir saat pergantian shift hilang dan tim baru cepat paham.",
     author: "Ketut",
     role: "Pengelola Operasional",
     org: "Tirta Perkasa",
-    app: "Tirta POS",
+    app: "KASIRIN (Room Billing)",
     cardBg: "bg-cyan-50",
     badgeBg: "bg-cyan-300 text-slate-950",
     appBg: "bg-cyan-600 text-white",
@@ -100,7 +100,7 @@ const TESTIMONIALS = [
     author: "Kepala Sekolah",
     role: "Pimpinan Satuan Pendidikan",
     org: "SMA X",
-    app: "Sakti SIMS & Raporin",
+    app: "SKOLA & RAPORIN",
     cardBg: "bg-emerald-50",
     badgeBg: "bg-lime-300 text-slate-950",
     appBg: "bg-teal-600 text-white",
@@ -111,7 +111,7 @@ const TESTIMONIALS = [
     author: "Nadia Putri",
     role: "Store Supervisor",
     org: "Kedai Kopi & Roastery Lampung",
-    app: "Paparu POS",
+    app: "KASIRIN (F&B Mode)",
     cardBg: "bg-rose-50",
     badgeBg: "bg-amber-300 text-slate-950",
     appBg: "bg-rose-600 text-white",
@@ -474,10 +474,9 @@ export function CompanyShowcaseSections({
             <div className="col-span-1 md:col-span-2 space-y-2.5">
               <p className="font-black text-slate-950 uppercase tracking-wider">Produk</p>
               <ul className="space-y-2 text-slate-600 font-medium">
-                <li><a href="#katalog-produk" className="hover:text-indigo-600">Paparu POS</a></li>
-                <li><a href="#katalog-produk" className="hover:text-indigo-600">Tirta POS</a></li>
-                <li><a href="#katalog-produk" className="hover:text-indigo-600">Raporin E-Rapor</a></li>
-                <li><a href="#katalog-produk" className="hover:text-indigo-600">Sakti SIMS</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">KASIRIN (POS &amp; Room Billing)</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">RAPORIN (E-Rapor Sekolah)</a></li>
+                <li><a href="#katalog-produk" className="hover:text-indigo-600">SKOLA (Manajemen Sekolah)</a></li>
               </ul>
             </div>
 
