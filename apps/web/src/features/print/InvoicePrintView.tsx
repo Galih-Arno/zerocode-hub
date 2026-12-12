@@ -1,3 +1,4 @@
+import { readApiError } from "../../lib/api";
 import { useEffect, useMemo, useState } from "react";
 import { Plus, Trash2, Printer, Save, Building2, FileText, CheckCircle2 } from "lucide-react";
 import { InvoiceA4Sheet, type InvoiceLineItem } from "./InvoiceA4Sheet";
@@ -136,7 +137,7 @@ export function InvoicePrintView({
   };
 
   const handleSaveInvoice = async () => {
-    if (!clientName.trim()) return;
+    if (!clientName.trim() || saving) return;
     setSaving(true);
     try {
       const summaryProduct = items.map((i) => `${i.description} (${i.qty}x)`).join("; ");
@@ -151,14 +152,20 @@ export function InvoicePrintView({
           description: summaryProduct.slice(0, 180),
           total_amount: grandTotal,
           due_days: 7,
+          status,
+          payment_method: status === "PAID" ? "TRANSFER_BANK" : undefined,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.success) {
-        setSavedNumber(json.data?.invoice_number || "INV-TERBIT");
-        loadData();
-        if (onLicenseProvisioned) await onLicenseProvisioned();
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        alert(await readApiError(res, "Gagal menerbitkan invoice"));
+        return;
       }
+      setSavedNumber(json.data?.invoice_number || "INV-TERBIT");
+      setClientName("");
+      setClientEmail("");
+      loadData();
+      if (onLicenseProvisioned) await onLicenseProvisioned();
     } finally {
       setSaving(false);
     }
@@ -285,7 +292,7 @@ export function InvoicePrintView({
           </div>
 
           <div className="flex items-center gap-2.5 pt-2 border-t border-slate-100">
-            <button type="button" disabled={saving} onClick={handleSaveInvoice} className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 text-xs shadow-sm transition-colors">
+            <button type="button" disabled={saving || !clientName.trim()} onClick={handleSaveInvoice} className="flex-1 inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 text-xs shadow-sm transition-colors">
               <Save className="h-3.5 w-3.5" /> {saving ? "Menyimpan..." : "Terbitkan & Simpan Invoice"}
             </button>
             <button type="button" onClick={() => window.print()} className="inline-flex items-center justify-center gap-1.5 rounded-full bg-slate-950 hover:bg-indigo-600 text-white font-bold py-2.5 px-4 text-xs transition-colors">

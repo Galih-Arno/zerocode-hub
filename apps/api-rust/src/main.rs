@@ -4,6 +4,7 @@ mod error;
 mod handlers;
 mod models;
 mod security;
+mod security_crypto;
 mod state;
 
 use axum::{routing::{get, patch, post}, Router};

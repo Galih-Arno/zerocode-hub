@@ -27,6 +27,8 @@ pub struct CreateInvoiceReq {
     pub description: String,
     pub total_amount: f64,
     pub due_days: Option<i64>,
+    pub status: Option<String>,
+    pub payment_method: Option<String>,
 }
 
 #[derive(Deserialize)]

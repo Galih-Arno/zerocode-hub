@@ -1,3 +1,4 @@
+import { readApiError } from "../../lib/api";
 import { useEffect, useState } from "react";
 import { Ban, CheckCircle2, RefreshCw, ShoppingCart, Sparkles, XCircle } from "lucide-react";
 

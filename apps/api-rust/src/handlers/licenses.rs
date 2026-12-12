@@ -47,7 +47,7 @@ pub async fn create_license(
     let org_id: Uuid = sqlx::query_scalar(
         "INSERT INTO organizations (code, name, org_type, pic_name, pic_phone, pic_email)
          VALUES ($1, $2, $3, $4, $5, $6)
-         ON CONFLICT (pic_email) DO UPDATE SET name = EXCLUDED.name
+         ON CONFLICT (pic_email) DO UPDATE SET name = COALESCE(NULLIF(organizations.name, ''), EXCLUDED.name)
          RETURNING id"
     )
     .bind(org_code)
