@@ -1,3 +1,4 @@
+import { readApiError } from "../../lib/api";
 import { useState, type FormEvent } from "react";
 import { Plus, Search, CheckCircle2, Ban, RefreshCw, Copy, Check } from "lucide-react";
 import type { Product } from "../catalog/CatalogView";
@@ -18,7 +19,7 @@ export function LicenseManagerTab({
   const [orgName, setOrgName] = useState("");
   const [picEmail, setPicEmail] = useState("");
   const [productSlug, setProductSlug] = useState("raporin");
-  const [licenseType, setLicenseType] = useState("SUBSCRIPTION");
+  const [licenseType, setLicenseType] = useState("YEARLY");
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const handleCreateLicense = async (e: FormEvent) => {
@@ -83,8 +84,9 @@ export function LicenseManagerTab({
           ))}
         </select>
         <select value={licenseType} onChange={(e) => setLicenseType(e.target.value)} className="rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm">
-          <option value="SUBSCRIPTION">Langganan SaaS (1 Tahun)</option>
-          <option value="PERPETUAL_ONPREMISE">Jual Putus (On-Premise)</option>
+          <option value="MONTHLY">Langganan Bulanan (1 Bulan)</option>
+          <option value="YEARLY">Langganan Tahunan (1 Tahun)</option>
+          <option value="PERPETUAL">Jual Putus (Permanen)</option>
         </select>
         <button type="submit" className="ag-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-600">
           <Plus className="h-4 w-4" /> Terbitkan Lisensi

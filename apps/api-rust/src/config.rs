@@ -1,6 +1,7 @@
 use std::env;
 
 #[derive(Clone, Debug)]
+#[allow(dead_code)]
 pub struct AppConfig {
     pub app_env: String,
     pub database_url: String,

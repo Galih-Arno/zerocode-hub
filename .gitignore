@@ -12,3 +12,5 @@ docs/
 *.txt
 !apps/**/requirements.txt
 **/.env
+backups/*.sql.gz
+backups/*.sql

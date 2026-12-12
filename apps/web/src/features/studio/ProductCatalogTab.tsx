@@ -214,7 +214,7 @@ export function ProductCatalogTab({
               <input
                 required
                 disabled={mode === "EDIT"}
-                placeholder="mis: rapor-smk"
+                placeholder="mis: rapor-sekolah"
                 value={slug}
                 onChange={(e) => setSlug(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 disabled:bg-slate-100 px-3 py-2 text-xs font-mono-code"

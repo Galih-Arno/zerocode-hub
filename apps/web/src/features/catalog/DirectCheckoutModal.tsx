@@ -40,16 +40,16 @@ function buildFallbackPlans(product: Product): ProductPlan[] {
         is_popular: false,
       },
       {
-        id: "fb-kasirin-cafe",
+        id: "fb-kasirin-pro",
         product_id: product.id,
         product_slug: product.slug,
         product_name: product.name,
-        plan_code: "KASIRIN-CAFE-1Y",
-        name: "KASIRIN Cafe & Resto (1 Tahun)",
+        plan_code: "KASIRIN-PRO-1Y",
+        name: "KASIRIN Pro All-in-One (1 Tahun)",
         billing_cycle: "YEARLY",
-        price_idr: 2000000,
+        price_idr: 2200000,
         max_quota: 1,
-        features: ["Manajemen Meja, Order Dapur & Split Bill", "Kontrol Resep & Potong Stok Bahan Baku", "Offline-First + Auto Cloud Sync"],
+        features: ["Mode Kasir F&B/Retail + Room Karaoke Timer", "Offline-First & Auto Cloud Sync", "Manajemen Stok Resep & Happy Hour"],
         is_popular: true,
       },
       {
@@ -66,46 +66,95 @@ function buildFallbackPlans(product: Product): ProductPlan[] {
         is_popular: false,
       },
       {
-        id: "fb-kasirin-custom",
+        id: "fb-kasirin-perpetual",
         product_id: product.id,
         product_slug: product.slug,
         product_name: product.name,
-        plan_code: "KASIRIN-CUSTOM-PERPETUAL",
-        name: "KASIRIN Custom / Jual Putus (Permanen)",
+        plan_code: "KASIRIN-PERPETUAL",
+        name: "KASIRIN Jual Putus (Lisensi Permanen)",
         billing_cycle: "ONE_TIME",
         price_idr: 4200000,
         max_quota: 1,
-        features: ["Penyesuaian Modul Sesuai Alur Usaha", "Hak Pakai Permanen (Sekali Bayar)", "Pendampingan Setup & Migrasi Awal"],
+        features: ["Sekali Bayar Hak Pakai Selamanya", "Mode F&B/Retail & Room Billing Lengkap", "Pendampingan Instalasi Awal"],
         is_popular: false,
+      },
+    ];
+  }
+
+  if (product.slug === "kantorin") {
+    return [
+      {
+        id: "fb-kantorin-office",
+        product_id: product.id,
+        product_slug: product.slug,
+        product_name: product.name,
+        plan_code: "KANTORIN-OFFICE-1Y",
+        name: "KANTORIN Kantor & Perusahaan (1 Tahun)",
+        billing_cycle: "YEARLY",
+        price_idr: 1800000,
+        max_quota: 1,
+        features: ["Persuratan Digital, Disposisi & Arsip", "Jadwal Shift & Rekap Laporan Tim", "Akses Multi-Divisi & Dukungan Studio"],
+        is_popular: true,
+      },
+    ];
+  }
+
+  if (product.slug === "skola") {
+    return [
+      {
+        id: "fb-skola-school",
+        product_id: product.id,
+        product_slug: product.slug,
+        product_name: product.name,
+        plan_code: "SKOLA-SCHOOL-1Y",
+        name: "SKOLA Terpadu (1 Tahun Ajaran)",
+        billing_cycle: "YEARLY",
+        price_idr: 2900000,
+        max_quota: 1,
+        features: ["Semua Modul Akademik & GTK", "Dashboard Kepala Sekolah", "Dukungan Teknis Prioritas"],
+        is_popular: true,
       },
     ];
   }
 
   return [
     {
-      id: `fb-yr-${product.slug}`,
+      id: "fb-raporin-monthly",
       product_id: product.id,
       product_slug: product.slug,
       product_name: product.name,
-      plan_code: `${product.slug.toUpperCase()}-YEARLY`,
-      name: `${product.name} Institusi / Kantor (1 Tahun)`,
+      plan_code: "RAPORIN-MONTHLY",
+      name: "RAPORIN Langganan Bulanan",
+      billing_cycle: "MONTHLY",
+      price_idr: 175000,
+      max_quota: 1,
+      features: ["Akses Penuh E-Rapor", "Cocok Uji Coba Semester"],
+      is_popular: false,
+    },
+    {
+      id: "fb-raporin-school",
+      product_id: product.id,
+      product_slug: product.slug,
+      product_name: product.name,
+      plan_code: "RAPORIN-SCHOOL-1Y",
+      name: "RAPORIN Sekolah (1 Tahun Ajaran)",
       billing_cycle: "YEARLY",
       price_idr: 1800000,
       max_quota: 1,
-      features: ["Akses Penuh 12 Bulan", "Impor Data Massal & Cetak Dokumen Standar", "Pembaruan Fitur & Dukungan Studio"],
+      features: ["Kurikulum Merdeka & SMK Lengkap", "Offline-First & Sync Cloud", "Cetak Rapor A4/F4 Otomatis"],
       is_popular: true,
     },
     {
-      id: `fb-ot-${product.slug}`,
+      id: "fb-raporin-onetime",
       product_id: product.id,
       product_slug: product.slug,
       product_name: product.name,
-      plan_code: `${product.slug.toUpperCase()}-ONETIME`,
-      name: `${product.name} Jual Putus (Permanen)`,
+      plan_code: "RAPORIN-ONETIME",
+      name: "RAPORIN Jual Putus (Lisensi Sekolah Permanen)",
       billing_cycle: "ONE_TIME",
-      price_idr: 3500000,
+      price_idr: 4500000,
       max_quota: 1,
-      features: ["Sekali Bayar Hak Pakai Permanen", "Bisa Server Lokal Maupun Cloud Mandiri", "Pendampingan Instalasi Awal"],
+      features: ["Instalasi Server Sekolah", "Lisensi Aktif Selamanya", "Bebas Iuran Tahunan"],
       is_popular: false,
     },
   ];
@@ -250,11 +299,11 @@ export function DirectCheckoutModal({ product, plans, onClose, onOpenPortal }: P
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Sekolah / Usaha *</label>
-                  <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Contoh: SMK PGRI / Kopi Senja" className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+                  <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Contoh: Nama Sekolah / Nama Usaha" className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">Kota / Kabupaten *</label>
-                  <input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Yogyakarta" className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+                  <input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Lampung" className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
                 </div>
               </div>
 

@@ -42,7 +42,7 @@ pub fn sha256_hex(data: &[u8]) -> String {
 }
 
 pub fn hmac_sha256_hex(secret: &str, message: &[u8]) -> String {
-    let mut mac = HmacSha256::new_from_slice(secret.as_bytes()).expect("HMAC key");
+    let Ok(mut mac) = HmacSha256::new_from_slice(secret.as_bytes()) else { return String::new(); };
     mac.update(message);
     hex::encode(mac.finalize().into_bytes())
 }
@@ -75,17 +75,31 @@ pub async fn security_headers_middleware(req: Request<Body>, next: Next) -> Resp
 }
 
 pub fn check_rate_limit(headers: &HeaderMap, scope: &str, max_hits: usize, window_secs: u64) -> Result<(), AppError> {
-    let ip = headers
-        .get("x-forwarded-for")
-        .and_then(|v| v.to_str().ok())
-        .and_then(|s| s.split(',').next())
-        .map(str::trim)
-        .unwrap_or("local-client");
+    let trust_proxy = std::env::var("TRUST_PROXY").map(|v| v == "true" || v == "1").unwrap_or(false);
+    let ip = if trust_proxy {
+        headers
+            .get("x-forwarded-for")
+            .and_then(|v| v.to_str().ok())
+            .and_then(|s| s.split(',').next())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("proxy-client")
+    } else {
+        headers
+            .get("x-real-ip")
+            .and_then(|v| v.to_str().ok())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or("direct-client")
+    };
     let key = format!("{scope}:{ip}");
     let store = RATE_BUCKETS.get_or_init(|| Mutex::new(HashMap::new()));
     let mut map = store.lock().map_err(|_| AppError::Internal("Rate limiter lock error".into()))?;
     let now = Instant::now();
     let window = Duration::from_secs(window_secs);
+    if map.len() > 512 {
+        map.retain(|_, v| v.last().map(|t| now.duration_since(*t) < Duration::from_secs(3600)).unwrap_or(false));
+    }
     let hits = map.entry(key).or_default();
     hits.retain(|t| now.duration_since(*t) < window);
     if hits.len() >= max_hits {

@@ -6,4 +6,6 @@ pub mod public;
 pub mod quotations;
 pub mod organizations;
 pub mod orders;
+pub mod orders_admin;
+pub mod orders_public;
 pub mod plans_admin;

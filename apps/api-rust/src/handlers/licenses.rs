@@ -66,13 +66,13 @@ pub async fn create_license(
     let row = sqlx::query(
         "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status, valid_until)
          VALUES ($1, $2, $3, $4, 'ACTIVE',
-                 CASE WHEN $4 = 'SUBSCRIPTION' THEN NOW() + INTERVAL '1 year' ELSE NULL END)
+                 CASE WHEN $4 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $4 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END)
          RETURNING id, license_key"
     )
     .bind(org_id)
     .bind(prod_id)
     .bind(&license_key)
-    .bind(&body.license_model)
+    .bind(match body.license_model.trim().to_uppercase().as_str() { "MONTHLY" => "MONTHLY", "PERPETUAL" | "PERPETUAL_ONPREMISE" | "ONE_TIME" => "PERPETUAL", _ => "YEARLY" })
     .fetch_one(&st.db)
     .await?;
 

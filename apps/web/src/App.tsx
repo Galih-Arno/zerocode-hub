@@ -28,7 +28,7 @@ const FALLBACK_PRODUCTS: Product[] = [
     slug: "raporin",
     name: "RAPORIN",
     category: "AKADEMIK & E-RAPOR",
-    tagline: "Sistem e-rapor Kurikulum Merdeka & SMK dengan alur kerja offline-first tanpa drama Excel.",
+    tagline: "Sistem e-rapor Kurikulum Merdeka sekolah dengan alur kerja offline-first tanpa drama Excel.",
     description: "Memudahkan guru mapel, wali kelas, kurikulum, dan kepala sekolah mengelola asesmen, deskripsi otomatis, leger nilai, hingga cetak dokumen rapor PDF terstandar.",
     demo_url: "",
   },

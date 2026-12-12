@@ -158,7 +158,7 @@ export function CatalogView({
 
                       {p.slug === "kasirin" && (
                         <div className="mt-2.5 flex flex-wrap gap-1.5">
-                          {["KASIRIN Cafe", "KASIRIN Karaoke", "KASIRIN UMKM", "+ Custom Usaha"].map((preset) => (
+                          {["KASIRIN Kafe", "KASIRIN Karaoke", "KASIRIN UMKM", "+ Custom Usaha"].map((preset) => (
                             <span
                               key={preset}
                               className="rounded-lg border border-slate-950 bg-lime-200 px-2 py-0.5 font-mono-code text-[10px] font-black text-slate-950"

@@ -40,7 +40,7 @@ export function InvoicePrintView({
   const [history, setHistory] = useState<SavedInvoice[]>([]);
   const [selectedOrgId, setSelectedOrgId] = useState("");
 
-  const [clientName, setClientName] = useState("SMK PGRI PASIR SAKTI");
+  const [clientName, setClientName] = useState("SEKOLAH MITRA");
   const [clientEmail, setClientEmail] = useState("admin@smkpgripasirsakti.sch.id");
   const [clientAddress, setClientAddress] = useState("Lampung Timur, Lampung");
   const [issueDate, setIssueDate] = useState(todayIso);

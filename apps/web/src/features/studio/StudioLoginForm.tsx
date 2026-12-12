@@ -41,9 +41,9 @@ export function StudioLoginForm({ onSuccess }: { onSuccess: (token: string) => v
           {(window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") && (
           <button
             type="button"
-            onClick={() => { setEmail("admin@zerocode.id"); setPassword("zerocode2026"); }}
+            onClick={() => { setEmail("admin@zerocode.id"); setErr("Email admin terisi. Masukkan kata sandi dari .env lokal."); }}
             className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-amber-100 px-2.5 py-1 font-mono-code text-[10px] font-bold text-slate-950 hover:bg-amber-200 transition-colors"
-            title="Isi otomatis kredensial default lokal"
+            title="Isi otomatis email admin lokal"
           >
             <Sparkles className="h-3 w-3 text-amber-700" /> DEV AUTOFILL
           </button>
