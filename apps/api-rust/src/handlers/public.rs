@@ -11,12 +11,10 @@ use crate::{
     state::AppState,
 };
 
-pub async fn health(State(st): State<AppState>) -> Json<Value> {
+pub async fn health() -> Json<Value> {
     Json(json!({
         "ok": true,
-        "service": "zerocode-hub-api-rust",
-        "crypto": "HMAC-SHA256 + Anti-Replay Nonce + Constant-Time Guard",
-        "mode": if st.is_neon { "neon-cloud" } else { "local-pg" }
+        "service": "zerocode-hub-api"
     }))
 }
 
@@ -93,17 +91,40 @@ pub async fn verify_license(
         return (StatusCode::NOT_FOUND, Json(json!({ "valid": false, "message": "Kunci lisensi tidak terdaftar" })));
     };
 
-    let _ = sqlx::query("UPDATE licenses_subscriptions SET last_verified_at = NOW() WHERE license_key = $1")
-        .bind(key)
-        .execute(&st.db)
-        .await;
-
-    let status: String = lic.get("status");
-    let valid = matches!(status.as_str(), "TRIAL" | "ACTIVE" | "GRACE_PERIOD" | "READ_ONLY");
+    let mut status: String = lic.get("status");
     let product_slug: String = lic.get("product_slug");
     let organization_name: String = lic.get("organization_name");
     let license_model: String = lic.get("license_model");
     let valid_until: Option<DateTime<Utc>> = lic.get("valid_until");
+
+    let is_expired = license_model != "PERPETUAL"
+        && valid_until.map(|exp| exp < Utc::now()).unwrap_or(false);
+
+    if is_expired && matches!(status.as_str(), "ACTIVE" | "TRIAL" | "GRACE_PERIOD") {
+        status = "EXPIRED".into();
+        let _ = sqlx::query(
+            "UPDATE licenses_subscriptions SET status = 'EXPIRED', last_verified_at = NOW() WHERE license_key = $1"
+        )
+        .bind(key)
+        .execute(&st.db)
+        .await;
+    } else {
+        let _ = sqlx::query("UPDATE licenses_subscriptions SET last_verified_at = NOW() WHERE license_key = $1")
+            .bind(key)
+            .execute(&st.db)
+            .await;
+    }
+
+    let valid = !is_expired && matches!(status.as_str(), "TRIAL" | "ACTIVE" | "GRACE_PERIOD" | "READ_ONLY");
+    let message = if !valid {
+        Some(if status == "EXPIRED" {
+            "Masa aktif lisensi telah berakhir. Silakan lakukan perpanjangan di Portal Pelanggan."
+        } else {
+            "Lisensi tidak aktif atau sedang ditangguhkan."
+        })
+    } else {
+        None
+    };
 
     let cert_claims = LicenseCertificateClaims {
         iss: "zerocode-hub".into(),
@@ -120,6 +141,7 @@ pub async fn verify_license(
 
     (StatusCode::OK, Json(json!({
         "valid": valid,
+        "message": message,
         "signed_request": signed_request,
         "certificate": certificate,
         "product_slug": product_slug,

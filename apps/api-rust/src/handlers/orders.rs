@@ -4,7 +4,13 @@ use serde::Deserialize;
 use serde_json::{json, Value};
 use sqlx::Row;
 use uuid::Uuid;
-use crate::{auth::require_admin, error::AppError, models::{CheckoutReq, ConfirmPaymentReq, OrderRow, ProductPlanRow}, state::AppState};
+use crate::{
+    auth::require_admin,
+    error::AppError,
+    models::{CheckoutReq, ConfirmPaymentReq, OrderRow, ProductPlanRow},
+    security::check_rate_limit,
+    state::AppState,
+};
 
 pub async fn list_plans(State(st): State<AppState>) -> Result<Json<Value>, AppError> {
     let rows = sqlx::query_as::<_, ProductPlanRow>(
@@ -19,7 +25,13 @@ pub async fn list_plans(State(st): State<AppState>) -> Result<Json<Value>, AppEr
     Ok(Json(json!({ "success": true, "data": rows })))
 }
 
-pub async fn create_checkout(State(st): State<AppState>, Json(body): Json<CheckoutReq>) -> Result<(StatusCode, Json<Value>), AppError> {
+pub async fn create_checkout(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Json(body): Json<CheckoutReq>,
+) -> Result<(StatusCode, Json<Value>), AppError> {
+    check_rate_limit(&headers, "public_checkout", 10, 60)?;
+
     if body.customer_name.trim().is_empty() || body.pic_email.trim().is_empty() {
         return Err(AppError::BadRequest("Nama usaha/sekolah dan email PIC wajib diisi".into()));
     }
@@ -64,11 +76,33 @@ pub async fn create_checkout(State(st): State<AppState>, Json(body): Json<Checko
     Ok((StatusCode::CREATED, Json(json!({ "success": true, "data": { "order_number": order_number, "subtotal": subtotal, "discount": discount, "total_amount": total } }))))
 }
 
-pub async fn confirm_payment(State(st): State<AppState>, Path(order_number): Path<String>, Json(body): Json<ConfirmPaymentReq>) -> Result<Json<Value>, AppError> {
-    let res = sqlx::query("UPDATE orders SET status = 'VERIFYING', payment_proof_note = $1 WHERE order_number = $2 AND status = 'PENDING_PAYMENT'")
-        .bind(body.payment_proof_note.trim()).bind(order_number.trim().to_uppercase()).execute(&st.db).await?;
+pub async fn confirm_payment(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(order_number): Path<String>,
+    Json(body): Json<ConfirmPaymentReq>,
+) -> Result<Json<Value>, AppError> {
+    check_rate_limit(&headers, "confirm_payment", 10, 60)?;
+
+    if body.pic_email.trim().is_empty() || body.payment_proof_note.trim().is_empty() {
+        return Err(AppError::BadRequest("Email PIC dan catatan bukti transfer wajib diisi".into()));
+    }
+
+    let res = sqlx::query(
+        "UPDATE orders
+         SET status = 'VERIFYING', payment_proof_note = $1
+         WHERE order_number = $2
+           AND LOWER(pic_email) = LOWER($3)
+           AND status = 'PENDING_PAYMENT'"
+    )
+    .bind(body.payment_proof_note.trim())
+    .bind(order_number.trim().to_uppercase())
+    .bind(body.pic_email.trim())
+    .execute(&st.db)
+    .await?;
+
     if res.rows_affected() == 0 {
-        return Err(AppError::BadRequest("Nomor order tidak ditemukan atau sudah dikonfirmasi".into()));
+        return Err(AppError::BadRequest("Nomor order/email PIC tidak cocok atau pembayaran sudah dikonfirmasi".into()));
     }
     Ok(Json(json!({ "success": true })))
 }
@@ -76,7 +110,13 @@ pub async fn confirm_payment(State(st): State<AppState>, Path(order_number): Pat
 #[derive(Deserialize)]
 pub struct PortalQuery { pub email: String, pub code: String }
 
-pub async fn portal_lookup(State(st): State<AppState>, Query(q): Query<PortalQuery>) -> Result<Json<Value>, AppError> {
+pub async fn portal_lookup(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Query(q): Query<PortalQuery>,
+) -> Result<Json<Value>, AppError> {
+    check_rate_limit(&headers, "portal_lookup", 30, 60)?;
+
     let rows = sqlx::query_as::<_, OrderRow>(
         "SELECT o.id, o.order_number, o.customer_name, o.pic_name, o.pic_phone, o.pic_email,
                 p.name AS product_name, COALESCE(pp.name, 'Lisensi Resmi') AS plan_name,
@@ -135,13 +175,17 @@ pub async fn approve_order(State(st): State<AppState>, headers: HeaderMap, Path(
     let total: f64 = ord.get("total");
     let method: String = ord.get("payment_method");
 
-    let model = if cycle == "ONE_TIME" { "PERPETUAL_ONPREMISE" } else { "SUBSCRIPTION" };
+    let model = match cycle.as_str() {
+        "ONE_TIME" | "PERPETUAL" => "PERPETUAL",
+        "MONTHLY" => "MONTHLY",
+        _ => "YEARLY",
+    };
     let prefix = slug.chars().take(4).collect::<String>().to_uppercase();
     let license_key = format!("ZC-{prefix}-2026-{}", &Uuid::new_v4().simple().to_string()[..8].to_uppercase());
     let lic_id: Uuid = sqlx::query_scalar(
         "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status, valid_until)
-         VALUES ($1, $2, $3, $4, 'ACTIVE', CASE WHEN $5 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $5 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END) RETURNING id"
-    ).bind(org_id).bind(prod_id).bind(&license_key).bind(model).bind(&cycle).fetch_one(&mut *tx).await?;
+         VALUES ($1, $2, $3, $4, 'ACTIVE', CASE WHEN $4 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $4 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END) RETURNING id"
+    ).bind(org_id).bind(prod_id).bind(&license_key).bind(model).fetch_one(&mut *tx).await?;
 
     let inv_num = format!("INV-{}-{}", Utc::now().format("%Y%m"), &Uuid::new_v4().simple().to_string()[..5].to_uppercase());
     let due: NaiveDate = Utc::now().date_naive();

@@ -182,7 +182,7 @@ export function DirectCheckoutModal({ product, plans, onClose, onOpenPortal }: P
       const res = await fetch(`/api/v1/orders/${orderResult.order_number}/confirm-payment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ payment_proof_note: proofNote }),
+        body: JSON.stringify({ pic_email: picEmail, payment_proof_note: proofNote }),
       });
       const json = await res.json();
       if (!res.ok || !json.success) throw new Error(json.error || "Gagal mengirim konfirmasi");

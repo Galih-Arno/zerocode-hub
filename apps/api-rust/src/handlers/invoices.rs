@@ -5,6 +5,14 @@ use sqlx::Row;
 use uuid::Uuid;
 use crate::{auth::require_admin, error::AppError, models::{CreateInvoiceReq, InvoiceRow, PayInvoiceReq}, state::AppState};
 
+fn normalize_license_model(raw: &str) -> &'static str {
+    match raw.trim().to_uppercase().as_str() {
+        "ONE_TIME" | "PERPETUAL" | "PERPETUAL_ONPREMISE" => "PERPETUAL",
+        "MONTHLY" => "MONTHLY",
+        _ => "YEARLY",
+    }
+}
+
 pub async fn list_invoices(State(st): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, AppError> {
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
     let rows = sqlx::query_as::<_, InvoiceRow>(
@@ -41,11 +49,12 @@ pub async fn create_invoice(
     .fetch_one(&st.db)
     .await?;
 
-    let count: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM invoices_payments")
-        .fetch_one(&st.db)
-        .await
-        .unwrap_or(0);
-    let inv_num = format!("INV/ZC/2026/{:04}", count + 1);
+    let inv_num = format!(
+        "INV-{}-{}",
+        Utc::now().format("%Y%m"),
+        &Uuid::new_v4().simple().to_string()[..5].to_uppercase()
+    );
+    let tx_type = normalize_license_model(&body.transaction_type);
     let due_date = (Utc::now() + Duration::days(body.due_days.unwrap_or(14))).date_naive();
     let slug = body.product_slug.unwrap_or_else(|| "raporin".into());
     let items = json!([{ "description": body.description, "amount": body.total_amount, "product_slug": slug }]);
@@ -57,7 +66,7 @@ pub async fn create_invoice(
     )
     .bind(&inv_num)
     .bind(org_id)
-    .bind(&body.transaction_type)
+    .bind(tx_type)
     .bind(items)
     .bind(body.total_amount)
     .bind(due_date)
@@ -95,7 +104,7 @@ pub async fn provision_license_from_invoice(
     Path(id): Path<Uuid>,
 ) -> Result<Json<Value>, AppError> {
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
-    let inv = sqlx::query("SELECT organization_id, items, status FROM invoices_payments WHERE id = $1")
+    let inv = sqlx::query("SELECT organization_id, transaction_type, items, status FROM invoices_payments WHERE id = $1")
         .bind(id)
         .fetch_optional(&st.db)
         .await?
@@ -107,6 +116,8 @@ pub async fn provision_license_from_invoice(
     }
 
     let org_id: Uuid = inv.get("organization_id");
+    let raw_tx_type: String = inv.get("transaction_type");
+    let model = normalize_license_model(&raw_tx_type);
     let items: Value = inv.get("items");
     let slug = items.get(0)
         .and_then(|v| v.get("product_slug"))
@@ -128,20 +139,28 @@ pub async fn provision_license_from_invoice(
     let license_key = format!("ZC-{prefix}-2026-{rand_part}");
 
     let row = sqlx::query(
-        "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status)
-         VALUES ($1, $2, $3, 'SAAS_SUBSCRIPTION', 'ACTIVE')
+        "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status, valid_until)
+         VALUES ($1, $2, $3, $4, 'ACTIVE', CASE WHEN $4 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $4 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END)
          RETURNING id, license_key"
     )
     .bind(org_id)
     .bind(prod_id)
     .bind(&license_key)
+    .bind(model)
     .fetch_one(&st.db)
     .await?;
+
+    let lic_id: Uuid = row.get("id");
+    sqlx::query("UPDATE invoices_payments SET license_id = $1 WHERE id = $2")
+        .bind(lic_id)
+        .bind(id)
+        .execute(&st.db)
+        .await?;
 
     Ok(Json(json!({
         "success": true,
         "data": {
-            "id": row.get::<Uuid, _>("id"),
+            "id": lic_id,
             "license_key": row.get::<String, _>("license_key")
         }
     })))

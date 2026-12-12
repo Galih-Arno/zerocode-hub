@@ -179,6 +179,7 @@ pub struct CheckoutReq {
 
 #[derive(Deserialize)]
 pub struct ConfirmPaymentReq {
+    pub pic_email: String,
     pub payment_proof_note: String,
 }
 
