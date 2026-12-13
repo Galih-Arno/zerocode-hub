@@ -48,10 +48,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/customer/login", post(c_auth::login_customer))
         .route("/api/v1/customer/dashboard", get(c_portal::customer_dashboard))
         .route("/api/v1/customer/profile", patch(c_portal::update_customer_profile))
+        .route("/api/v1/customer/password", patch(c_portal::change_customer_password))
+        .route("/api/v1/portal/orders/{id}", axum::routing::delete(c_portal::cancel_pending_order))
         .route("/api/v1/licenses", get(licenses::list_licenses).post(licenses::create_license))
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
         .route("/api/v1/licenses/{id}/renew", post(licenses::renew_license))
         .route("/api/v1/organizations", get(organizations::list_organizations))
+        .route("/api/v1/organizations/{id}", axum::routing::delete(organizations::delete_empty_organization))
         .route("/api/v1/plans", get(orders::list_plans))
         .route("/api/v1/checkout", post(orders::create_checkout))
         .route("/api/v1/orders/{order_number}/confirm-payment", post(orders::confirm_payment))
@@ -71,7 +74,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .layer(build_cors(&cfg.allowed_origins))
         .with_state(state);
 
-    let addr = SocketAddr::from(([127, 0, 0, 1], cfg.port));
+    let ip = if cfg.app_env == "production" { [0, 0, 0, 0] } else { [127, 0, 0, 1] };
+    let addr = SocketAddr::from((ip, cfg.port));
     println!("ZEROCODE Hub API aktif di http://{addr}");
     let listener = tokio::net::TcpListener::bind(addr).await?;
     axum::serve(listener, app).await?;

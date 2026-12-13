@@ -57,19 +57,21 @@ export function CustomerAuthCard({ compact = false, onAuthenticated }: Props) {
   };
 
   return (
-    <div className={`rounded-3xl border border-slate-200 bg-white ${compact ? "p-5" : "p-6 sm:p-8 shadow-sm"} space-y-4`}>
+    <div className={`zc-neu-card zc-neu-stagger rounded-3xl ${compact ? "p-5" : "p-6 sm:p-8"} space-y-4`}>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <span className="font-mono-code text-[10px] font-bold uppercase tracking-widest text-indigo-600">AKUN PELANGGAN</span>
-          <h3 className="font-display text-lg sm:text-xl font-extrabold text-slate-950">
+          <span className="zc-neu-pill inline-block rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-widest text-slate-900">
+            AKUN PELANGGAN
+          </span>
+          <h3 className="font-display text-lg sm:text-xl font-extrabold text-slate-950 mt-1.5">
             {mode === "register" ? "Buat Akun Baru" : "Masuk ke Akun"}
           </h3>
         </div>
-        <div className="inline-flex rounded-full bg-slate-100 p-1 text-xs font-bold">
-          <button type="button" onClick={() => { setMode("register"); setErr(""); }} className={`px-3.5 py-1.5 rounded-full transition-colors ${mode === "register" ? "bg-slate-950 text-white" : "text-slate-600"}`}>
+        <div className="zc-neu-inset inline-flex rounded-full p-1 text-xs font-bold">
+          <button type="button" onClick={() => { setMode("register"); setErr(""); }} className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${mode === "register" ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-950"}`}>
             Daftar Baru
           </button>
-          <button type="button" onClick={() => { setMode("login"); setErr(""); }} className={`px-3.5 py-1.5 rounded-full transition-colors ${mode === "login" ? "bg-slate-950 text-white" : "text-slate-600"}`}>
+          <button type="button" onClick={() => { setMode("login"); setErr(""); }} className={`px-3.5 py-1.5 rounded-full transition-all cursor-pointer ${mode === "login" ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-950"}`}>
             Masuk Akun
           </button>
         </div>
@@ -79,23 +81,23 @@ export function CustomerAuthCard({ compact = false, onAuthenticated }: Props) {
         Gunakan akun pelanggan untuk mengelola lisensi aktif, riwayat pesanan, invoice resmi, dan unduhan aplikasi dalam satu portal.
       </p>
 
-      {err && <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700">{err}</div>}
+      {err && <div className="rounded-xl bg-rose-50 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] px-3.5 py-2.5 text-xs font-bold text-rose-700">{err}</div>}
 
       <form onSubmit={handleSubmit} className="space-y-3">
         {mode === "register" && (
           <>
             <div className={compact ? "" : "grid grid-cols-1 sm:grid-cols-2 gap-3"}>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Instansi / Usaha *</label>
+                <label className="block text-xs font-bold text-slate-800 mb-1">Nama Instansi / Usaha *</label>
                 <div className="relative">
-                  <Building2 className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
-                  <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Masukkan nama sekolah, usaha, atau instansi" className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+                  <Building2 className="h-4 w-4 text-slate-500 absolute left-3 top-2.5" />
+                  <input required value={orgName} onChange={(e) => setOrgName(e.target.value)} placeholder="Masukkan nama sekolah, usaha, atau instansi" className="zc-neu-inset w-full rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900" />
                 </div>
               </div>
               {!compact && (
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Kategori Institusi *</label>
-                  <select value={orgType} onChange={(e) => setOrgType(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none">
+                  <label className="block text-xs font-bold text-slate-800 mb-1">Kategori Institusi *</label>
+                  <select value={orgType} onChange={(e) => setOrgType(e.target.value)} className="zc-neu-inset w-full rounded-xl px-3 py-2 text-sm text-slate-900">
                     <option value="COMMERCIAL">Usaha / Ritel / F&amp;B</option>
                     <option value="CORPORATE">Perusahaan / Kantor</option>
                     <option value="SCHOOL">Sekolah / Lembaga Pendidikan</option>
@@ -107,22 +109,22 @@ export function CustomerAuthCard({ compact = false, onAuthenticated }: Props) {
             {!compact && (
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Penanggung Jawab *</label>
+                  <label className="block text-xs font-bold text-slate-800 mb-1">Nama Penanggung Jawab *</label>
                   <div className="relative">
-                    <User className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
-                    <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Masukkan nama lengkap" className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+                    <User className="h-4 w-4 text-slate-500 absolute left-3 top-2.5" />
+                    <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Masukkan nama lengkap" className="zc-neu-inset w-full rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Nomor WhatsApp *</label>
+                  <label className="block text-xs font-bold text-slate-800 mb-1">Nomor WhatsApp *</label>
                   <div className="relative">
-                    <Phone className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
-                    <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Masukkan nomor WhatsApp aktif" className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+                    <Phone className="h-4 w-4 text-slate-500 absolute left-3 top-2.5" />
+                    <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Masukkan nomor WhatsApp aktif" className="zc-neu-inset w-full rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900" />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Kota / Kabupaten *</label>
-                  <input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Masukkan kota atau kabupaten" className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+                  <label className="block text-xs font-bold text-slate-800 mb-1">Kota / Kabupaten *</label>
+                  <input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Masukkan kota atau kabupaten" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-sm text-slate-900" />
                 </div>
               </div>
             )}
@@ -131,22 +133,22 @@ export function CustomerAuthCard({ compact = false, onAuthenticated }: Props) {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Alamat Email *</label>
+            <label className="block text-xs font-bold text-slate-800 mb-1">Alamat Email *</label>
             <div className="relative">
-              <Mail className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
-              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Masukkan alamat email aktif" className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+              <Mail className="h-4 w-4 text-slate-500 absolute left-3 top-2.5" />
+              <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Masukkan alamat email aktif" className="zc-neu-inset w-full rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900" />
             </div>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Kata Sandi *</label>
+            <label className="block text-xs font-bold text-slate-800 mb-1">Kata Sandi *</label>
             <div className="relative">
-              <Lock className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
-              <input required type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" className="w-full rounded-xl border border-slate-300 pl-9 pr-3 py-2 text-sm focus:border-indigo-600 focus:outline-none" />
+              <Lock className="h-4 w-4 text-slate-500 absolute left-3 top-2.5" />
+              <input required type="password" minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Minimal 6 karakter" className="zc-neu-inset w-full rounded-xl pl-9 pr-3 py-2 text-sm text-slate-900" />
             </div>
           </div>
         </div>
 
-        <button disabled={busy} type="submit" className="w-full rounded-2xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white py-3 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
+        <button disabled={busy} type="submit" className="zc-neu-btn-primary w-full rounded-2xl disabled:opacity-50 py-3 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer">
           {mode === "register" ? <UserPlus className="h-4 w-4" /> : <KeyRound className="h-4 w-4" />}
           {busy ? "Memproses..." : mode === "register" ? "Daftar & Lanjutkan" : "Masuk ke Portal"}
         </button>

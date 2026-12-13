@@ -21,15 +21,15 @@ export function App() {
   }, []);
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
-      <header className="no-print sticky top-0 z-40 w-full border-b-2 border-slate-950 bg-white">
+    <div className="min-h-screen flex flex-col zc-neu-bg">
+      <header className="no-print sticky top-0 z-40 w-full zc-neu-header">
         <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span aria-hidden="true" className="font-mono-code text-3xl font-black leading-none text-indigo-600 select-none">
+          <div className="flex items-center gap-3">
+            <div aria-hidden="true" className="zc-neu-btn h-9 w-9 rounded-xl flex items-center justify-center font-mono-code text-xl font-black text-indigo-600 select-none">
               ;
-            </span>
-            <div className="border-l border-slate-200 pl-2.5">
-              <span className="font-display font-black tracking-tight text-xl text-slate-950 block leading-none">
+            </div>
+            <div>
+              <span className="font-display font-black tracking-tight text-xl text-slate-900 block leading-none">
                 ZEROCODE
               </span>
               <span className="font-mono-code text-[10px] font-semibold uppercase tracking-widest text-indigo-600 mt-1 block">
@@ -37,8 +37,8 @@ export function App() {
               </span>
             </div>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-950 text-lime-300 px-3.5 py-1 font-mono-code text-[11px] font-bold">
-            <Shield className="h-3.5 w-3.5" /> INTERNAL OPERATIONS ONLY
+          <span className="zc-neu-pill inline-flex items-center gap-1.5 rounded-full text-indigo-700 px-3.5 py-1.5 font-mono-code text-[11px] font-bold">
+            <Shield className="h-3.5 w-3.5 text-emerald-600" /> INTERNAL OPERATIONS ONLY
           </span>
         </div>
       </header>

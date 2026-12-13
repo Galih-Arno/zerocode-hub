@@ -31,7 +31,14 @@ jobs:
         run: npm ci
 
       - name: Build web app for GitHub Pages
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
         run: npm --workspace=apps/web run build -- --base=/zerocode-hub/
+
+      - name: Build studio control plane for GitHub Pages
+        env:
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+        run: npm --workspace=apps/studio run build -- --base=/zerocode-hub/studio/ --outDir ../web/dist/studio
 
       - name: Add SPA 404 fallback
         run: cp apps/web/dist/index.html apps/web/dist/404.html

@@ -88,43 +88,46 @@ export function AdminPanel({
   const totalRevenue = organizations.reduce((acc, o) => acc + Number(o.paid_revenue || 0), 0);
 
   return (
-    <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-8 animate-fade-up">
-      <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/90 via-white to-emerald-50/70 text-slate-900 p-6 sm:p-8 shadow-xs flex flex-wrap items-center justify-between gap-4">
-        <div className="space-y-1">
-          <span className="font-mono-code text-[11px] font-bold uppercase tracking-widest text-indigo-600">
+    <div className="w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-8 space-y-7">
+      <div className="no-print zc-neu-card zc-neu-stagger rounded-3xl overflow-hidden">
+        <div className="h-2.5 bg-gradient-to-r from-indigo-600 via-cyan-400 to-lime-300 border-b-2 border-slate-900" />
+        <div className="p-6 sm:p-8 flex flex-wrap items-center justify-between gap-4">
+        <div className="space-y-1.5">
+          <span className="zc-neu-pill inline-block rounded-full px-3 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-widest text-indigo-600">
             COMMERCIAL OPERATIONS HUB
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950">Studio Manajemen Komersial</h1>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-900">Studio Manajemen Komersial</h1>
           <p className="text-xs sm:text-sm text-slate-600">Kontrol terpusat portofolio produk, direktori klien, pipeline penawaran, invoice A4, dan aktivasi lisensi.</p>
         </div>
         <button
           onClick={() => { localStorage.removeItem("zc_admin_token"); setToken(""); }}
-          className="ag-btn inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2.5 font-mono-code text-xs font-bold text-slate-700 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700"
+          className="bg-rose-100 hover:bg-rose-200 border-2 border-slate-900 shadow-[3px_3px_0_#0f172a] inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 font-mono-code text-xs font-extrabold text-rose-900 cursor-pointer"
         >
           <LogOut className="h-3.5 w-3.5" /> KELUAR SESI
         </button>
+        </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="no-print grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Total Omzet Lunas", val: `Rp ${totalRevenue.toLocaleString("id-ID")}`, icon: Wallet, color: "text-emerald-600 bg-emerald-50" },
-          { label: "Lisensi Status Aktif", val: `${activeCount} / ${licenses.length}`, icon: CheckCircle2, color: "text-indigo-600 bg-indigo-50" },
-          { label: "Institusi Klien", val: organizations.length || new Set(licenses.map((l) => l.org)).size, icon: Building2, color: "text-amber-600 bg-amber-50" },
-          { label: "Modul Katalog Aktif", val: products.length, icon: Package, color: "text-cyan-600 bg-cyan-50" },
+          { label: "Total Omzet Lunas", val: `Rp ${totalRevenue.toLocaleString("id-ID")}`, icon: Wallet, bg: "bg-emerald-300" },
+          { label: "Lisensi Status Aktif", val: `${activeCount} / ${licenses.length}`, icon: CheckCircle2, bg: "bg-lime-300" },
+          { label: "Institusi Klien", val: organizations.length || new Set(licenses.map((l) => l.org)).size, icon: Building2, bg: "bg-amber-300" },
+          { label: "Modul Katalog Aktif", val: products.length, icon: Package, bg: "bg-cyan-300" },
         ].map((kpi, i) => (
-          <div key={i} className="ag-card rounded-2xl p-5 flex items-center justify-between">
+          <div key={i} style={{ animationDelay: `${i * 60}ms` }} className="zc-neu-card zc-neu-card-hover zc-neu-stagger rounded-2xl p-5 flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold text-slate-500">{kpi.label}</p>
-              <p className="font-display text-xl sm:text-2xl font-extrabold text-slate-950 mt-1">{kpi.val}</p>
+              <p className="text-xs font-bold text-slate-600">{kpi.label}</p>
+              <p className="font-display text-xl sm:text-2xl font-black text-slate-950 mt-1">{kpi.val}</p>
             </div>
-            <div className={`h-11 w-11 rounded-2xl flex items-center justify-center ${kpi.color}`}>
+            <div className={`${kpi.bg} border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] h-11 w-11 rounded-2xl flex items-center justify-center text-slate-950`}>
               <kpi.icon className="h-5 w-5" />
             </div>
           </div>
         ))}
       </div>
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+      <div className="no-print zc-neu-inset inline-flex flex-wrap gap-1.5 rounded-2xl p-1.5">
         {[
           { id: "orders", label: "Pesanan Checkout", icon: FileSpreadsheet },
           { id: "licenses", label: "Manajemen Lisensi", icon: KeyRound },
@@ -137,13 +140,13 @@ export function AdminPanel({
           <button
             key={t.id}
             onClick={() => setSubTab(t.id as typeof subTab)}
-            className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition-all border ${
+            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-bold transition-all cursor-pointer ${
               subTab === t.id
-                ? "bg-slate-950 text-white border-slate-950 shadow-xs"
-                : "bg-white text-slate-600 border-slate-200 hover:border-indigo-300 hover:text-indigo-600"
+                ? "zc-neu-btn-primary text-white"
+                : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <t.icon className="h-4 w-4" /> {t.label}
+            <t.icon className="h-3.5 w-3.5" /> {t.label}
           </button>
         ))}
       </div>
@@ -159,7 +162,7 @@ export function AdminPanel({
         <LicenseManagerTab token={token} products={products} licenses={licenses} onReload={() => loadData(token)} />
       )}
       {subTab === "orders" && <OrdersFulfillmentTab token={token} onApproved={() => loadData(token)} />}
-      {subTab === "organizations" && <OrganizationsTab organizations={organizations} />}
+      {subTab === "organizations" && <OrganizationsTab token={token} organizations={organizations} onReload={() => loadData(token)} />}
       {subTab === "quotations" && (
         <QuotationPipelineTab
           token={token}

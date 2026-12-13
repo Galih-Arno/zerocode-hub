@@ -121,13 +121,15 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="no-print sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+    <div className="min-h-screen zc-neu-bg">
+      <header className="no-print sticky top-0 z-30 zc-neu-header">
         <div className="max-w-6xl mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="font-mono-code text-2xl font-black text-indigo-600">;</span>
-            <div className="border-l border-slate-200 pl-3">
-              <span className="font-display font-extrabold text-sm sm:text-base text-slate-950 block leading-none">
+            <div className="zc-neu-btn h-9 w-9 rounded-xl flex items-center justify-center font-mono-code text-xl font-black text-indigo-600">
+              ;
+            </div>
+            <div>
+              <span className="font-display font-extrabold text-sm sm:text-base text-slate-900 block leading-none">
                 {session.user.org_name}
               </span>
               <span className="font-mono-code text-[10px] text-slate-500 block mt-0.5">
@@ -135,37 +137,37 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-2">
-            <button type="button" onClick={onBackStore} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
+          <div className="flex items-center gap-2.5">
+            <button type="button" onClick={onBackStore} className="zc-neu-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:text-indigo-600 cursor-pointer">
               <Store className="h-3.5 w-3.5 text-indigo-600" /> Beranda
             </button>
-            <button type="button" onClick={() => loadDashboard(session)} className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 cursor-pointer">
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} /> Segarkan
+            <button type="button" onClick={() => loadDashboard(session)} className="zc-neu-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 hover:text-indigo-600 cursor-pointer">
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-indigo-600" : ""}`} /> Segarkan
             </button>
-            <button type="button" onClick={() => { clearCustomerSession(); setSession(null); }} className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-200 hover:bg-rose-100 px-3 py-2 text-xs font-bold text-rose-700 cursor-pointer">
+            <button type="button" onClick={() => { clearCustomerSession(); setSession(null); }} className="zc-neu-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold text-rose-600 hover:text-rose-700 cursor-pointer">
               <LogOut className="h-3.5 w-3.5" /> Keluar
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-6">
-        <div className="no-print flex flex-wrap items-center justify-between gap-3">
-          <div className="inline-flex rounded-2xl bg-white border border-slate-200 p-1 text-xs font-bold shadow-2xs">
-            <button type="button" onClick={() => setTab("workspace")} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl cursor-pointer ${tab === "workspace" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-950"}`}>
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 py-8 space-y-7">
+        <div className="no-print flex flex-wrap items-center justify-between gap-4">
+          <div className="zc-neu-inset inline-flex flex-wrap rounded-2xl p-1.5 text-xs font-bold gap-1">
+            <button type="button" onClick={() => setTab("workspace")} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition-all cursor-pointer ${tab === "workspace" ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-900"}`}>
               <KeyRound className="h-3.5 w-3.5" /> Lisensi &amp; Pesanan ({orders.length})
             </button>
-            <button type="button" onClick={() => setTab("catalog")} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl cursor-pointer ${tab === "catalog" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-950"}`}>
+            <button type="button" onClick={() => setTab("catalog")} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition-all cursor-pointer ${tab === "catalog" ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-900"}`}>
               <ShoppingBag className="h-3.5 w-3.5" /> Tambah Lisensi Produk
             </button>
-            <button type="button" onClick={() => setTab("profile")} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl cursor-pointer ${tab === "profile" ? "bg-slate-950 text-white" : "text-slate-600 hover:text-slate-950"}`}>
+            <button type="button" onClick={() => setTab("profile")} className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl transition-all cursor-pointer ${tab === "profile" ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-900"}`}>
               <Building2 className="h-3.5 w-3.5" /> Profil Instansi &amp; PIC
             </button>
           </div>
-          <div className="flex items-center gap-4 text-xs text-slate-600">
+          <div className="bg-white border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] rounded-2xl px-4 py-2 flex items-center gap-3 text-xs text-slate-600">
             <span><strong className="text-emerald-700">{activeLicenseCount}</strong> Lisensi Aktif</span>
-            <span>•</span>
-            <span><strong>{orders.length}</strong> Total Transaksi</span>
+            <span className="text-slate-400">•</span>
+            <span><strong className="text-slate-900">{orders.length}</strong> Total Transaksi</span>
           </div>
         </div>
 
@@ -173,18 +175,19 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
           <div className="space-y-6">
             <ReleaseHubSection releases={releases} />
             <div className="no-print space-y-4">
-              <h2 className="font-display text-lg font-extrabold text-slate-950">Riwayat Pesanan, Bukti Transfer &amp; Lisensi ({orders.length})</h2>
+              <h2 className="font-display text-lg font-extrabold text-slate-900">Riwayat Pesanan, Bukti Transfer &amp; Lisensi ({orders.length})</h2>
               {orders.length === 0 ? (
-                <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center space-y-3">
-                  <p className="text-sm text-slate-500">Belum ada transaksi pada akun ini.</p>
-                  <button type="button" onClick={() => setTab("catalog")} className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 text-white px-4 py-2.5 text-xs font-bold cursor-pointer">
+                <div className="zc-neu-card zc-neu-stagger rounded-3xl p-8 text-center space-y-3">
+                  <p className="text-sm text-slate-600">Belum ada transaksi pada akun ini.</p>
+                  <button type="button" onClick={() => setTab("catalog")} className="zc-neu-btn-primary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold cursor-pointer">
                     <ShoppingBag className="h-3.5 w-3.5" /> Pilih Aplikasi Pertama Anda
                   </button>
                 </div>
               ) : (
-                orders.map((o) => (
+                orders.map((o, idx) => (
                   <PortalOrderCard
                     key={o.id}
+                    index={idx}
                     order={o}
                     token={session.token}
                     onReload={() => loadDashboard(session)}
@@ -198,17 +201,17 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
         )}
 
         {tab === "catalog" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {products.map((prod) => {
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            {products.map((prod, idx) => {
               const prodPlans = allPlans.filter((pl) => pl.product_slug === prod.slug);
               return (
-                <div key={prod.id} className="rounded-3xl border border-slate-200 bg-white p-6 flex flex-col justify-between gap-4 shadow-2xs">
+                <div key={prod.id} style={{ animationDelay: `${idx * 65}ms` }} className="zc-neu-card zc-neu-card-hover zc-neu-stagger rounded-3xl p-6 flex flex-col justify-between gap-4">
                   <div>
-                    <span className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-indigo-600">{prod.category}</span>
-                    <h3 className="font-display text-xl font-extrabold text-slate-950 mt-1">{prod.name}</h3>
+                    <span className="bg-white border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] inline-block rounded-full px-3 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-indigo-600">{prod.category}</span>
+                    <h3 className="font-display text-xl font-extrabold text-slate-900 mt-2.5">{prod.name}</h3>
                     <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{prod.tagline}</p>
                   </div>
-                  <button type="button" onClick={() => setCheckoutProduct(prod)} className="w-full rounded-xl bg-slate-950 hover:bg-indigo-600 text-white py-3 text-xs font-bold cursor-pointer">
+                  <button type="button" onClick={() => setCheckoutProduct(prod)} className="zc-neu-btn-primary zc-shimmer-btn w-full rounded-xl py-3 text-xs font-bold cursor-pointer">
                     Pesan Lisensi {prod.name} ({prodPlans.length} Paket)
                   </button>
                 </div>

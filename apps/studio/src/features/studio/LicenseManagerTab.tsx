@@ -1,4 +1,3 @@
-import { readApiError } from "../../lib/api";
 import { useState, type FormEvent } from "react";
 import { Plus, Search, CheckCircle2, Ban, RefreshCw, Copy, Check } from "lucide-react";
 import type { Product } from "../catalog/CatalogView";
@@ -75,40 +74,40 @@ export function LicenseManagerTab({
 
   return (
     <div className="space-y-6">
-      <form onSubmit={handleCreateLicense} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 ag-card rounded-2xl p-5">
-        <input required placeholder="Nama Institusi / Klien" value={orgName} onChange={(e) => setOrgName(e.target.value)} className="rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm" />
-        <input required type="email" placeholder="Email PIC Klien" value={picEmail} onChange={(e) => setPicEmail(e.target.value)} className="rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm" />
-        <select value={productSlug} onChange={(e) => setProductSlug(e.target.value)} className="rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm">
+      <form onSubmit={handleCreateLicense} className="zc-neu-card zc-neu-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-5 rounded-3xl p-5">
+        <input required placeholder="Nama Institusi / Klien" value={orgName} onChange={(e) => setOrgName(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm" />
+        <input required type="email" placeholder="Email PIC Klien" value={picEmail} onChange={(e) => setPicEmail(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm" />
+        <select value={productSlug} onChange={(e) => setProductSlug(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm">
           {products.map((p) => (
             <option key={p.id} value={p.slug}>{p.name}</option>
           ))}
         </select>
-        <select value={licenseType} onChange={(e) => setLicenseType(e.target.value)} className="rounded-xl border border-slate-300 bg-white text-slate-900 focus:border-indigo-500 focus:outline-none px-3.5 py-2.5 text-sm">
+        <select value={licenseType} onChange={(e) => setLicenseType(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm">
           <option value="MONTHLY">Langganan Bulanan (1 Bulan)</option>
           <option value="YEARLY">Langganan Tahunan (1 Tahun)</option>
           <option value="PERPETUAL">Jual Putus (Permanen)</option>
         </select>
-        <button type="submit" className="ag-btn inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-950 px-4 py-2.5 text-sm font-bold text-white hover:bg-indigo-600">
+        <button type="submit" className="zc-neu-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer">
           <Plus className="h-4 w-4" /> Terbitkan Lisensi
         </button>
       </form>
 
-      <div className="ag-card rounded-2xl overflow-hidden">
-        <div className="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div className="zc-neu-card zc-neu-stagger rounded-3xl overflow-hidden">
+        <div className="p-4 border-b border-slate-300/60 flex flex-wrap items-center justify-between gap-3">
           <div className="relative w-full max-w-sm">
-            <Search className="h-4 w-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="h-4 w-4 text-slate-400 absolute left-3.5 top-2.5" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari klien, produk, atau serial key..."
-              className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2 text-xs focus:border-indigo-500 focus:outline-none"
+              className="zc-neu-inset w-full rounded-xl pl-10 pr-3 py-2 text-xs text-slate-900"
             />
           </div>
-          <span className="font-mono-code text-xs font-semibold text-slate-500">{filteredLicenses.length} lisensi ditampilkan</span>
+          <span className="zc-neu-pill rounded-full px-3 py-1 font-mono-code text-xs font-semibold text-slate-600">{filteredLicenses.length} lisensi ditampilkan</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs font-bold uppercase tracking-wider text-slate-500">
+            <thead className="bg-slate-200/50 text-xs font-bold uppercase tracking-wider text-slate-600">
               <tr>
                 <th className="px-5 py-3.5">Serial License Key</th>
                 <th className="px-5 py-3.5">Institusi Klien</th>
@@ -118,9 +117,9 @@ export function LicenseManagerTab({
                 <th className="px-5 py-3.5 text-right">Kontrol Siklus</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-slate-300/50">
               {filteredLicenses.map((item) => (
-                <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
+                <tr key={item.id} className="hover:bg-white/40 transition-colors">
                   <td className="px-5 py-3.5">
                     <div className="inline-flex items-center gap-2 font-mono-code text-xs font-bold text-slate-900">
                       <span>{item.key}</span>
@@ -128,7 +127,7 @@ export function LicenseManagerTab({
                         type="button"
                         onClick={() => copyKey(item.id, item.key)}
                         title="Salin Serial Key"
-                        className="rounded-lg border border-slate-200 bg-white p-1 text-slate-500 hover:border-indigo-300 hover:text-indigo-600"
+                        className="zc-neu-btn rounded-lg p-1.5 text-slate-600 hover:text-indigo-600 cursor-pointer"
                       >
                         {copiedId === item.id ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
                       </button>
@@ -143,8 +142,8 @@ export function LicenseManagerTab({
                     {item.valid_until ? new Date(item.valid_until).toLocaleDateString("id-ID") : "PERMANEN"}
                   </td>
                   <td className="px-5 py-3.5">
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
-                      item.status === "ACTIVE" ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-rose-50 text-rose-700 border border-rose-200"
+                    <span className={`zc-neu-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
+                      item.status === "ACTIVE" ? "text-emerald-700" : "text-rose-700"
                     }`}>
                       {item.status === "ACTIVE" ? <CheckCircle2 className="h-3 w-3" /> : <Ban className="h-3 w-3" />}
                       {item.status}
@@ -154,13 +153,13 @@ export function LicenseManagerTab({
                     <button
                       onClick={() => renewLicense(item.id)}
                       title="Perpanjang Masa Aktif +12 Bulan"
-                      className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700 hover:bg-indigo-100 transition-colors"
+                      className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-indigo-700 cursor-pointer"
                     >
                       <RefreshCw className="h-3 w-3" /> +1 Thn
                     </button>
                     <button
                       onClick={() => toggleStatus(item.id, item.status)}
-                      className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors"
+                      className="zc-neu-btn rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
                     >
                       {item.status === "ACTIVE" ? "Tangguhkan" : "Aktifkan"}
                     </button>

@@ -94,6 +94,7 @@ pub struct RenewLicenseReq {
     pub months: Option<i32>,
 }
 
+#[allow(dead_code)]
 #[derive(Deserialize)]
 pub struct LoginReq {
     pub email: String,

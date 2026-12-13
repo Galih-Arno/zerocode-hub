@@ -53,49 +53,39 @@ export function PortalModals({
   return (
     <>
       {renewTarget && (
-        <div className="no-print fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+        <div className="no-print fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="zc-neu-card zc-neu-stagger rounded-3xl max-w-md w-full p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-extrabold text-slate-950">Perpanjang Masa Aktif Lisensi</h3>
-              <button onClick={() => onCloseRenew()} className="text-slate-400 hover:text-slate-700">
-                <X className="h-5 w-5" />
+              <h3 className="font-display text-lg font-extrabold text-slate-900">Perpanjang Masa Aktif Lisensi</h3>
+              <button onClick={() => onCloseRenew()} className="zc-neu-btn p-1.5 rounded-full text-slate-600 cursor-pointer">
+                <X className="h-4 w-4" />
               </button>
             </div>
             <p className="text-xs text-slate-600">
               Serial Key <span className="font-mono-code font-bold text-indigo-700">{renewTarget.license_key}</span> akan tetap sama dan masa aktifnya langsung bertambah setelah pembayaran dikonfirmasi.
             </p>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {plans
                 .filter((p) => p.product_slug === renewTarget.product_slug)
                 .map((p) => (
                   <label
                     key={p.plan_code}
-                    className={`flex items-center justify-between rounded-2xl border p-3.5 cursor-pointer ${
-                      selectedPlanCode === p.plan_code ? "border-indigo-600 bg-indigo-50/50" : "border-slate-200"
+                    className={`flex items-center justify-between rounded-2xl p-3.5 cursor-pointer transition-all ${
+                      selectedPlanCode === p.plan_code ? "zc-neu-card ring-2 ring-indigo-600" : "zc-neu-inset"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <input
-                        type="radio"
-                        name="renew_plan"
-                        checked={selectedPlanCode === p.plan_code}
-                        onChange={() => onSelectPlanCode(p.plan_code)}
-                      />
+                      <input type="radio" name="renew_plan" checked={selectedPlanCode === p.plan_code} onChange={() => onSelectPlanCode(p.plan_code)} />
                       <div>
-                        <p className="text-xs font-bold text-slate-950">{p.name}</p>
+                        <p className="text-xs font-bold text-slate-900">{p.name}</p>
                         <p className="text-[11px] text-slate-500">{p.billing_cycle === "MONTHLY" ? "+1 Bulan" : "+1 Tahun"}</p>
                       </div>
                     </div>
-                    <span className="font-mono-code text-xs font-extrabold text-slate-950">{fmtRp(p.price_idr)}</span>
+                    <span className="font-mono-code text-xs font-extrabold text-slate-900">{fmtRp(p.price_idr)}</span>
                   </label>
                 ))}
             </div>
-            <button
-              type="button"
-              disabled={renewBusy || !selectedPlanCode}
-              onClick={onSubmitRenewal}
-              className="w-full rounded-2xl bg-slate-950 hover:bg-indigo-600 disabled:opacity-50 text-white py-3 text-xs font-bold"
-            >
+            <button type="button" disabled={renewBusy || !selectedPlanCode} onClick={onSubmitRenewal} className="zc-neu-btn-primary w-full rounded-2xl disabled:opacity-50 py-3 text-xs font-bold cursor-pointer">
               {renewBusy ? "Membuat Tagihan Perpanjangan..." : "Buat Order Perpanjangan Sekarang"}
             </button>
           </div>
@@ -105,23 +95,15 @@ export function PortalModals({
       {printOrder && (
         <div className="fixed inset-0 z-50 bg-slate-950/75 overflow-y-auto p-4 sm:p-8">
           <div className="max-w-[210mm] mx-auto space-y-4">
-            <div className="no-print flex items-center justify-between bg-white rounded-2xl px-4 py-3 border border-slate-200">
-              <span className="font-mono-code text-xs font-bold text-slate-700">
+            <div className="no-print zc-neu-card flex items-center justify-between rounded-2xl px-4 py-3">
+              <span className="font-mono-code text-xs font-bold text-slate-800">
                 Salinan Invoice Resmi • {printOrder.invoice_number}
               </span>
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 text-white px-4 py-2 text-xs font-bold"
-                >
+                <button type="button" onClick={() => window.print()} className="zc-neu-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold cursor-pointer">
                   <Printer className="h-3.5 w-3.5" /> Cetak / Simpan PDF
                 </button>
-                <button
-                  type="button"
-                  onClick={() => onClosePrint()}
-                  className="rounded-xl border border-slate-200 px-3 py-2 text-xs font-bold text-slate-700"
-                >
+                <button type="button" onClick={() => onClosePrint()} className="zc-neu-btn rounded-xl px-3.5 py-2 text-xs font-bold text-slate-700 cursor-pointer">
                   Tutup
                 </button>
               </div>

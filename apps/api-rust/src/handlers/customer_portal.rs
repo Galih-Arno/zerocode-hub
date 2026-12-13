@@ -5,6 +5,8 @@ use sqlx::{FromRow, Row};
 use uuid::Uuid;
 use crate::{customer_auth::require_customer, error::AppError, models::OrderRow, state::AppState};
 
+pub use super::customer_portal_actions::{cancel_pending_order, change_customer_password};
+
 #[derive(Serialize, FromRow)]
 pub struct ReleaseRow {
     pub id: Uuid,

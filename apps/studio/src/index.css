@@ -298,3 +298,260 @@
   opacity: 1;
   transform: translate3d(0, 0, 0) scale(1);
 }
+/* === HYBRID TACTILE NEUMORPHISM (PORTAL, AUTH GATEWAY & STUDIO) === */
+@keyframes neuFadeUp {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+.zc-neu-bg {
+  background-color: #e7ecf4;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+  background-size: 20px 20px;
+  color: #0f172a;
+}
+
+.zc-neu-header {
+  background: rgba(231, 236, 244, 0.86);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 6px 18px rgba(163, 177, 198, 0.35);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+}
+
+.zc-neu-card {
+  background: #e7ecf4;
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow:
+    -7px -7px 16px rgba(255, 255, 255, 0.88),
+    7px 7px 16px rgba(163, 177, 198, 0.52);
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zc-neu-card-hover:hover {
+  transform: translate3d(0, -3px, 0);
+  box-shadow:
+    -9px -9px 20px rgba(255, 255, 255, 0.94),
+    10px 10px 22px rgba(163, 177, 198, 0.6);
+}
+
+.zc-neu-inset {
+  background: #e2e8f1;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 4px 4px 9px rgba(163, 177, 198, 0.55),
+    inset -4px -4px 9px rgba(255, 255, 255, 0.88);
+  transition: box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.zc-neu-inset:focus {
+  outline: none;
+  background: #eaeff7;
+  border-color: rgba(79, 70, 229, 0.45);
+  box-shadow:
+    inset 3px 3px 7px rgba(163, 177, 198, 0.45),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.92),
+    0 0 0 3px rgba(79, 70, 229, 0.14);
+}
+
+.zc-neu-btn {
+  background: #e7ecf4;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.9),
+    4px 4px 10px rgba(163, 177, 198, 0.52);
+  transition:
+    transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.2s ease;
+}
+
+.zc-neu-btn:hover:not(:disabled) {
+  transform: translate3d(0, -1.5px, 0);
+  box-shadow:
+    -6px -6px 13px rgba(255, 255, 255, 0.95),
+    6px 6px 14px rgba(163, 177, 198, 0.58);
+}
+
+.zc-neu-btn:active:not(:disabled) {
+  transform: translate3d(0, 1px, 0) scale(0.985);
+  box-shadow:
+    inset 3px 3px 7px rgba(163, 177, 198, 0.6),
+    inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+}
+
+.zc-neu-btn-primary {
+  background: linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    -4px -4px 10px rgba(255, 255, 255, 0.75),
+    5px 6px 14px rgba(79, 70, 229, 0.36);
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.22s ease;
+}
+
+.zc-neu-btn-primary:hover:not(:disabled) {
+  transform: translate3d(0, -1.5px, 0);
+  filter: brightness(1.06);
+  box-shadow:
+    -5px -5px 12px rgba(255, 255, 255, 0.82),
+    7px 9px 18px rgba(79, 70, 229, 0.44);
+}
+
+.zc-neu-btn-primary:active:not(:disabled) {
+  transform: translate3d(0, 1px, 0) scale(0.985);
+  box-shadow: inset 3px 3px 8px rgba(15, 23, 42, 0.45);
+}
+
+.zc-neu-pill {
+  background: #e7ecf4;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 2px 2px 5px rgba(163, 177, 198, 0.45),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85);
+}
+
+.zc-neu-stagger {
+  opacity: 0;
+  animation: neuFadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media print {
+  .zc-neu-bg, .zc-neu-card, .zc-neu-inset, .zc-neu-btn, .zc-neu-btn-primary, .zc-neu-pill {
+    background: #ffffff !important;
+    box-shadow: none !important;
+    border-color: #cbd5e1 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zc-neu-stagger {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* === ZEROCODE VIBRANT SMOOTH NEO-BRUTALISM SYSTEM (TAHAP 24) === */
+:root {
+  --zc-surface: #f4f3ee;
+  --zc-card: #ffffff;
+  --zc-ink: #0f172a;
+  --zc-accent: #4f46e5;
+  --zc-lime: #bef264;
+}
+
+.zc-neu-bg {
+  background-color: var(--zc-surface);
+  background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+  background-size: 20px 20px;
+  color: var(--zc-ink);
+}
+
+.zc-neu-header {
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--zc-ink);
+  box-shadow: 0 3px 0 var(--zc-ink);
+}
+
+.zc-neu-card {
+  background: var(--zc-card);
+  border: 2px solid var(--zc-ink);
+  box-shadow: 4px 4px 0 var(--zc-ink), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.zc-neu-card-hover:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 6px 0 var(--zc-ink);
+}
+
+.zc-neu-inset {
+  background: #f8fafc;
+  border: 2px solid #94a3b8;
+  box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.06);
+  transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.zc-neu-inset:focus-within,
+input.zc-neu-inset:focus,
+select.zc-neu-inset:focus,
+textarea.zc-neu-inset:focus {
+  outline: none;
+  background: #ffffff;
+  border-color: var(--zc-ink);
+  box-shadow: 3px 3px 0 var(--zc-lime), inset 0 1px 2px rgba(79, 70, 229, 0.08);
+}
+
+.zc-neu-btn {
+  background: #ffffff;
+  border: 2px solid var(--zc-ink);
+  box-shadow: 3px 3px 0 var(--zc-ink);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+
+.zc-neu-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  background: #fef9c3;
+  box-shadow: 4px 4px 0 var(--zc-ink);
+}
+
+.zc-neu-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--zc-ink);
+}
+
+.zc-neu-btn-primary {
+  background: var(--zc-accent);
+  color: #ffffff;
+  border: 2px solid var(--zc-ink);
+  box-shadow: 3px 3px 0 var(--zc-ink);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
+}
+
+.zc-neu-btn-primary:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  background: #4338ca;
+  box-shadow: 4px 4px 0 var(--zc-ink);
+}
+
+.zc-neu-btn-primary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--zc-ink);
+}
+
+.zc-neu-pill {
+  background: var(--zc-lime);
+  color: var(--zc-ink);
+  border: 2px solid var(--zc-ink);
+  box-shadow: 2px 2px 0 var(--zc-ink);
+}
+
+@keyframes zcNeuFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zc-neu-stagger {
+  animation: zcNeuFadeUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media print {
+  .zc-neu-bg, .zc-neu-card, .zc-neu-inset, .zc-neu-pill {
+    background: #ffffff !important;
+    background-image: none !important;
+    box-shadow: none !important;
+  }
+}
+/* === END ZEROCODE VIBRANT SMOOTH NEO-BRUTALISM SYSTEM === */
