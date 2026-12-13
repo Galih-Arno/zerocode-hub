@@ -34,6 +34,18 @@ CREATE TABLE IF NOT EXISTS product_releases (
   UNIQUE(product_id, version)
 );
 
+ALTER TABLE product_releases
+  ADD COLUMN IF NOT EXISTS platform TEXT NOT NULL DEFAULT 'Windows / Linux / Web',
+  ADD COLUMN IF NOT EXISTS sha256_checksum TEXT NOT NULL DEFAULT 'PENDING-BUILD-HASH',
+  ADD COLUMN IF NOT EXISTS is_latest BOOLEAN NOT NULL DEFAULT TRUE,
+  ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
+
+UPDATE product_releases SET download_url = '' WHERE download_url IS NULL;
+ALTER TABLE product_releases ALTER COLUMN download_url SET DEFAULT '';
+ALTER TABLE product_releases ALTER COLUMN download_url SET NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_product_releases_prod_ver ON product_releases(product_id, version);
+
 INSERT INTO product_releases (product_id, version, platform, download_url, sha256_checksum, release_notes, is_latest)
 SELECT id, 'v2.4.0-stable', 'Windows 10/11 (64-bit) & Linux', 'https://releases.zerocode.id/kasirin/KASIRIN-Setup-2.4.0.exe',
        'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',

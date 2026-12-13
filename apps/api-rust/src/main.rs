@@ -12,7 +12,7 @@ use axum::{extract::DefaultBodyLimit, routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, customer_auth as c_auth, invoices, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin};
+use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, invoices, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin};
 use axum::middleware;
 use security::{build_cors, security_headers_middleware};
 use state::AppState;
@@ -46,7 +46,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/auth/login", post(h_auth::login))
         .route("/api/v1/customer/register", post(c_auth::register_customer))
         .route("/api/v1/customer/login", post(c_auth::login_customer))
-        .route("/api/v1/customer/dashboard", get(c_auth::customer_dashboard))
+        .route("/api/v1/customer/dashboard", get(c_portal::customer_dashboard))
+        .route("/api/v1/customer/profile", patch(c_portal::update_customer_profile))
         .route("/api/v1/licenses", get(licenses::list_licenses).post(licenses::create_license))
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
         .route("/api/v1/licenses/{id}/renew", post(licenses::renew_license))

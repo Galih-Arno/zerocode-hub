@@ -1,8 +1,9 @@
 import { useState } from "react";
-import { Building2, CheckCircle2, ChevronDown, MapPin, Quote, Users, ArrowUpRight, Zap } from "lucide-react";
+import { ChevronDown, Quote, Users, ArrowUpRight, Zap } from "lucide-react";
 import { Reveal, InteractiveTiltCard } from "./Reveal";
 import { USE_CASES, TESTIMONIALS, FAQS } from "./showcaseData";
 import { ShowcaseFooter } from "./ShowcaseFooter";
+import { StudioAboutSection } from "./StudioAboutSection";
 
 export function CompanyShowcaseSections({
   onExploreCatalog,
@@ -13,7 +14,6 @@ export function CompanyShowcaseSections({
 
   return (
     <div className="space-y-24">
-      {/* SECTION 1: KASUS PENGGUNAAN NYATA */}
       <section id="kasus-penggunaan" className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 scroll-mt-24 space-y-10">
         <Reveal>
           <div className="max-w-3xl space-y-3">
@@ -21,14 +21,13 @@ export function CompanyShowcaseSections({
               <Zap className="h-3.5 w-3.5" /> SOLUSI NYATA DI LAPANGAN
             </span>
             <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-slate-950 leading-[1.08]">
-              Dibangun untuk kerja lapangan yang sibuk,{" "}
+              Dirancang dari kebutuhan nyata{" "}
               <span className="inline-block rounded-2xl bg-indigo-600 text-white px-3 py-0.5 rotate-1">
-                bukan sekadar
-              </span>{" "}
-              pajangan layar.
+                di lapangan
+              </span>
             </h2>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-              Setiap fitur lahir dari riset langsung bersama guru, kepala sekolah, pemilik kedai kopi, dan pengelola venue di lapangan.
+              Setiap modul dikembangkan melalui riset alur kerja langsung bersama pengelola usaha, staf administrasi, dan tenaga pendidik.
             </p>
           </div>
         </Reveal>
@@ -49,7 +48,6 @@ export function CompanyShowcaseSections({
 
                     <div className="p-6 space-y-4">
                       <h3 className="font-display text-xl font-black text-slate-950">{uc.title}</h3>
-
                       <div className="space-y-3 pt-2 border-t-2 border-dashed border-slate-200 text-xs sm:text-sm leading-relaxed">
                         <div className="rounded-2xl bg-rose-50/90 border border-rose-200 p-3.5">
                           <span className="font-mono-code text-[10px] font-black uppercase text-rose-600 block mb-1">
@@ -82,88 +80,8 @@ export function CompanyShowcaseSections({
         </div>
       </section>
 
-      {/* SECTION 2: TENTANG STUDIO & BASECAMP PASIR SAKTI, LAMPUNG TIMUR */}
-      <section id="tentang-perusahaan" className="relative overflow-hidden border-y-2 border-slate-950 bg-[#07080F] text-white py-20 scroll-mt-20">
-        <div aria-hidden="true" className="zc-cyber-grid pointer-events-none absolute inset-0 opacity-80" />
-        <div aria-hidden="true" className="animate-aurora pointer-events-none absolute -top-20 right-10 h-80 w-80 rounded-full bg-indigo-600/30 blur-[110px]" />
-        <div aria-hidden="true" className="animate-aurora pointer-events-none absolute bottom-0 left-10 h-72 w-72 rounded-full bg-emerald-500/20 blur-[110px]" />
+      <StudioAboutSection />
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          <Reveal className="lg:col-span-6 space-y-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/40 bg-cyan-400/15 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-cyan-300">
-                <Building2 className="h-3.5 w-3.5" /> ZEROCODE SOFTWARE STUDIO
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-lime-300/40 bg-lime-300/15 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-wider text-lime-300">
-                <MapPin className="h-3.5 w-3.5" /> Pasir Sakti, Lampung Timur, Lampung
-              </span>
-            </div>
-
-            <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight leading-[1.08]">
-              Karya rekayasa lokal dengan{" "}
-              <span className="zc-gradient-text">performa kelas atas</span> untuk Indonesia.
-            </h2>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Berbasis di <span className="font-bold text-white">Pasir Sakti, Kabupaten Lampung Timur, Provinsi Lampung</span>, ZEROCODE merancang ekosistem POS adaptif (KASIRIN), manajemen kantor modern (KANTORIN), serta sistem akademik sekolah (RAPORIN & SKOLA) yang ringan, anti-lemot, dan mudah dipahami siapa saja.
-            </p>
-            <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-              Kami percaya software yang hebat tidak harus rumit atau mahal berbelit-belit—cukup buka, pakai, dan rasakan pekerjaan harian selesai jauh lebih cepat.
-            </p>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-              {[
-                "Zero Bloatware & UI Super Responsif",
-                "Arsitektur Offline-First Tahan Banting",
-                "Harga Jelas Tanpa Biaya Tersembunyi",
-                "Basecamp Aktif di Pasir Sakti, Lampung Timur",
-              ].map((item) => (
-                <div key={item} className="flex items-center gap-2.5 rounded-2xl border border-white/15 bg-white/5 px-3.5 py-2.5 text-xs font-bold text-slate-100">
-                  <CheckCircle2 className="h-4 w-4 text-lime-300 shrink-0" />
-                  <span>{item}</span>
-                </div>
-              ))}
-            </div>
-          </Reveal>
-
-          <Reveal delayMs={120} className="lg:col-span-6">
-            <div className="grid grid-cols-2 gap-4">
-              <InteractiveTiltCard className="rounded-3xl bg-gradient-to-br from-indigo-600 to-violet-700 border-2 border-white/20 p-6 space-y-2">
-                <span className="font-mono-code text-xs font-black text-lime-300">01 // KECEPATAN</span>
-                <p className="font-display text-3xl sm:text-5xl font-black text-white">&lt; 50ms</p>
-                <p className="text-xs text-indigo-100 leading-relaxed">
-                  Respons mesin backend Rust super cepat untuk validasi lisensi &amp; transaksi harian.
-                </p>
-              </InteractiveTiltCard>
-
-              <InteractiveTiltCard className="rounded-3xl bg-gradient-to-br from-emerald-500 to-teal-700 border-2 border-white/20 p-6 space-y-2">
-                <span className="font-mono-code text-xs font-black text-slate-950 bg-lime-300 px-2 py-0.5 rounded-md inline-block">02 // KETANGGUHAN</span>
-                <p className="font-display text-3xl sm:text-5xl font-black text-white">99.9%</p>
-                <p className="text-xs text-emerald-50 leading-relaxed">
-                  Tetap beroperasi penuh dengan penyimpanan lokal otomatis saat internet terputus.
-                </p>
-              </InteractiveTiltCard>
-
-              <InteractiveTiltCard className="rounded-3xl bg-gradient-to-br from-cyan-500 to-blue-700 border-2 border-white/20 p-6 space-y-2">
-                <span className="font-mono-code text-xs font-black text-amber-200">03 // FLEKSIBILITAS</span>
-                <p className="font-display text-3xl sm:text-5xl font-black text-white">3 Opsi</p>
-                <p className="text-xs text-cyan-50 leading-relaxed">
-                  Bebas pilih paket Bulanan, Tahunan, atau Jual Putus permanen sesuai kebutuhan.
-                </p>
-              </InteractiveTiltCard>
-
-              <InteractiveTiltCard className="rounded-3xl bg-lime-300 text-slate-950 border-2 border-white p-6 space-y-2">
-                <span className="font-mono-code text-xs font-black text-indigo-700">04 // BASECAMP</span>
-                <p className="font-display text-2xl sm:text-3xl font-black leading-tight">Pasir Sakti</p>
-                <p className="text-xs text-slate-800 font-semibold leading-relaxed">
-                  Lampung Timur, Lampung — dukungan teknis langsung dari tim developer pembuatnya.
-                </p>
-              </InteractiveTiltCard>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* SECTION 3: TESTIMONI PENGGUNA */}
       <section id="testimoni" className="scroll-mt-24 space-y-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12 space-y-10">
           <Reveal>
@@ -173,11 +91,11 @@ export function CompanyShowcaseSections({
                   <Users className="h-3.5 w-3.5" /> KATA MEREKA YANG SUDAH PAKAI
                 </span>
                 <h2 className="font-display text-3xl sm:text-5xl font-black tracking-tight text-slate-950">
-                  Cerita nyata dari sekolah, bisnis, &amp; perusahaan mitra ZEROCODE.
+                  Dipercaya oleh sekolah, pelaku usaha, &amp; perusahaan mitra
                 </h2>
               </div>
               <span className="font-mono-code text-xs font-bold text-slate-500">
-                Arahkan kursor ke kartu untuk efek 3D &amp; jeda aliran
+                Ulasan dari mitra pengguna ZEROCODE
               </span>
             </div>
           </Reveal>
@@ -213,17 +131,11 @@ export function CompanyShowcaseSections({
           </div>
         </div>
 
-        {/* Kinetic Testimonial Ticker Ribbon (terus mengalir & berhenti saat disentuh) */}
         <div className="zc-marquee-wrap border-y-2 border-slate-950 bg-slate-950 py-4 overflow-hidden select-none">
           <div className="zc-marquee-track-left gap-4">
             {[...TESTIMONIALS, ...TESTIMONIALS].map((t, i) => (
-              <div
-                key={`tick-${i}`}
-                className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs text-white"
-              >
-                <span className={`rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-black ${t.badgeBg}`}>
-                  {t.app}
-                </span>
+              <div key={`tick-${i}`} className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs text-white">
+                <span className={`rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-black ${t.badgeBg}`}>{t.app}</span>
                 <span className="font-bold text-lime-300">{t.author}</span>
                 <span className="text-slate-300">({t.org})</span>
                 <span className="text-cyan-300 font-mono-code text-[11px]">★ Verified Partner</span>
@@ -233,12 +145,11 @@ export function CompanyShowcaseSections({
         </div>
       </section>
 
-      {/* SECTION 4: FAQ */}
       <section id="faq" className="mx-auto max-w-4xl px-4 sm:px-8 scroll-mt-24 space-y-8">
         <Reveal>
           <div className="text-center space-y-2">
             <span className="inline-block rounded-full border-2 border-slate-950 bg-amber-300 px-3.5 py-1 font-mono-code text-xs font-black uppercase tracking-widest text-slate-950">
-              // TANYA JAWAB &amp; LISENSI
+              TANYA JAWAB &amp; LISENSI
             </span>
             <h2 className="font-display text-3xl sm:text-4xl font-black text-slate-950">
               Pertanyaan yang paling sering ditanyakan
@@ -251,17 +162,8 @@ export function CompanyShowcaseSections({
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div
-                  key={item.q}
-                  className={`zc-neo-card rounded-2xl overflow-hidden transition-colors ${
-                    isOpen ? "bg-indigo-50" : "bg-white"
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer"
-                  >
+                <div key={item.q} className={`zc-neo-card rounded-2xl overflow-hidden transition-colors ${isOpen ? "bg-indigo-50" : "bg-white"}`}>
+                  <button type="button" onClick={() => setOpenFaq(isOpen ? null : idx)} className="w-full p-5 sm:p-6 flex items-center justify-between gap-4 text-left cursor-pointer">
                     <span className="font-display font-black text-sm sm:text-base text-slate-950">{item.q}</span>
                     <span className={`h-8 w-8 rounded-full border-2 border-slate-950 flex items-center justify-center shrink-0 transition-transform duration-300 ${isOpen ? "rotate-180 bg-lime-300" : "bg-white"}`}>
                       <ChevronDown className="h-4 w-4 text-slate-950" />
@@ -280,7 +182,6 @@ export function CompanyShowcaseSections({
           </div>
         </Reveal>
       </section>
-
 
       <ShowcaseFooter onExploreCatalog={onExploreCatalog} />
     </div>

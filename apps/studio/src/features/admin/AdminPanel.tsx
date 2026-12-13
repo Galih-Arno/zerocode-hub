@@ -57,7 +57,27 @@ export function AdminPanel({
   };
 
   useEffect(() => {
-    if (token) loadData(token);
+    if (!token) return;
+    loadData(token);
+    const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+    let timer = window.setTimeout(() => {
+      localStorage.removeItem("zc_admin_token");
+      setToken("");
+    }, IDLE_TIMEOUT_MS);
+    const resetIdle = () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        localStorage.removeItem("zc_admin_token");
+        setToken("");
+      }, IDLE_TIMEOUT_MS);
+    };
+    window.addEventListener("mousemove", resetIdle, { passive: true });
+    window.addEventListener("keydown", resetIdle);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("mousemove", resetIdle);
+      window.removeEventListener("keydown", resetIdle);
+    };
   }, [token]);
 
   if (!token) {
@@ -72,7 +92,7 @@ export function AdminPanel({
       <div className="rounded-3xl border border-indigo-200/80 bg-gradient-to-r from-indigo-50/90 via-white to-emerald-50/70 text-slate-900 p-6 sm:p-8 shadow-xs flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <span className="font-mono-code text-[11px] font-bold uppercase tracking-widest text-indigo-600">
-            // COMMERCIAL_OPERATIONS_HUB
+            COMMERCIAL OPERATIONS HUB
           </span>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-slate-950">Studio Manajemen Komersial</h1>
           <p className="text-xs sm:text-sm text-slate-600">Kontrol terpusat portofolio produk, direktori klien, pipeline penawaran, invoice A4, dan aktivasi lisensi.</p>

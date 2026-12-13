@@ -1,5 +1,5 @@
 import { Printer, X } from "lucide-react";
-import { InvoiceA4Sheet } from "../print/InvoiceA4Sheet";
+import { InvoiceA4Sheet } from "./InvoiceA4Sheet";
 
 export interface PortalOrder {
   id: string;

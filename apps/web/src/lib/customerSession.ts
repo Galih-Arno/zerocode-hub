@@ -2,9 +2,11 @@ export interface CustomerUser {
   id: string;
   org_id: string;
   org_name: string;
+  org_type?: string;
   full_name: string;
   email: string;
   phone: string;
+  city?: string;
 }
 
 export interface CustomerSession {
@@ -12,8 +14,14 @@ export interface CustomerSession {
   user: CustomerUser;
 }
 
+export interface CheckoutIntent {
+  product_slug: string;
+  plan_code: string;
+}
+
 const TOKEN_KEY = "zc_customer_token";
 const USER_KEY = "zc_customer_user";
+const INTENT_KEY = "zc_checkout_intent";
 
 export function getCustomerSession(): CustomerSession | null {
   try {
@@ -38,6 +46,24 @@ export function clearCustomerSession(): void {
   localStorage.removeItem(USER_KEY);
 }
 
+export function saveCheckoutIntent(intent: CheckoutIntent): void {
+  try {
+    sessionStorage.setItem(INTENT_KEY, JSON.stringify(intent));
+  } catch {}
+}
+
+export function consumeCheckoutIntent(): CheckoutIntent | null {
+  try {
+    const raw = sessionStorage.getItem(INTENT_KEY) || "";
+    sessionStorage.removeItem(INTENT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CheckoutIntent;
+    return parsed?.product_slug ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function fileToDataUrl(file: File): Promise<string> {
   return new Promise((resolve, reject) => {
     if (file.size > 5 * 1024 * 1024) {
@@ -49,4 +75,10 @@ export function fileToDataUrl(file: File): Promise<string> {
     reader.onerror = () => reject(new Error("Gagal membaca file bukti transfer"));
     reader.readAsDataURL(file);
   });
+}
+
+export function sanitizeInternalRedirect(raw: string | null | undefined, fallback = "/portal"): string {
+  const val = (raw || "").trim();
+  if (!val.startsWith("/") || val.startsWith("//") || val.includes("://")) return fallback;
+  return val;
 }

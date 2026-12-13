@@ -3,31 +3,31 @@ import { Building2, GraduationCap, Store } from "lucide-react";
 export const USE_CASES = [
   {
     icon: Store,
-    tag: "CAFE, KARAOKE & UMKM",
+    tag: "KAFE, KARAOKE & UMKM",
     title: "KASIRIN Adaptif Sesuai Jenis Usaha",
-    problem: "Setiap jenis usaha punya alur kasir berbeda—kedai kopi butuh manajemen meja & resep, karaoke butuh timer durasi room, sedangkan UMKM ritel butuh kasir cepat & stok ringkas.",
+    problem: "Setiap lini usaha memiliki alur kasir berbeda—kedai kopi membutuhkan manajemen meja dan stok bahan, karaoke memerlukan penghitung durasi ruang, sedangkan UMKM butuh kasir yang ringkas.",
     solution:
-      "KASIRIN menyediakan preset khusus (KASIRIN Kafe, KASIRIN Karaoke, KASIRIN UMKM, hingga Custom) dalam satu mesin kasir offline-first yang ringan dan anti selisih.",
+      "KASIRIN menghadirkan mode khusus (KASIRIN Kafe, KASIRIN Karaoke, KASIRIN UMKM, hingga Custom) dalam satu mesin kasir offline-first yang responsif dan mencegah selisih tutup kasir.",
     headerBg: "bg-gradient-to-r from-indigo-600 to-fuchsia-600 text-white",
     pill: "bg-amber-300 text-slate-950 border-slate-950",
   },
   {
     icon: Building2,
-    tag: "PERUSAHAAN & KANTOR MODERN",
+    tag: "PERUSAHAAN & INSTANSI",
     title: "KANTORIN untuk Administrasi & Tim",
-    problem: "Surat masuk-keluar, disposisi pimpinan, jadwal kerja tim, dan laporan operasional harian sering tercecer di banyak grup chat dan folder terpisah.",
+    problem: "Surat-menyurat, disposisi pimpinan, jadwal tim, dan laporan harian sering tercecer di berbagai aplikasi percakapan maupun folder terpisah.",
     solution:
-      "KANTORIN menyatukan persuratan digital, pelacakan tugas tim, arsip dokumen, dan rekap operasional kantor dalam satu dasbor rapi yang mudah dipantau kapan saja.",
+      "KANTORIN memusatkan persuratan digital, pelacakan tugas tim, arsip dokumen, dan rekap operasional dalam satu ruang kerja yang mudah dipantau kapan saja.",
     headerBg: "bg-gradient-to-r from-cyan-500 to-blue-600 text-white",
     pill: "bg-pink-300 text-slate-950 border-slate-950",
   },
   {
     icon: GraduationCap,
-    tag: "PENDIDIKAN & VOKASI",
+    tag: "SATUAN PENDIDIKAN",
     title: "RAPORIN & SKOLA untuk Sekolah",
-    problem: "Rekap nilai puluhan guru mapel dan data induk siswa sering tercecer di banyak file terpisah sehingga wali kelas & tata usaha kewalahan saat pembagian rapor.",
+    problem: "Rekap nilai dari puluhan guru mata pelajaran dan pembaruan data induk siswa sering memakan waktu lama saat mendekati masa pembagian rapor.",
     solution:
-      "Dengan RAPORIN & SKOLA, data induk siswa, rombel, dan input nilai guru langsung teragregasi otomatis siap cetak PDF standar Kurikulum Merdeka.",
+      "Data induk siswa di SKOLA terhubung otomatis dengan pengisian nilai guru di RAPORIN, menghasilkan rekap leger dan dokumen PDF Kurikulum Merdeka dalam hitungan detik.",
     headerBg: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white",
     pill: "bg-lime-300 text-slate-950 border-slate-950",
   },
@@ -36,10 +36,10 @@ export const USE_CASES = [
 export const TESTIMONIALS = [
   {
     quote:
-      "Sejak pakai RAPORIN, rekap nilai dari guru mapel langsung menyatu otomatis ke wali kelas. Tidak ada lagi drama file Excel tercecer dan cetak rapor Kurikulum Merdeka jadi jauh lebih cepat.",
+      "Sejak beralih ke RAPORIN, rekap nilai dari seluruh guru mata pelajaran langsung tersusun otomatis ke wali kelas. Proses pencetakan rapor Kurikulum Merdeka selesai jauh lebih cepat dan minim kesalahan input.",
     author: "Filma Andriani",
     role: "Tim Kurikulum & Operator Akademik",
-    org: "Sekolah",
+    org: "Sekolah Mitra",
     app: "RAPORIN",
     cardBg: "bg-amber-50",
     badgeBg: "bg-amber-300 text-slate-950",
@@ -47,7 +47,7 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      "KASIRIN Kafe bikin alur kasir sampai dapur di kedai kami jauh lebih ngebut. Pas jam ramai atau sinyal internet lagi turun, transaksi tetap jalan mulus tanpa antre dan stok harian langsung beres.",
+      "KASIRIN Kafe membuat alur pesanan dari kasir ke dapur berjalan jauh lebih tertib. Saat jam sibuk atau koneksi internet menurun, transaksi tetap lancar tanpa antrean panjang dan stok harian langsung terhitung.",
     author: "Mas Adam",
     role: "Owner & Operational Lead",
     org: "Usaha Kafe & Kuliner",
@@ -58,7 +58,7 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      "Durasi pemakaian ruangan dan pesanan F&B di tempat kami sekarang terkunci otomatis dalam satu billing presisi lewat KASIRIN Karaoke. Selisih kasir saat pergantian shift langsung hilang.",
+      "Durasi penggunaan ruangan dan pesanan F&B kini tercatat otomatis dalam satu tagihan yang presisi lewat KASIRIN Karaoke. Selisih kasir saat pergantian shift tidak lagi terjadi.",
     author: "Ketut",
     role: "Pengelola Operasional Venue",
     org: "Usaha Hiburan & Ruangan",
@@ -69,8 +69,8 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      "KANTORIN membantu tim internal kami merapikan alur persuratan, pelaporan operasional, dan koordinasi harian perusahaan dalam satu sistem yang ringan tanpa ribet.",
-    author: "CEO",
+      "KANTORIN membantu tim internal kami menertibkan alur persuratan, pelaporan harian, dan koordinasi antar-divisi dalam satu sistem yang ringan dan mudah dipahami.",
+    author: "Pimpinan Operasional",
     role: "Chief Executive Officer",
     org: "Perusahaan Mitra",
     app: "KANTORIN",
@@ -80,10 +80,10 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      "Administrasi data induk siswa, mutasi rombel, hingga rekap rapor di sekolah kami kini jauh lebih tertib dan transparan. Guru senior maupun muda sama-sama nyaman memakainya.",
+      "Pengelolaan data induk siswa, mutasi rombel, hingga rekap rapor di sekolah kami kini jauh lebih tertib dan transparan. Seluruh guru dapat mengoperasikannya dengan nyaman.",
     author: "Kepala Sekolah",
     role: "Pimpinan Satuan Pendidikan",
-    org: "Sekolah",
+    org: "Sekolah Mitra",
     app: "SKOLA & RAPORIN",
     cardBg: "bg-emerald-50",
     badgeBg: "bg-lime-300 text-slate-950",
@@ -91,9 +91,9 @@ export const TESTIMONIALS = [
   },
   {
     quote:
-      "Sebagai pelaku UMKM ritel, kami terbantu karena tampilan KASIRIN UMKM bisa menyesuaikan kebutuhan toko kami tanpa tombol yang membingungkan. Support tim ZEROCODE juga sangat sigap.",
+      "Tampilan KASIRIN UMKM sangat ringkas dan menyesuaikan kebutuhan toko kami tanpa menu yang membingungkan. Respons dukungan teknis dari tim ZEROCODE juga sangat cepat.",
     author: "Nadia Putri",
-    role: "Pemilik Usaha Ritel & UMKM",
+    role: "Pemilik Usaha Ritel",
     org: "Usaha Kecil & Menengah",
     app: "KASIRIN UMKM",
     cardBg: "bg-rose-50",
@@ -108,17 +108,15 @@ export const FAQS = [
     a: "Paket Langganan memberi Anda akses terkelola dan pembaruan fitur otomatis selama masa aktif berjalan. Paket Jual Putus cukup dibayar satu kali untuk hak pakai permanen di server lokal instansi maupun cloud mandiri tanpa biaya berulang.",
   },
   {
-    q: "Apakah aplikasi tetap jalan kalau internet di lokasi tiba-tiba mati?",
-    a: "Bisa banget. Seluruh lini aplikasi ZEROCODE dibangun dengan arsitektur offline-first—kasir tetap bisa melayani pembeli dan guru tetap bisa mengisi nilai saat offline, lalu data otomatis sinkron saat internet menyala kembali.",
+    q: "Apakah aplikasi tetap berjalan jika koneksi internet di lokasi terputus?",
+    a: "Ya. Seluruh lini aplikasi ZEROCODE dibangun dengan arsitektur offline-first—transaksi kasir dan pengisian nilai tetap berjalan normal saat offline, lalu otomatis tersinkronisasi ketika jaringan internet kembali terhubung.",
   },
   {
-    q: "Berapa lama lisensi aktif setelah kami melakukan pembayaran?",
-    a: "Begitu Anda checkout dan mengirim konfirmasi transfer, tim studio kami memverifikasi pembayaran dan menerbitkan Serial License Key resmi langsung di Portal Pelanggan (/portal) pada hari yang sama.",
+    q: "Berapa lama lisensi aktif setelah konfirmasi pembayaran dikirim?",
+    a: "Setelah pemesanan dibuat dan bukti transfer diunggah, tim studio kami memverifikasi pembayaran dan menerbitkan Serial License Key resmi langsung di Customer Workspace (/portal) pada hari yang sama.",
   },
   {
-    q: "Apakah ada bantuan migrasi data awal dan panduan untuk tim kami?",
-    a: "Tentu! Setiap aktivasi lisensi dilengkapi panduan onboarding praktis, template impor data massal (siswa, menu, atau ruangan), serta pendampingan langsung dari tim ZEROCODE di Pasir Sakti, Lampung Timur.",
+    q: "Apakah tersedia pendampingan migrasi data awal dan panduan penggunaan?",
+    a: "Tersedia. Setiap aktivasi lisensi dilengkapi panduan penggunaan praktis, template impor data massal (siswa, menu, atau ruangan), serta pendampingan teknis langsung dari tim ZEROCODE.",
   },
 ];
-
-const WORDMARK_CHARS = "ZEROCODE".split("");

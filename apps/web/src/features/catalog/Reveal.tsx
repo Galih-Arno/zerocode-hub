@@ -15,18 +15,25 @@ export function Reveal({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+
     const obs = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
+        for (const entry of entries) {
           if (entry.isIntersecting) {
             setVisible(true);
-          } else if (entry.boundingClientRect.top > window.innerHeight * 0.92) {
+          } else if (entry.boundingClientRect.top > window.innerHeight * 0.95) {
             setVisible(false);
           }
-        });
+        }
       },
-      { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
     );
+
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
@@ -59,11 +66,11 @@ export function InteractiveTiltCard({
     const y = e.clientY - rect.top;
     const px = x / rect.width - 0.5;
     const py = y / rect.height - 0.5;
-    const rotY = px * 8;
-    const rotX = -py * 8;
+    const rotY = px * 11;
+    const rotX = -py * 11;
     el.style.setProperty("--mx", `${x}px`);
     el.style.setProperty("--my", `${y}px`);
-    el.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(-2px, -5px, 0)`;
+    el.style.transform = `perspective(900px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) translate3d(-3px, -7px, 0) scale(1.015)`;
   };
 
   const handleLeave = () => {

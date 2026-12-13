@@ -13,4 +13,5 @@ pub mod orders_admin;
 pub mod orders_public;
 pub mod plans_admin;
 pub mod customer_auth;
+pub mod customer_portal;
 pub mod releases_admin;

@@ -33,6 +33,9 @@ jobs:
       - name: Build web app for GitHub Pages
         run: npm --workspace=apps/web run build -- --base=/zerocode-hub/
 
+      - name: Add SPA 404 fallback
+        run: cp apps/web/dist/index.html apps/web/dist/404.html
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
