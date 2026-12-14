@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { Wrench, LogOut, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { HeroSection } from "./HeroSection";
 import { Reveal } from "./Reveal";
 import { CompanyShowcaseSections } from "./CompanyShowcaseSections";
 import { ProductSpecModal } from "./ProductModals";
 import { DirectCheckoutModal, type ProductPlan } from "./DirectCheckoutModal";
 import { ProductCatalogCard } from "./ProductCatalogCard";
+import { DemoRequestModal } from "./DemoRequestModal";
 import { FALLBACK_PLANS } from "../../lib/fallbackProducts";
 
 export interface Product {
@@ -40,6 +41,18 @@ export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: P
       })
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("checkout")?.trim().toLowerCase();
+    if (!slug || products.length === 0) return;
+    const found = products.find((p) => p.slug.toLowerCase() === slug);
+    if (found) {
+      setCheckoutProduct(found);
+      const url = new URL(window.location.href);
+      url.searchParams.delete("checkout");
+      window.history.replaceState({}, "", url.pathname + url.search);
+    }
+  }, [products]);
 
   const categories = ["ALL", ...Array.from(new Set(products.map((p) => p.category)))];
   const visible = filter === "ALL" ? products : products.filter((p) => p.category === filter);
@@ -114,25 +127,7 @@ export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: P
         }}
       />
 
-      {demoProduct && (
-        <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="zc-neo-card bg-white rounded-3xl w-full max-w-md p-7 text-center space-y-4">
-            <div className="mx-auto h-12 w-12 rounded-2xl bg-amber-300 border-2 border-slate-950 text-slate-950 flex items-center justify-center">
-              <Wrench className="h-6 w-6" />
-            </div>
-            <span className="inline-block font-mono-code text-[11px] font-black uppercase tracking-widest text-slate-950 bg-lime-300 border border-slate-950 px-3 py-1 rounded-full">
-              SANDBOX ENVIRONMENT // MAINTENANCE
-            </span>
-            <h3 className="font-display text-xl font-black text-slate-950">Live Demo {demoProduct.name} Sedang Upgrade</h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Server uji coba interaktif <span className="font-bold text-slate-950">{demoProduct.name}</span> sedang diperbarui oleh tim ZEROCODE di Basecamp Pasir Sakti. Silakan coba kembali beberapa saat lagi!
-            </p>
-            <button onClick={() => setDemoProduct(null)} className="zc-neo-btn w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-slate-950 hover:bg-rose-600 text-white font-bold py-3 text-sm cursor-pointer">
-              <LogOut className="h-4 w-4" /> Kembali ke Katalog
-            </button>
-          </div>
-        </div>
-      )}
+      <DemoRequestModal product={demoProduct} onClose={() => setDemoProduct(null)} />
 
       <DirectCheckoutModal
         product={checkoutProduct}

@@ -12,7 +12,7 @@ use axum::{extract::DefaultBodyLimit, routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, invoices, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin};
+use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, invoices, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin, settings_admin};
 use axum::middleware;
 use security::{build_cors, security_headers_middleware};
 use state::AppState;
@@ -38,6 +38,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let app = Router::new()
         .route("/api/health", get(public::health))
+        .route("/api/v1/public/settings", get(public::get_public_settings))
+        .route("/api/v1/admin/settings", patch(settings_admin::update_studio_settings))
         .route("/api/v1/products", get(public::list_products).post(products::create_product))
         .route("/api/v1/products/{id}", patch(products::update_product))
         .route("/api/v1/license/verify", post(public::verify_license))

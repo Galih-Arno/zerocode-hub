@@ -16,3 +16,4 @@ pub mod customer_auth;
 pub mod customer_portal;
 pub mod customer_portal_actions;
 pub mod releases_admin;
+pub mod settings_admin;

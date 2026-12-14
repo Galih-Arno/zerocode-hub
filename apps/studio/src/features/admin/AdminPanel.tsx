@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import {
-  KeyRound, LogOut, Package, Building2, CheckCircle2, Sparkles, FileSpreadsheet, Wallet,
+  KeyRound, LogOut, Package, Building2, CheckCircle2, Sparkles, FileSpreadsheet, Wallet, MessageCircle,
 } from "lucide-react";
 import type { Product } from "../catalog/CatalogView";
 import { InvoicePrintView } from "../print/InvoicePrintView";
@@ -11,6 +11,7 @@ import { ProductCatalogTab } from "../studio/ProductCatalogTab";
 import { OrganizationsTab } from "../studio/OrganizationsTab";
 import { OrdersFulfillmentTab } from "../studio/OrdersFulfillmentTab";
 import { ReleaseManagerTab } from "../studio/ReleaseManagerTab";
+import { ConciergeSettingsTab } from "../studio/ConciergeSettingsTab";
 import type { InvoiceDraftContext, LicenseRow, OrganizationRow, QuotationRow } from "../studio/types";
 
 export function AdminPanel({
@@ -25,7 +26,7 @@ export function AdminPanel({
   const initialTab = params.get("tab") === "invoice" ? "invoice" : "licenses";
   const initialProd = params.get("product") || "Raporin";
 
-  const [subTab, setSubTab] = useState<"orders" | "licenses" | "organizations" | "quotations" | "products" | "releases" | "invoice">(initialTab);
+  const [subTab, setSubTab] = useState<"orders" | "licenses" | "organizations" | "quotations" | "products" | "releases" | "invoice" | "settings">(initialTab);
   const [quotations, setQuotations] = useState<QuotationRow[]>([]);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationRow[]>([]);
@@ -136,6 +137,7 @@ export function AdminPanel({
           { id: "invoice", label: "Invoice A4 & Tagihan", icon: FileSpreadsheet },
           { id: "products", label: `Produk Jual (${products.length})`, icon: Package },
           { id: "releases", label: "Rilis Installer", icon: Package },
+          { id: "settings", label: "Kontak & Demo", icon: MessageCircle },
         ].map((t) => (
           <button
             key={t.id}
@@ -178,6 +180,7 @@ export function AdminPanel({
         <ProductCatalogTab token={token} products={products} onProductsUpdated={onProductsUpdated} />
       )}
       {subTab === "releases" && <ReleaseManagerTab token={token} products={products} />}
+      {subTab === "settings" && <ConciergeSettingsTab token={token} />}
     </div>
   );
 }

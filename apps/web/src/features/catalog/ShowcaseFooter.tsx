@@ -1,7 +1,27 @@
-import { ArrowUpRight, MapPin, Shield, Sparkles } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, MapPin, MessageCircle, Send, Shield, Sparkles } from "lucide-react";
 import { Reveal, InteractiveTiltCard } from "./Reveal";
+import { FALLBACK_ADMIN_TG, FALLBACK_ADMIN_WA, normalizeTelegram, normalizeWhatsApp } from "../../lib/demoConcierge";
 
 export function ShowcaseFooter({ onExploreCatalog }: { onExploreCatalog: () => void }) {
+  const [adminWa, setAdminWa] = useState(FALLBACK_ADMIN_WA);
+  const [adminTg, setAdminTg] = useState(FALLBACK_ADMIN_TG);
+
+  useEffect(() => {
+    fetch("/api/v1/public/settings")
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((j) => {
+        if (j?.success && j.data) {
+          if (j.data.admin_whatsapp) setAdminWa(j.data.admin_whatsapp);
+          if (j.data.admin_telegram) setAdminTg(j.data.admin_telegram);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const waHref = `https://wa.me/${normalizeWhatsApp(adminWa)}?text=${encodeURIComponent("Halo Tim ZEROCODE, saya ingin berkonsultasi mengenai solusi perangkat lunak ZEROCODE.")}`;
+  const tgHref = `https://t.me/${normalizeTelegram(adminTg)}`;
+
   return (
     <>
       <section className="mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
@@ -87,7 +107,16 @@ export function ShowcaseFooter({ onExploreCatalog }: { onExploreCatalog: () => v
               <p className="font-black text-slate-950 uppercase tracking-wider">Layanan Klien</p>
               <ul className="space-y-2 text-slate-600 font-medium">
                 <li><a href="/portal" className="hover:text-indigo-600 font-extrabold text-indigo-600">Customer Workspace</a></li>
-                <li><span>billing@zerocode.id</span></li>
+                <li>
+                  <a href={waHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-emerald-700 font-semibold">
+                    <MessageCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> WhatsApp Admin
+                  </a>
+                </li>
+                <li>
+                  <a href={tgHref} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 hover:text-sky-700 font-semibold">
+                    <Send className="h-3.5 w-3.5 text-sky-600 shrink-0" /> Telegram Admin
+                  </a>
+                </li>
                 <li><span>support@zerocode.id</span></li>
               </ul>
             </div>
