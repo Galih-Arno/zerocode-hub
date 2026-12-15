@@ -131,7 +131,7 @@ export function DirectCheckoutModal({ product, plans, initialPlanCode, onClose, 
                       </div>
                       <p className="font-display text-base font-extrabold text-indigo-700 mt-1.5">{fmtRp(pl.price_idr)}</p>
                       <span className="block font-mono-code text-[10px] text-slate-500 mt-0.5">
-                        {pl.billing_cycle === "ONE_TIME" ? "Sekali bayar selamanya" : pl.billing_cycle === "MONTHLY" ? "Per bulan" : "Per 12 bulan"}
+                        {pl.billing_cycle === "MONTHLY" ? "Langganan per bulan" : "Langganan per 12 bulan"}
                       </span>
                     </button>
                   );

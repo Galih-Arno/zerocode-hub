@@ -7,7 +7,7 @@ use crate::{auth::require_admin, error::AppError, models::{CreateInvoiceReq, Inv
 
 pub(crate) fn normalize_license_model(raw: &str) -> &'static str {
     match raw.trim().to_uppercase().as_str() {
-        "ONE_TIME" | "PERPETUAL" | "PERPETUAL_ONPREMISE" => "PERPETUAL",
+        
         "MONTHLY" => "MONTHLY",
         _ => "YEARLY",
     }

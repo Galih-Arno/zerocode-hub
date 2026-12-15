@@ -127,7 +127,7 @@ export function HeroSection({ productCount, onExploreCatalog, onScrollToSection 
               accent: "border-lime-300/40 bg-lime-300/10 text-lime-300",
               badge: "bg-lime-300 text-slate-950",
               title: "Skema Lisensi Fleksibel",
-              desc: "Bebas pilih paket langganan Bulanan, Tahunan, atau Lisensi Permanen sekali bayar sesuai skala anggaran instansi.",
+              desc: "Tersedia paket langganan Bulanan maupun Tahunan yang fleksibel sesuai skala operasional dan anggaran instansi Anda.",
               delay: "920ms",
             },
             {

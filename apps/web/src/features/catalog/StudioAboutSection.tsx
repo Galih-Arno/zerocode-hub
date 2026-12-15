@@ -67,7 +67,7 @@ export function StudioAboutSection() {
               <span className="font-mono-code text-xs font-black text-amber-200">03 • LISENSI FLEKSIBEL</span>
               <p className="font-display text-3xl sm:text-5xl font-black text-white">3 Opsi</p>
               <p className="text-xs text-cyan-50 leading-relaxed">
-                Tersedia paket langganan Bulanan, Tahunan, dan Lisensi Permanen sekali bayar.
+                Tersedia paket langganan Bulanan dan Tahunan dengan pembaruan berkelanjutan.
               </p>
             </InteractiveTiltCard>
 

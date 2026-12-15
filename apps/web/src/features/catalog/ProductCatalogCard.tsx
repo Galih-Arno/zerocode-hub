@@ -100,7 +100,7 @@ export function ProductCatalogCard({ product: p, index: idx, plans, onCheckout, 
 
             <ul className="mt-4 space-y-1.5 border-t border-slate-200 pt-3 font-mono-code text-[11px] font-semibold text-slate-700">
               <li className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Bulanan / Tahunan / Jual Putus
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" /> Langganan Bulanan &amp; Tahunan
               </li>
               <li className="flex items-center gap-1.5">
                 <Shield className="h-3.5 w-3.5 text-indigo-600 shrink-0" /> Serial Aktivasi &amp; Support Studio

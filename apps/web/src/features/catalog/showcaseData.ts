@@ -104,8 +104,8 @@ export const TESTIMONIALS = [
 
 export const FAQS = [
   {
-    q: "Apa bedanya paket Langganan (Bulanan/Tahunan) dan Jual Putus (Permanen)?",
-    a: "Paket Langganan memberi Anda akses terkelola dan pembaruan fitur otomatis selama masa aktif berjalan. Paket Jual Putus cukup dibayar satu kali untuk hak pakai permanen di server lokal instansi maupun cloud mandiri tanpa biaya berulang.",
+    q: "Apa bedanya paket Langganan Bulanan dan Langganan Tahunan?",
+    a: "Keduanya memberikan akses penuh, dukungan teknis, serta pembaruan fitur dan regulasi otomatis selama masa aktif berjalan. Paket Tahunan menawarkan biaya lebih hemat untuk perencanaan anggaran tahunan instansi.",
   },
   {
     q: "Apakah aplikasi tetap berjalan jika koneksi internet di lokasi terputus?",

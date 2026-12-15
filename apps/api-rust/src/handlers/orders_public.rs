@@ -21,7 +21,7 @@ pub async fn list_plans(State(st): State<AppState>) -> Result<Json<Value>, AppEr
                 pp.plan_code, pp.name, pp.billing_cycle, pp.price_idr::float8 AS price_idr,
                 pp.max_quota, pp.features, pp.is_popular
          FROM product_plans pp JOIN products p ON p.id = pp.product_id
-         WHERE pp.is_active = TRUE AND p.is_active = TRUE ORDER BY pp.price_idr ASC"
+         WHERE pp.is_active = TRUE AND p.is_active = TRUE AND UPPER(pp.billing_cycle) IN ('MONTHLY', 'YEARLY') ORDER BY pp.price_idr ASC"
     ).fetch_all(&st.db).await?;
     Ok(Json(json!({ "success": true, "data": rows })))
 }
@@ -31,7 +31,7 @@ pub async fn create_checkout(State(st): State<AppState>, headers: HeaderMap, Jso
     let claims = require_customer(&headers, &st.admin_secret)
         .map_err(|_| AppError::Unauthorized("Silakan daftar atau masuk ke akun pelanggan terlebih dahulu sebelum checkout".into()))?;
 
-    let plan = sqlx::query("SELECT pp.id, pp.product_id, pp.price_idr::float8 AS price FROM product_plans pp JOIN products p ON p.id = pp.product_id WHERE pp.plan_code = $1 AND pp.is_active = TRUE")
+    let plan = sqlx::query("SELECT pp.id, pp.product_id, pp.price_idr::float8 AS price FROM product_plans pp JOIN products p ON p.id = pp.product_id WHERE pp.plan_code = $1 AND pp.is_active = TRUE AND UPPER(pp.billing_cycle) IN ('MONTHLY', 'YEARLY')")
         .bind(body.plan_code.trim()).fetch_optional(&st.db).await?
         .ok_or_else(|| AppError::NotFound("Paket produk tidak ditemukan".into()))?;
 
@@ -85,9 +85,6 @@ pub async fn request_portal_renewal(State(st): State<AppState>, headers: HeaderM
     let lic = sqlx::query("SELECT l.id AS lic_id, l.organization_id, l.product_id, l.license_model, o.name AS org_name, o.pic_name, o.pic_phone, o.pic_email FROM licenses_subscriptions l JOIN organizations o ON o.id = l.organization_id WHERE UPPER(l.license_key) = UPPER($1) AND l.organization_id = $2")
         .bind(body.license_key.trim()).bind(claims.org_id).fetch_optional(&st.db).await?
         .ok_or_else(|| AppError::NotFound("Lisensi tidak ditemukan pada akun institusi Anda".into()))?;
-    if lic.get::<String, _>("license_model") == "PERPETUAL" {
-        return Err(AppError::BadRequest("Lisensi Jual Putus (Perpetual) sudah aktif permanen tanpa perpanjangan".into()));
-    }
     let (lic_id, org_id, prod_id): (Uuid, Uuid, Uuid) = (lic.get("lic_id"), lic.get("organization_id"), lic.get("product_id"));
     let plan = sqlx::query("SELECT id, price_idr::float8 AS price FROM product_plans WHERE plan_code = $1 AND product_id = $2 AND is_active = TRUE AND billing_cycle IN ('MONTHLY', 'YEARLY')")
         .bind(body.plan_code.trim()).bind(prod_id).fetch_optional(&st.db).await?

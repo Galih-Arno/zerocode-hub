@@ -84,7 +84,7 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
   const [canceling, setCanceling] = useState(false);
   const [resettingSeats, setResettingSeats] = useState(false);
   const remDays = getRemainingDays(o.valid_until);
-  const isSub = o.billing_cycle !== "ONE_TIME" && o.billing_cycle !== "PERPETUAL";
+  const isSub = true;
 
   const handleCopy = () => {
     navigator.clipboard.writeText(o.license_key || "");
@@ -201,7 +201,7 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
           <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 text-slate-300">
               <CalendarClock className="h-3.5 w-3.5 text-cyan-400" />
-              {remDays === null ? "Masa Aktif: Selamanya (Lisensi Jual Putus)" : remDays > 0 ? `Aktif hingga ${new Date(o.valid_until!).toLocaleDateString("id-ID")} (Sisa ${remDays} hari)` : "Masa aktif habis"}
+              {remDays === null ? "Masa Aktif: Berlangganan Aktif" : remDays > 0 ? `Aktif hingga ${new Date(o.valid_until!).toLocaleDateString("id-ID")} (Sisa ${remDays} hari)` : "Masa aktif habis"}
             </span>
             {isSub && (
               <button type="button" onClick={() => onRenew(o)} className="inline-flex items-center gap-1.5 rounded-xl bg-lime-300 hover:bg-cyan-300 text-slate-950 px-3 py-1.5 font-bold text-xs transition-colors cursor-pointer">

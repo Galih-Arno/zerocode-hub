@@ -38,7 +38,7 @@ pub async fn run_verify_license(st: &AppState, headers: &HeaderMap) -> (StatusCo
     let mut status: String = lic.get("status");
     let (product_slug, organization_name, license_model): (String, String, String) = (lic.get("product_slug"), lic.get("organization_name"), lic.get("license_model"));
     let valid_until: Option<DateTime<Utc>> = lic.get("valid_until");
-    let is_expired = license_model != "PERPETUAL" && valid_until.map(|exp| exp < Utc::now()).unwrap_or(false);
+    let is_expired = valid_until.map(|exp| exp < Utc::now()).unwrap_or(false);
 
     if is_expired && matches!(status.as_str(), "ACTIVE" | "TRIAL" | "GRACE_PERIOD") {
         status = "EXPIRED".into();

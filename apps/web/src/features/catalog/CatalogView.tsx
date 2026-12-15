@@ -82,7 +82,7 @@ export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: P
                 Produk &amp; Solusi Perangkat Lunak
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Klik <span className="font-bold text-slate-950">Beli Lisensi</span> untuk memilih skema Bulanan, Tahunan, atau Jual Putus secara instan.
+                Klik <span className="font-bold text-slate-950">Beli Lisensi</span> untuk memilih skema Langganan Bulanan atau Tahunan secara instan.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">

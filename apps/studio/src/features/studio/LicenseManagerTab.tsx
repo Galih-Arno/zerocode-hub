@@ -93,8 +93,7 @@ export function LicenseManagerTab({
         <select value={licenseType} onChange={(e) => setLicenseType(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm">
           <option value="MONTHLY">Langganan Bulanan (1 Bulan)</option>
           <option value="YEARLY">Langganan Tahunan (1 Tahun)</option>
-          <option value="PERPETUAL">Jual Putus (Permanen)</option>
-        </select>
+                  </select>
         <button type="submit" className="zc-neu-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer">
           <Plus className="h-4 w-4" /> Terbitkan Lisensi
         </button>

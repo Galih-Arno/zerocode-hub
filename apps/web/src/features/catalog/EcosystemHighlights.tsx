@@ -20,8 +20,8 @@ export function EcosystemHighlights({ onScrollToCatalog }: { onScrollToCatalog: 
       icon: Server,
       badge: "FLEXIBLE_LICENSING",
       accent: "text-cyan-700 border-cyan-200 bg-cyan-50",
-      title: "Bebas Pilih Cloud SaaS atau Jual Putus",
-      desc: "Mulai dari langganan Cloud terima beres hingga lisensi permanen (On-Premise) di server lokal instansi Anda dengan kendali penuh atas basis data.",
+      title: "Fleksibel Cloud SaaS atau Server Mandiri",
+      desc: "Tersedia paket langganan Cloud siap pakai maupun instalasi mandiri di VPS atau server instansi Anda dengan pembaruan fitur berkelanjutan.",
     },
   ];
 

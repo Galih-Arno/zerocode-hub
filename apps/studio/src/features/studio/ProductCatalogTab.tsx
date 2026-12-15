@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { Pencil, Plus, X, Layers, CheckCircle2 } from "lucide-react";
+import { Pencil, Plus, Layers, CheckCircle2 } from "lucide-react";
 import { readApiError } from "../../lib/api";
 import { ProductFormEditor } from "./ProductFormEditor";
 
@@ -45,7 +45,6 @@ export function ProductCatalogTab({
   const [demoUrl, setDemoUrl] = useState("");
   const [priceMonthly, setPriceMonthly] = useState("150000");
   const [priceYearly, setPriceYearly] = useState("1500000");
-  const [priceOnetime, setPriceOnetime] = useState("3500000");
   const [saving, setSaving] = useState(false);
 
   const loadPlans = () => {
@@ -65,7 +64,6 @@ export function ProductCatalogTab({
     setDemoUrl("");
     setPriceMonthly("150000");
     setPriceYearly("1500000");
-    setPriceOnetime("3500000");
   };
 
   const openEdit = (p: Product) => {
@@ -79,17 +77,15 @@ export function ProductCatalogTab({
     setDemoUrl(p.demo_url || "");
     setPriceMonthly(String(Math.round(pPlans.find((pl) => pl.billing_cycle === "MONTHLY")?.price_idr || 0)));
     setPriceYearly(String(Math.round(pPlans.find((pl) => pl.billing_cycle === "YEARLY")?.price_idr || 0)));
-    setPriceOnetime(String(Math.round(pPlans.find((pl) => pl.billing_cycle === "ONE_TIME")?.price_idr || 0)));
     setMode("EDIT");
   };
 
-  const syncTierPlans = async (prodSlug: string, mVal: string, yVal: string, oVal: string) => {
+  const syncTierPlans = async (prodSlug: string, mVal: string, yVal: string) => {
     const prefix = prodSlug.toUpperCase().replace(/[^A-Z0-9]/g, "-");
     const existing = plans.filter((pl) => pl.product_slug === prodSlug);
     const tiers = [
       { cycle: "MONTHLY", code: `${prefix}-MONTHLY`, label: "Langganan Bulanan", val: Number(mVal) || 0, popular: false },
       { cycle: "YEARLY", code: `${prefix}-YEARLY`, label: "Langganan Tahunan", val: Number(yVal) || 0, popular: true },
-      { cycle: "ONE_TIME", code: `${prefix}-ONETIME`, label: "Jual Putus (Lisensi Permanen)", val: Number(oVal) || 0, popular: false },
     ];
     for (const t of tiers) {
       const matched = existing.find((e) => e.billing_cycle === t.cycle);
@@ -107,37 +103,52 @@ export function ProductCatalogTab({
           }),
         });
         if (!res.ok) alert(await readApiError(res, `Gagal menyimpan paket ${t.label}`));
-      } else if (matched) {
-        await fetch(`/api/v1/admin/plans/${matched.id}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}` } });
       }
     }
-    loadPlans();
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSave = async (e: FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      const cleanSlug = slug.trim().toLowerCase();
-      const isCreate = mode === "CREATE";
-      const res = await fetch(isCreate ? "/api/v1/products" : `/api/v1/products/${editingId}`, {
-        method: isCreate ? "POST" : "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-        body: JSON.stringify({
-          ...(isCreate ? { slug: cleanSlug } : { is_active: true }),
-          name: name.trim(),
-          category,
-          tagline: tagline.trim(),
-          description: description.trim(),
-          demo_url: demoUrl.trim() || null,
-        }),
-      });
-      if (!res.ok) {
-        alert(await readApiError(res, isCreate ? "Gagal menambahkan produk" : "Gagal memperbarui produk"));
-        return;
+      if (mode === "CREATE") {
+        const res = await fetch("/api/v1/admin/products", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            slug: slug.trim().toLowerCase(),
+            name: name.trim(),
+            category,
+            tagline: tagline.trim(),
+            description: description.trim(),
+            demo_url: demoUrl.trim() || null,
+          }),
+        });
+        if (!res.ok) {
+          alert(await readApiError(res, "Gagal menambahkan produk"));
+          return;
+        }
+        await syncTierPlans(slug.trim().toLowerCase(), priceMonthly, priceYearly);
+      } else if (mode === "EDIT" && editingId) {
+        const res = await fetch(`/api/v1/admin/products/${editingId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({
+            name: name.trim(),
+            category,
+            tagline: tagline.trim(),
+            description: description.trim(),
+            demo_url: demoUrl.trim() || null,
+          }),
+        });
+        if (!res.ok) {
+          alert(await readApiError(res, "Gagal memperbarui produk"));
+          return;
+        }
+        await syncTierPlans(slug, priceMonthly, priceYearly);
       }
-      await syncTierPlans(cleanSlug, priceMonthly, priceYearly, priceOnetime);
       resetForm();
+      loadPlans();
       onProductsUpdated();
     } finally {
       setSaving(false);
@@ -145,19 +156,18 @@ export function ProductCatalogTab({
   };
 
   return (
-    <div className="space-y-6">
-      <div className="zc-neu-card zc-neu-stagger flex flex-wrap items-center justify-between gap-3 rounded-3xl px-5 py-4">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-display font-extrabold text-base text-slate-900">Katalog Produk &amp; Pengaturan Skema Harga</h3>
-          <p className="text-xs text-slate-600">Klik Edit pada kartu produk untuk mengubah detail &amp; harga langsung di bawah tanpa popup modal.</p>
+          <h3 className="font-display font-extrabold text-lg text-slate-900">Katalog Produk &amp; Skema Langganan</h3>
+          <p className="text-xs text-slate-600">Atur harga paket langganan Bulanan &amp; Tahunan untuk seluruh produk.</p>
         </div>
-        {mode === "IDLE" ? (
-          <button onClick={() => { resetForm(); setMode("CREATE"); }} className="zc-neu-btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold cursor-pointer">
+        {mode === "IDLE" && (
+          <button
+            onClick={() => { resetForm(); setMode("CREATE"); }}
+            className="zc-neu-btn-primary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold cursor-pointer"
+          >
             <Plus className="h-3.5 w-3.5" /> Tambah Produk Baru
-          </button>
-        ) : (
-          <button onClick={resetForm} className="zc-neu-btn inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold text-slate-700 cursor-pointer">
-            <X className="h-3.5 w-3.5" /> Tutup Form Editor
           </button>
         )}
       </div>
@@ -165,22 +175,31 @@ export function ProductCatalogTab({
       {mode !== "IDLE" && (
         <ProductFormEditor
           mode={mode}
-          slug={slug} onSlugChange={setSlug}
-          name={name} onNameChange={setName}
-          category={category} onCategoryChange={setCategory}
-          tagline={tagline} onTaglineChange={setTagline}
-          description={description} onDescriptionChange={setDescription}
-          demoUrl={demoUrl} onDemoUrlChange={setDemoUrl}
-          priceMonthly={priceMonthly} onPriceMonthlyChange={setPriceMonthly}
-          priceYearly={priceYearly} onPriceYearlyChange={setPriceYearly}
-          priceOnetime={priceOnetime} onPriceOnetimeChange={setPriceOnetime}
-          saving={saving} onCancel={resetForm} onSubmit={handleSubmit}
+          slug={slug}
+          onSlugChange={setSlug}
+          name={name}
+          onNameChange={setName}
+          category={category}
+          onCategoryChange={setCategory}
+          tagline={tagline}
+          onTaglineChange={setTagline}
+          description={description}
+          onDescriptionChange={setDescription}
+          demoUrl={demoUrl}
+          onDemoUrlChange={setDemoUrl}
+          priceMonthly={priceMonthly}
+          onPriceMonthlyChange={setPriceMonthly}
+          priceYearly={priceYearly}
+          onPriceYearlyChange={setPriceYearly}
+          saving={saving}
+          onCancel={resetForm}
+          onSubmit={handleSave}
         />
       )}
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {products.map((p, idx) => {
-          const pPlans = plans.filter((pl) => pl.product_slug === p.slug);
+          const pPlans = plans.filter((pl) => pl.product_slug === p.slug && (pl.billing_cycle === "MONTHLY" || pl.billing_cycle === "YEARLY"));
           const isSelected = mode === "EDIT" && editingId === p.id;
           return (
             <div key={p.id} style={{ animationDelay: `${idx * 65}ms` }} className={`zc-neu-card zc-neu-card-hover zc-neu-stagger rounded-3xl p-5 flex flex-col justify-between gap-4 ${isSelected ? "ring-2 ring-indigo-600" : ""}`}>
@@ -197,11 +216,11 @@ export function ProductCatalogTab({
                 <div className="mt-3 pt-2.5 border-t border-slate-300/60 space-y-1.5">
                   {pPlans.length > 0 ? pPlans.map((pl) => (
                     <div key={pl.id} className="zc-neu-inset flex items-center justify-between text-[11px] font-mono-code text-slate-700 rounded-xl px-2.5 py-1.5">
-                      <span>{pl.billing_cycle === "MONTHLY" ? "Bulanan" : pl.billing_cycle === "YEARLY" ? "Tahunan" : "Jual Putus"}</span>
+                      <span>{pl.billing_cycle === "MONTHLY" ? "Langganan Bulanan" : "Langganan Tahunan"}</span>
                       <span className="font-bold text-slate-900">{fmtRp(pl.price_idr)}</span>
                     </div>
                   )) : (
-                    <span className="text-[11px] text-amber-700">Belum ada harga diatur</span>
+                    <span className="text-[11px] text-amber-700">Belum ada harga langganan</span>
                   )}
                 </div>
               </div>

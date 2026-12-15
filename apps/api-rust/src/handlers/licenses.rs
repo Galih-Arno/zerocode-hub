@@ -82,7 +82,7 @@ pub async fn create_license(
          RETURNING id, license_key"
     )
     .bind(org_id).bind(prod_id).bind(&license_key)
-    .bind(match body.license_model.trim().to_uppercase().as_str() { "MONTHLY" => "MONTHLY", "PERPETUAL" | "PERPETUAL_ONPREMISE" | "ONE_TIME" => "PERPETUAL", _ => "YEARLY" })
+    .bind(match body.license_model.trim().to_uppercase().as_str() { "MONTHLY" => "MONTHLY", _ => "YEARLY" })
     .fetch_one(&st.db)
     .await?;
 

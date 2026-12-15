@@ -39,7 +39,7 @@ export function ProductSpecModal({
           </div>
           <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
             <p className="font-mono-code font-bold text-emerald-700">SKEMA ON-PREMISE</p>
-            <p className="text-slate-600 mt-1">Instalasi di server lokal instansi/outlet dengan lisensi permanen &amp; akses penuh.</p>
+            <p className="text-slate-600 mt-1">Instalasi mandiri di VPS atau server lokal instansi dengan pembaruan fitur &amp; dukungan berkelanjutan.</p>
           </div>
         </div>
 
@@ -158,7 +158,7 @@ export function QuotationRequestModal({
               <label className="block font-mono-code text-xs font-bold text-slate-700 mb-1">SKEMA LISENSI</label>
               <select value={planType} onChange={(e) => setPlanType(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
                 <option value="Cloud SaaS Tahunan">Cloud SaaS Tahunan (Terima Beres + Server)</option>
-                <option value="Jual Putus On-Premise">Jual Putus On-Premise (Instalasi Server Lokal)</option>
+                <option value="Langganan Tahunan Enterprise">Langganan Tahunan (VPS / Server Mandiri)</option>
                 <option value="Uji Coba / Demo Sandbox">Uji Coba / Demo Sandbox</option>
               </select>
             </div>

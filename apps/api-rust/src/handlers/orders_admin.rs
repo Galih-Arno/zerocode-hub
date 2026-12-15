@@ -45,7 +45,7 @@ pub async fn approve_order(State(st): State<AppState>, headers: HeaderMap, Path(
     let renewal_lic_id: Option<Uuid> = ord.get("renewal_license_id");
     let (slug, prod_name, cycle, total, method): (String, String, String, f64, String) =
         (ord.get("product_slug"), ord.get("product_name"), ord.get("cycle"), ord.get("total"), ord.get("payment_method"));
-    let model = match cycle.as_str() { "ONE_TIME" | "PERPETUAL" => "PERPETUAL", "MONTHLY" => "MONTHLY", _ => "YEARLY" };
+    let model = match cycle.as_str() { "MONTHLY" => "MONTHLY", _ => "YEARLY" };
 
     let (lic_id, license_key): (Uuid, String) = if let Some(existing_id) = renewal_lic_id {
         let existing_key: String = sqlx::query_scalar(

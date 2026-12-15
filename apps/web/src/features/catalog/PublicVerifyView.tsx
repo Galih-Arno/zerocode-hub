@@ -53,7 +53,7 @@ export function PublicVerifyView({ onBackStore }: { onBackStore: () => void }) {
     runVerify(code);
   };
 
-  const isPositive = result && (result.status === "ACTIVE" || result.status === "PAID" || result.status === "PERPETUAL");
+  const isPositive = result && (result.status === "ACTIVE" || result.status === "PAID");
 
   return (
     <div className="min-h-screen zc-neu-bg flex flex-col">
@@ -141,7 +141,7 @@ export function PublicVerifyView({ onBackStore }: { onBackStore: () => void }) {
                   <dt className="text-slate-500 font-semibold">{result.doc_type === "LICENSE" ? "Masa Berlaku" : "Nominal Tercatat"}</dt>
                   <dd className="font-mono-code font-bold text-slate-900 mt-0.5">
                     {result.doc_type === "LICENSE"
-                      ? (result.valid_until ? new Date(result.valid_until).toLocaleDateString("id-ID") : "PERMANEN (JUAL PUTUS)")
+                      ? (result.valid_until ? new Date(result.valid_until).toLocaleDateString("id-ID") : "AKTIF BERLANGGANAN")
                       : `Rp ${Math.round(result.total_amount || 0).toLocaleString("id-ID")}`}
                   </dd>
                 </div>
