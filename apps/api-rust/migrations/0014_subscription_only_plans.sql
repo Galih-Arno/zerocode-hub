@@ -4,4 +4,4 @@ SET is_active = FALSE
 WHERE UPPER(billing_cycle) IN ('ONE_TIME', 'PERPETUAL');
 
 UPDATE products
-SET pricing_models = 'MONTHLY,YEARLY';
+SET pricing_models = '["MONTHLY","YEARLY"]'::jsonb;
