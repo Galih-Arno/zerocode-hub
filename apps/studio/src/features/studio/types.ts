@@ -21,6 +21,8 @@ export interface LicenseRow {
   product_slug: string;
   model: string;
   status: string;
+  max_seats?: number;
+  used_seats?: number;
 }
 
 export interface InvoiceDraftContext {

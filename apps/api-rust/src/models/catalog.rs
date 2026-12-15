@@ -1,4 +1,3 @@
-use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::FromRow;
@@ -59,18 +58,6 @@ pub struct UpsertPlanReq {
     pub billing_cycle: String,
     pub price_idr: f64,
     pub is_popular: bool,
-}
-
-#[derive(Serialize, FromRow)]
-pub struct LicenseListRow {
-    pub id: Uuid,
-    pub org: String,
-    pub product: String,
-    pub product_slug: String,
-    pub model: String,
-    pub status: String,
-    pub key: String,
-    pub valid_until: Option<DateTime<Utc>>,
 }
 
 #[derive(Deserialize)]

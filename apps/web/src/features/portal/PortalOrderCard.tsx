@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   KeyRound, CheckCircle2, Clock, Copy, Check, FileText,
-  RefreshCw, AlertCircle, CalendarClock, Download, PackageCheck, Trash2
+  RefreshCw, AlertCircle, CalendarClock, Download, PackageCheck, Trash2, MonitorSmartphone, RotateCcw
 } from "lucide-react";
 import { readApiError } from "../../lib/api";
 import { PaymentProofForm } from "./PaymentProofForm";
@@ -16,6 +16,21 @@ export interface AppRelease {
   download_url: string;
   sha256_checksum: string;
   release_notes: string;
+}
+
+export interface DeviceSeat {
+  id: string;
+  license_id: string;
+  machine_id: string;
+  device_name: string;
+  activated_at: string;
+  last_seen_at: string;
+}
+
+export interface LicenseQuotaInfo {
+  license_id: string;
+  license_key: string;
+  max_seats: number;
 }
 
 const fmtRp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
@@ -57,14 +72,17 @@ interface OrderCardProps {
   order: PortalOrder;
   index?: number;
   token: string;
+  quota?: LicenseQuotaInfo;
+  seats?: DeviceSeat[];
   onReload: () => void;
   onPrint: (order: PortalOrder) => void;
   onRenew: (order: PortalOrder) => void;
 }
 
-export function PortalOrderCard({ order: o, index = 0, token, onReload, onPrint, onRenew }: OrderCardProps) {
+export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [], onReload, onPrint, onRenew }: OrderCardProps) {
   const [copied, setCopied] = useState(false);
   const [canceling, setCanceling] = useState(false);
+  const [resettingSeats, setResettingSeats] = useState(false);
   const remDays = getRemainingDays(o.valid_until);
   const isSub = o.billing_cycle !== "ONE_TIME" && o.billing_cycle !== "PERPETUAL";
 
@@ -88,6 +106,25 @@ export function PortalOrderCard({ order: o, index = 0, token, onReload, onPrint,
       onReload();
     } finally {
       setCanceling(false);
+    }
+  };
+
+  const handleResetSeats = async () => {
+    if (!quota?.license_id) return;
+    if (!window.confirm("Reset aktivasi perangkat lama? Perangkat sebelumnya harus aktivasi ulang saat online.")) return;
+    setResettingSeats(true);
+    try {
+      const res = await fetch(`/api/v1/portal/licenses/${quota.license_id}/reset-seats`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${token}` },
+      });
+      if (!res.ok) {
+        alert(await readApiError(res, "Gagal mereset slot perangkat"));
+        return;
+      }
+      onReload();
+    } finally {
+      setResettingSeats(false);
     }
   };
 
@@ -147,6 +184,20 @@ export function PortalOrderCard({ order: o, index = 0, token, onReload, onPrint,
               </button>
             </div>
           </div>
+
+          <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-slate-300">
+              <MonitorSmartphone className="h-3.5 w-3.5 text-emerald-400" />
+              Perangkat Aktif: <strong className="text-white">{seats.length} / {quota?.max_seats ?? 1}</strong>
+              {seats.length > 0 && <span className="text-slate-400">({seats.map((s) => s.device_name).join(", ")})</span>}
+            </span>
+            {seats.length > 0 && quota?.license_id && (
+              <button type="button" disabled={resettingSeats} onClick={handleResetSeats} className="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-rose-500/80 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer">
+                <RotateCcw className="h-3 w-3" /> {resettingSeats ? "Mereset..." : "Reset Perangkat"}
+              </button>
+            )}
+          </div>
+
           <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 text-slate-300">
               <CalendarClock className="h-3.5 w-3.5 text-cyan-400" />

@@ -17,3 +17,6 @@ pub mod customer_portal;
 pub mod customer_portal_actions;
 pub mod releases_admin;
 pub mod settings_admin;
+pub mod license_seats;
+pub mod public_doc_verify;
+pub mod customer_password_reset;

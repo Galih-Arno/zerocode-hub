@@ -12,7 +12,7 @@ use axum::{extract::DefaultBodyLimit, routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, invoices, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin, settings_admin};
+use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, invoices, license_seats, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin, settings_admin};
 use axum::middleware;
 use security::{build_cors, security_headers_middleware};
 use state::AppState;
@@ -39,6 +39,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let app = Router::new()
         .route("/api/health", get(public::health))
         .route("/api/v1/public/settings", get(public::get_public_settings))
+        .route("/api/v1/public/verify", get(handlers::public_doc_verify::verify_public_document))
         .route("/api/v1/admin/settings", patch(settings_admin::update_studio_settings))
         .route("/api/v1/products", get(public::list_products).post(products::create_product))
         .route("/api/v1/products/{id}", patch(products::update_product))
@@ -48,6 +49,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/auth/login", post(h_auth::login))
         .route("/api/v1/customer/register", post(c_auth::register_customer))
         .route("/api/v1/customer/login", post(c_auth::login_customer))
+        .route("/api/v1/customer/forgot-password", post(handlers::customer_password_reset::request_password_reset))
+        .route("/api/v1/customer/reset-password", post(handlers::customer_password_reset::confirm_password_reset))
         .route("/api/v1/customer/dashboard", get(c_portal::customer_dashboard))
         .route("/api/v1/customer/profile", patch(c_portal::update_customer_profile))
         .route("/api/v1/customer/password", patch(c_portal::change_customer_password))
@@ -55,6 +58,8 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/licenses", get(licenses::list_licenses).post(licenses::create_license))
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
         .route("/api/v1/licenses/{id}/renew", post(licenses::renew_license))
+        .route("/api/v1/licenses/{id}/reset-seats", post(license_seats::admin_reset_license_seats))
+        .route("/api/v1/portal/licenses/{id}/reset-seats", post(license_seats::customer_reset_license_seats))
         .route("/api/v1/organizations", get(organizations::list_organizations))
         .route("/api/v1/organizations/{id}", axum::routing::delete(organizations::delete_empty_organization))
         .route("/api/v1/plans", get(orders::list_plans))

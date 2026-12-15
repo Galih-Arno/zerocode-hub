@@ -1,20 +1,37 @@
 use axum::{extract::{Path, State}, http::{HeaderMap, StatusCode}, Json};
-use chrono::Utc;
+use chrono::{DateTime, Utc};
+use serde::Serialize;
 use serde_json::{json, Value};
-use sqlx::Row;
+use sqlx::{FromRow, Row};
 use uuid::Uuid;
 use crate::{
     auth::require_admin,
     error::AppError,
-    models::{CreateLicenseReq, LicenseListRow, RenewLicenseReq, UpdateStatusReq},
+    models::{CreateLicenseReq, RenewLicenseReq, UpdateStatusReq},
     state::AppState,
 };
 
+#[derive(Serialize, FromRow)]
+struct LicenseSeatListRow {
+    id: Uuid,
+    org: String,
+    product: String,
+    product_slug: String,
+    model: String,
+    status: String,
+    key: String,
+    valid_until: Option<DateTime<Utc>>,
+    max_seats: i32,
+    used_seats: i64,
+}
+
 pub async fn list_licenses(State(st): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, AppError> {
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
-    let rows = sqlx::query_as::<_, LicenseListRow>(
+    let rows = sqlx::query_as::<_, LicenseSeatListRow>(
         "SELECT l.id, o.name AS org, p.name AS product, p.slug AS product_slug,
-                l.license_model AS model, l.status, l.license_key AS key, l.valid_until
+                l.license_model AS model, l.status, l.license_key AS key, l.valid_until,
+                COALESCE(l.max_seats, 1) AS max_seats,
+                (SELECT COUNT(*) FROM license_activations la WHERE la.license_id = l.id) AS used_seats
          FROM licenses_subscriptions l
          JOIN organizations o ON o.id = l.organization_id
          JOIN products p ON p.id = l.product_id
@@ -50,12 +67,7 @@ pub async fn create_license(
          ON CONFLICT (pic_email) DO UPDATE SET name = COALESCE(NULLIF(organizations.name, ''), EXCLUDED.name)
          RETURNING id"
     )
-    .bind(org_code)
-    .bind(&body.org_name)
-    .bind(org_type)
-    .bind(pic_name)
-    .bind(pic_phone)
-    .bind(&body.pic_email)
+    .bind(org_code).bind(&body.org_name).bind(org_type).bind(pic_name).bind(pic_phone).bind(&body.pic_email)
     .fetch_one(&st.db)
     .await?;
 
@@ -69,19 +81,14 @@ pub async fn create_license(
                  CASE WHEN $4 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $4 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END)
          RETURNING id, license_key"
     )
-    .bind(org_id)
-    .bind(prod_id)
-    .bind(&license_key)
+    .bind(org_id).bind(prod_id).bind(&license_key)
     .bind(match body.license_model.trim().to_uppercase().as_str() { "MONTHLY" => "MONTHLY", "PERPETUAL" | "PERPETUAL_ONPREMISE" | "ONE_TIME" => "PERPETUAL", _ => "YEARLY" })
     .fetch_one(&st.db)
     .await?;
 
     Ok((StatusCode::CREATED, Json(json!({
         "success": true,
-        "data": {
-            "id": row.get::<Uuid, _>("id"),
-            "license_key": row.get::<String, _>("license_key")
-        }
+        "data": { "id": row.get::<Uuid, _>("id"), "license_key": row.get::<String, _>("license_key") }
     }))))
 }
 
@@ -92,12 +99,7 @@ pub async fn update_license_status(
     Json(body): Json<UpdateStatusReq>,
 ) -> Result<Json<Value>, AppError> {
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
-    sqlx::query("UPDATE licenses_subscriptions SET status = $1 WHERE id = $2")
-        .bind(&body.status)
-        .bind(id)
-        .execute(&st.db)
-        .await?;
-
+    sqlx::query("UPDATE licenses_subscriptions SET status = $1 WHERE id = $2").bind(&body.status).bind(id).execute(&st.db).await?;
     Ok(Json(json!({ "success": true })))
 }
 
@@ -111,14 +113,9 @@ pub async fn renew_license(
     let months = body.months.unwrap_or(12).clamp(1, 60);
     sqlx::query(
         "UPDATE licenses_subscriptions
-         SET status = 'ACTIVE',
-             valid_until = GREATEST(COALESCE(valid_until, NOW()), NOW()) + make_interval(months => $1)
+         SET status = 'ACTIVE', valid_until = GREATEST(COALESCE(valid_until, NOW()), NOW()) + make_interval(months => $1)
          WHERE id = $2"
     )
-    .bind(months)
-    .bind(id)
-    .execute(&st.db)
-    .await?;
-
+    .bind(months).bind(id).execute(&st.db).await?;
     Ok(Json(json!({ "success": true })))
 }

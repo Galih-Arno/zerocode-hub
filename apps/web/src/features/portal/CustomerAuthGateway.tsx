@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ArrowLeft, Building2, CheckCircle2, KeyRound, Lock, Mail, Phone, ShieldCheck, User, UserPlus } from "lucide-react";
 import { readApiError } from "../../lib/api";
 import { saveCustomerSession, type CustomerSession } from "../../lib/customerSession";
+import { CustomerPasswordResetForm } from "./CustomerPasswordResetForm";
 
 interface Props {
   initialMode: "login" | "register";
@@ -27,6 +28,8 @@ export function CustomerAuthGateway({
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
+  const [notice, setNotice] = useState("");
+  const [forgotMode, setForgotMode] = useState(false);
 
   const isRegister = initialMode === "register";
 
@@ -117,17 +120,30 @@ export function CustomerAuthGateway({
               </p>
             </div>
             <div className="zc-neu-inset inline-flex rounded-full p-1 text-xs font-bold">
-              <button type="button" onClick={() => { onSwitchMode("login"); setErr(""); }} className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${!isRegister ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-900"}`}>
+              <button type="button" onClick={() => { onSwitchMode("login"); setForgotMode(false); setErr(""); setNotice(""); }} className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${!isRegister ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-900"}`}>
                 Masuk
               </button>
-              <button type="button" onClick={() => { onSwitchMode("register"); setErr(""); }} className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${isRegister ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-900"}`}>
+              <button type="button" onClick={() => { onSwitchMode("register"); setForgotMode(false); setErr(""); setNotice(""); }} className={`px-4 py-1.5 rounded-full transition-all cursor-pointer ${isRegister ? "zc-neu-btn-primary text-white" : "text-slate-600 hover:text-slate-900"}`}>
                 Daftar Baru
               </button>
             </div>
           </div>
 
+          {notice && <div className="rounded-2xl bg-lime-100 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] px-3.5 py-2.5 text-xs font-bold text-slate-900">{notice}</div>}
           {err && <div className="rounded-2xl bg-rose-50 border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] px-3.5 py-2.5 text-xs font-bold text-rose-700">{err}</div>}
 
+          {forgotMode && !isRegister ? (
+            <CustomerPasswordResetForm
+              defaultEmail={email}
+              onBackLogin={() => setForgotMode(false)}
+              onRecovered={(recoveredEmail) => {
+                setEmail(recoveredEmail);
+                setPassword("");
+                setForgotMode(false);
+                setNotice("Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru.");
+              }}
+            />
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
               <>
@@ -188,11 +204,20 @@ export function CustomerAuthGateway({
               </div>
             </div>
 
+            {!isRegister && (
+              <div className="flex justify-end">
+                <button type="button" onClick={() => { setForgotMode(true); setErr(""); setNotice(""); }} className="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">
+                  Lupa kata sandi?
+                </button>
+              </div>
+            )}
+
             <button disabled={busy} type="submit" className="zc-neu-btn-primary zc-shimmer-btn w-full rounded-2xl disabled:opacity-50 py-3.5 text-xs font-bold flex items-center justify-center gap-2 cursor-pointer mt-2">
               {isRegister ? <UserPlus className="h-4 w-4" /> : <KeyRound className="h-4 w-4" />}
               {busy ? "Memproses..." : isRegister ? "Daftar & Masuk ke Portal" : "Masuk ke Portal Pelanggan"}
             </button>
           </form>
+          )}
         </div>
       </main>
     </div>

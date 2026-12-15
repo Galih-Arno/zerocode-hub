@@ -8,7 +8,7 @@ import {
   saveCustomerSession,
   type CustomerSession,
 } from "../../lib/customerSession";
-import { PortalOrderCard, ReleaseHubSection, type AppRelease } from "./PortalOrderCard";
+import { PortalOrderCard, ReleaseHubSection, type AppRelease, type DeviceSeat, type LicenseQuotaInfo } from "./PortalOrderCard";
 import { PortalModals, type PortalOrder, type RenewalPlan } from "./PortalModals";
 import { CustomerProfileTab } from "./CustomerProfileTab";
 import { DirectCheckoutModal, type ProductPlan } from "../catalog/DirectCheckoutModal";
@@ -25,6 +25,8 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
   const [tab, setTab] = useState<"workspace" | "catalog" | "profile">("workspace");
   const [orders, setOrders] = useState<PortalOrder[]>([]);
   const [releases, setReleases] = useState<AppRelease[]>([]);
+  const [quotas, setQuotas] = useState<LicenseQuotaInfo[]>([]);
+  const [deviceSeats, setDeviceSeats] = useState<DeviceSeat[]>([]);
   const [allPlans, setAllPlans] = useState<ProductPlan[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -34,17 +36,10 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
   const [printOrder, setPrintOrder] = useState<PortalOrder | null>(null);
   const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
 
-  useEffect(() => {
-    if (!session) onRequireLogin();
-  }, [session, onRequireLogin]);
+  useEffect(() => { if (!session) onRequireLogin(); }, [session, onRequireLogin]);
 
   useEffect(() => {
-    fetch("/api/v1/plans")
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((j) => {
-        if (j?.success && Array.isArray(j.data)) setAllPlans(j.data);
-      })
-      .catch(() => {});
+    fetch("/api/v1/plans").then((r) => r.json()).then((j) => j?.success && Array.isArray(j.data) && setAllPlans(j.data)).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -71,6 +66,8 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
       if (json.success && json.data) {
         setOrders(json.data.orders || []);
         setReleases(json.data.releases || []);
+        setQuotas(json.data.license_quotas || []);
+        setDeviceSeats(json.data.device_seats || []);
         if (json.data.profile) {
           const synced: CustomerSession = { token: activeSession.token, user: json.data.profile };
           saveCustomerSession(synced);
@@ -184,17 +181,23 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
                   </button>
                 </div>
               ) : (
-                orders.map((o, idx) => (
-                  <PortalOrderCard
-                    key={o.id}
-                    index={idx}
-                    order={o}
-                    token={session.token}
-                    onReload={() => loadDashboard(session)}
-                    onPrint={setPrintOrder}
-                    onRenew={openRenewalModal}
-                  />
-                ))
+                orders.map((o, idx) => {
+                  const q = quotas.find((item) => item.license_key === o.license_key);
+                  const s = q ? deviceSeats.filter((seat) => seat.license_id === q.license_id) : [];
+                  return (
+                    <PortalOrderCard
+                      key={o.id}
+                      index={idx}
+                      order={o}
+                      token={session.token}
+                      quota={q}
+                      seats={s}
+                      onReload={() => loadDashboard(session)}
+                      onPrint={setPrintOrder}
+                      onRenew={openRenewalModal}
+                    />
+                  );
+                })
               )}
             </div>
           </div>

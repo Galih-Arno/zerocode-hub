@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Plus, Search, CheckCircle2, Ban, RefreshCw, Copy, Check } from "lucide-react";
+import { Plus, Search, CheckCircle2, Ban, RefreshCw, Copy, Check, RotateCcw } from "lucide-react";
 import type { Product } from "../catalog/CatalogView";
 import type { LicenseRow } from "./types";
 
@@ -59,6 +59,14 @@ export function LicenseManagerTab({
     onReload();
   };
 
+  const resetSeats = async (id: string) => {
+    await fetch(`/api/v1/licenses/${id}/reset-seats`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    onReload();
+  };
+
   const copyKey = (id: string, key: string) => {
     navigator.clipboard.writeText(key);
     setCopiedId(id);
@@ -112,6 +120,7 @@ export function LicenseManagerTab({
                 <th className="px-5 py-3.5">Serial License Key</th>
                 <th className="px-5 py-3.5">Institusi Klien</th>
                 <th className="px-5 py-3.5">Produk &amp; Skema</th>
+                <th className="px-5 py-3.5">Perangkat</th>
                 <th className="px-5 py-3.5">Masa Aktif</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Kontrol Siklus</th>
@@ -123,12 +132,7 @@ export function LicenseManagerTab({
                   <td className="px-5 py-3.5">
                     <div className="inline-flex items-center gap-2 font-mono-code text-xs font-bold text-slate-900">
                       <span>{item.key}</span>
-                      <button
-                        type="button"
-                        onClick={() => copyKey(item.id, item.key)}
-                        title="Salin Serial Key"
-                        className="zc-neu-btn rounded-lg p-1.5 text-slate-600 hover:text-indigo-600 cursor-pointer"
-                      >
+                      <button type="button" onClick={() => copyKey(item.id, item.key)} title="Salin Serial Key" className="zc-neu-btn rounded-lg p-1.5 text-slate-600 hover:text-indigo-600 cursor-pointer">
                         {copiedId === item.id ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />}
                       </button>
                     </div>
@@ -137,6 +141,9 @@ export function LicenseManagerTab({
                   <td className="px-5 py-3.5">
                     <p className="font-semibold text-slate-800">{item.product}</p>
                     <p className="font-mono-code text-[11px] text-slate-500">{item.model}</p>
+                  </td>
+                  <td className="px-5 py-3.5 font-mono-code text-xs font-bold text-slate-700">
+                    {item.used_seats ?? 0} / {item.max_seats ?? 1}
                   </td>
                   <td className="px-5 py-3.5 font-mono-code text-xs text-slate-600">
                     {item.valid_until ? new Date(item.valid_until).toLocaleDateString("id-ID") : "PERMANEN"}
@@ -149,18 +156,14 @@ export function LicenseManagerTab({
                       {item.status}
                     </span>
                   </td>
-                  <td className="px-5 py-3.5 text-right space-x-2">
-                    <button
-                      onClick={() => renewLicense(item.id)}
-                      title="Perpanjang Masa Aktif +12 Bulan"
-                      className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-indigo-700 cursor-pointer"
-                    >
+                  <td className="px-5 py-3.5 text-right space-x-1.5">
+                    <button onClick={() => resetSeats(item.id)} title="Reset Slot Perangkat" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-700 cursor-pointer">
+                      <RotateCcw className="h-3 w-3" /> Reset Seat
+                    </button>
+                    <button onClick={() => renewLicense(item.id)} title="Perpanjang Masa Aktif +12 Bulan" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-indigo-700 cursor-pointer">
                       <RefreshCw className="h-3 w-3" /> +1 Thn
                     </button>
-                    <button
-                      onClick={() => toggleStatus(item.id, item.status)}
-                      className="zc-neu-btn rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer"
-                    >
+                    <button onClick={() => toggleStatus(item.id, item.status)} className="zc-neu-btn rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
                       {item.status === "ACTIVE" ? "Tangguhkan" : "Aktifkan"}
                     </button>
                   </td>

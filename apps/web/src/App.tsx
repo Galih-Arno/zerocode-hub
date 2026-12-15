@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowRight, KeyRound, LogIn, UserPlus } from "lucide-react";
 import { CatalogView, type Product } from "./features/catalog/CatalogView";
 import { CustomerPortalView } from "./features/portal/CustomerPortalView";
+import { PublicVerifyView } from "./features/catalog/PublicVerifyView";
 import { CustomerAuthGateway } from "./features/portal/CustomerAuthGateway";
 import { FALLBACK_PRODUCTS } from "./lib/fallbackProducts";
 import { getCustomerSession, saveCheckoutIntent } from "./lib/customerSession";

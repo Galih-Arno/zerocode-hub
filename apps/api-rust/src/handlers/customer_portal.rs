@@ -4,6 +4,7 @@ use serde_json::{json, Value};
 use sqlx::{FromRow, Row};
 use uuid::Uuid;
 use crate::{customer_auth::require_customer, error::AppError, models::OrderRow, state::AppState};
+use super::license_seats::fetch_org_device_seats;
 
 pub use super::customer_portal_actions::{cancel_pending_order, change_customer_password};
 
@@ -66,18 +67,27 @@ pub async fn customer_dashboard(State(st): State<AppState>, headers: HeaderMap) 
          WHERE l.organization_id = $1 AND l.status IN ('ACTIVE', 'TRIAL', 'GRACE_PERIOD') AND pr.is_latest = TRUE"
     ).bind(claims.org_id).fetch_all(&st.db).await?;
 
+    let license_quotas: Vec<Value> = sqlx::query(
+        "SELECT id, license_key, COALESCE(max_seats, 1) AS max_seats FROM licenses_subscriptions WHERE organization_id = $1"
+    ).bind(claims.org_id).fetch_all(&st.db).await?.into_iter().map(|r| json!({
+        "license_id": r.get::<Uuid, _>("id"),
+        "license_key": r.get::<String, _>("license_key"),
+        "max_seats": r.get::<i32, _>("max_seats"),
+    })).collect();
+
+    let device_seats = fetch_org_device_seats(&st.db, claims.org_id).await?;
+
     let profile = json!({
-        "id": prof.get::<Uuid, _>("id"),
-        "org_id": prof.get::<Uuid, _>("organization_id"),
-        "org_name": prof.get::<String, _>("org_name"),
-        "org_type": prof.get::<String, _>("org_type"),
-        "full_name": prof.get::<String, _>("full_name"),
-        "email": prof.get::<String, _>("email"),
-        "phone": prof.get::<String, _>("phone"),
-        "city": prof.get::<String, _>("city"),
+        "id": prof.get::<Uuid, _>("id"), "org_id": prof.get::<Uuid, _>("organization_id"),
+        "org_name": prof.get::<String, _>("org_name"), "org_type": prof.get::<String, _>("org_type"),
+        "full_name": prof.get::<String, _>("full_name"), "email": prof.get::<String, _>("email"),
+        "phone": prof.get::<String, _>("phone"), "city": prof.get::<String, _>("city"),
     });
 
-    Ok(Json(json!({ "success": true, "data": { "profile": profile, "orders": orders, "releases": releases } })))
+    Ok(Json(json!({ "success": true, "data": {
+        "profile": profile, "orders": orders, "releases": releases,
+        "license_quotas": license_quotas, "device_seats": device_seats
+    } })))
 }
 
 pub async fn update_customer_profile(
@@ -87,7 +97,6 @@ pub async fn update_customer_profile(
 ) -> Result<Json<Value>, AppError> {
     let claims = require_customer(&headers, &st.admin_secret)
         .map_err(|_| AppError::Unauthorized("Sesi pelanggan berakhir, silakan masuk kembali".into()))?;
-
     let (org_name, full_name, phone, city) = (body.org_name.trim(), body.full_name.trim(), body.phone.trim(), body.city.trim());
     if org_name.is_empty() || full_name.is_empty() || phone.is_empty() {
         return Err(AppError::BadRequest("Nama instansi, nama penanggung jawab, dan nomor WhatsApp wajib diisi".into()));
@@ -96,21 +105,15 @@ pub async fn update_customer_profile(
         "SCHOOL" | "CORPORATE" | "COMMERCIAL" => body.org_type.trim().to_uppercase(),
         _ => "COMMERCIAL".into(),
     };
-
     let mut tx = st.db.begin().await?;
     sqlx::query("UPDATE organizations SET name = $1, org_type = $2, pic_name = $3, pic_phone = $4, city = $5 WHERE id = $6")
-        .bind(org_name).bind(&org_type).bind(full_name).bind(phone).bind(city).bind(claims.org_id)
-        .execute(&mut *tx).await?;
+        .bind(org_name).bind(&org_type).bind(full_name).bind(phone).bind(city).bind(claims.org_id).execute(&mut *tx).await?;
     sqlx::query("UPDATE customer_users SET full_name = $1, phone = $2 WHERE id = $3")
-        .bind(full_name).bind(phone).bind(claims.user_id)
-        .execute(&mut *tx).await?;
+        .bind(full_name).bind(phone).bind(claims.user_id).execute(&mut *tx).await?;
     tx.commit().await?;
 
-    Ok(Json(json!({
-        "success": true,
-        "data": {
-            "id": claims.user_id, "org_id": claims.org_id, "org_name": org_name,
-            "org_type": org_type, "full_name": full_name, "email": claims.email, "phone": phone, "city": city
-        }
-    })))
+    Ok(Json(json!({ "success": true, "data": {
+        "id": claims.user_id, "org_id": claims.org_id, "org_name": org_name,
+        "org_type": org_type, "full_name": full_name, "email": claims.email, "phone": phone, "city": city
+    } })))
 }
