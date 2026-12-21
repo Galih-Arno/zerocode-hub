@@ -21,7 +21,7 @@ impl AppConfig {
             .trim()
             .to_lowercase();
         let database_url = env::var("DATABASE_URL")
-            .unwrap_or_else(|_| "postgres://postgres:postgres@127.0.0.1:5435/zerocode_hub".into());
+            .unwrap_or_else(|_| "postgres://postgres:postgres@127.0.0.1:5436/zerocode_hub".into());
         let is_neon = database_url.contains("neon.tech");
         let port = env::var("PORT")
             .ok()
