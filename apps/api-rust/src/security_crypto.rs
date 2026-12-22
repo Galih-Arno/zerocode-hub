@@ -44,3 +44,15 @@ pub fn sign_license_certificate(claims: &LicenseCertificateClaims, secret: &str)
     let sig = hmac_sha256_hex(secret, payload.as_bytes());
     format!("{}.{}", STANDARD.encode(payload), sig)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_constant_time_eq() {
+        assert!(constant_time_eq(b"zerocode", b"zerocode"));
+        assert!(!constant_time_eq(b"zerocode", b"zerocodx"));
+        assert!(!constant_time_eq(b"short", b"longer"));
+    }
+}

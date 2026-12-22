@@ -13,7 +13,7 @@ export function App() {
       .then((j) => {
         if (j?.success && Array.isArray(j.data) && j.data.length > 0) setProducts(j.data);
       })
-      .catch(() => {});
+      .catch((err) => console.warn("[App] fetch fallback:", err));
   };
 
   useEffect(() => {

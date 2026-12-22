@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { useEffect, useState } from "react";
 import { Building2, KeyRound, LogOut, RefreshCw, ShoppingBag, Store } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -11,6 +12,7 @@ import {
 import { PortalOrderCard, ReleaseHubSection, type AppRelease, type DeviceSeat, type LicenseQuotaInfo } from "./PortalOrderCard";
 import { PortalModals, type PortalOrder, type RenewalPlan } from "./PortalModals";
 import { CustomerProfileTab } from "./CustomerProfileTab";
+import { PortalCatalogTab } from "./PortalCatalogTab";
 import type { ProductPlan } from "../../lib/types";
 import type { Product } from "../catalog/CatalogView";
 
@@ -23,6 +25,7 @@ interface Props {
 export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Props) {
   const [session, setSession] = useState<CustomerSession | null>(() => getCustomerSession());
   const [tab, setTab] = useState<"workspace" | "catalog" | "profile">("workspace");
+  const [selectedProductSlug, setSelectedProductSlug] = useState<string | null>(null);
   const [orders, setOrders] = useState<PortalOrder[]>([]);
   const [releases, setReleases] = useState<AppRelease[]>([]);
   const [quotas, setQuotas] = useState<LicenseQuotaInfo[]>([]);
@@ -38,7 +41,7 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
   useEffect(() => { if (!session) onRequireLogin(); }, [session, onRequireLogin]);
 
   useEffect(() => {
-    fetch("/api/v1/plans").then((r) => r.json()).then((j) => j?.success && Array.isArray(j.data) && setAllPlans(j.data)).catch(() => {});
+    fetch("/api/v1/plans").then((r) => r.json()).then((j) => j?.success && Array.isArray(j.data) && setAllPlans(j.data)).catch((err) => console.warn("[CustomerPortalView] fetch fallback:", err));
   }, []);
 
   useEffect(() => {
@@ -46,7 +49,7 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
     const intent = consumeCheckoutIntent();
     if (intent) {
       const target = products.find((p) => p.slug === intent.product_slug);
-      if (target) window.location.assign(`/produk/${encodeURIComponent(target.slug)}`);
+      if (target) { setTab("catalog"); setSelectedProductSlug(target.slug); }
     }
   }, [session, products]);
 
@@ -106,7 +109,7 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
-        alert(await readApiError(res, "Gagal membuat order perpanjangan"));
+        notifyError(await readApiError(res, "Gagal membuat order perpanjangan"));
         return;
       }
       setRenewTarget(null);
@@ -203,33 +206,18 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
         )}
 
         {tab === "catalog" && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-            {products.map((prod, idx) => {
-              const prodPlans = allPlans.filter((pl) => pl.product_slug === prod.slug);
-              return (
-                <div key={prod.id} style={{ animationDelay: `${idx * 65}ms` }} className="zc-neu-card zc-neu-card-hover zc-neu-stagger rounded-3xl p-6 flex flex-col justify-between gap-4">
-                  <div>
-                    <span className="bg-white border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] inline-block rounded-full px-3 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-wider text-indigo-600">{prod.category}</span>
-                    <h3 className="font-display text-xl font-extrabold text-slate-900 mt-2.5">{prod.name}</h3>
-                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{prod.tagline}</p>
-                  </div>
-                    {prodPlans.length > 0 ? (
-                  <button type="button" onClick={() => window.location.assign(`/produk/${encodeURIComponent(prod.slug)}`)} className="zc-neu-btn-primary zc-shimmer-btn w-full rounded-xl py-3 text-xs font-bold cursor-pointer">
-                    Pesan Lisensi {prod.name} ({prodPlans.length} Paket)
-                  </button>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled
-                        className="w-full rounded-xl border-2 border-slate-300 bg-slate-100 py-2.5 text-xs font-bold text-slate-500 cursor-not-allowed"
-                      >
-                        Segera Hadir (Roadmap)
-                      </button>
-                    )}
-                </div>
-              );
-            })}
-          </div>
+          <PortalCatalogTab
+            products={products}
+            plans={allPlans}
+            ownedSlugs={new Set(orders.filter((o) => o.license_key).map((o) => (o.product_slug || "").toLowerCase()))}
+            selectedSlug={selectedProductSlug}
+            onSelectSlug={setSelectedProductSlug}
+            onOrderCreated={() => {
+              setTab("workspace");
+              loadDashboard(session);
+            }}
+            onRequireAuth={() => onRequireLogin()}
+          />
         )}
 
         {tab === "profile" && <CustomerProfileTab session={session} onUpdated={setSession} />}

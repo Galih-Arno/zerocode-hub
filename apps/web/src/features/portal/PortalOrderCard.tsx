@@ -1,3 +1,4 @@
+import { notifyError, confirmDialog } from "../../lib/notify";
 import { useState } from "react";
 import {
   KeyRound, CheckCircle2, Clock, Copy, Check, FileText,
@@ -101,7 +102,7 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        alert(await readApiError(res, "Gagal membatalkan pesanan"));
+        notifyError(await readApiError(res, "Gagal membatalkan pesanan"));
         return;
       }
       onReload();
@@ -112,7 +113,7 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
 
   const handleResetSeats = async () => {
     if (!quota?.license_id) return;
-    if (!window.confirm("Reset aktivasi perangkat lama? Perangkat sebelumnya harus aktivasi ulang saat online.")) return;
+    if (!(await confirmDialog("Reset aktivasi perangkat lama? Perangkat sebelumnya harus aktivasi ulang saat online."))) return;
     setResettingSeats(true);
     try {
       const res = await fetch(`/api/v1/portal/licenses/${quota.license_id}/reset-seats`, {
@@ -120,7 +121,7 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        alert(await readApiError(res, "Gagal mereset slot perangkat"));
+        notifyError(await readApiError(res, "Gagal mereset slot perangkat"));
         return;
       }
       onReload();

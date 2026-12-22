@@ -1,3 +1,4 @@
+import { STUDIO_BANK_ACCOUNTS } from "../../lib/paymentAccounts";
 import { useEffect, useState } from "react";
 import { ArrowLeft, CheckCircle2, Copy, CreditCard } from "lucide-react";
 import { getCustomerSession } from "../../lib/customerSession";
@@ -94,17 +95,17 @@ export function OrderPaymentPage({
             {order.payment_method === "QRIS_INSTANT" ? (
               <div className="rounded-2xl bg-cyan-50 border border-cyan-300 p-4 text-xs text-slate-700 space-y-1.5">
                 <p className="font-bold text-slate-950 flex items-center gap-1.5">
-                  <CreditCard className="h-4 w-4 text-cyan-700" /> Pembayaran QRIS / Virtual Account
+                  <CreditCard className="h-4 w-4 text-cyan-700" /> Pembayaran QRIS / Virtual Account (Segera Hadir)
                 </p>
                 <p>Mode QRIS otomatis belum terhubung ke payment gateway. Sementara gunakan transfer manual ke rekening resmi di bawah ini lalu unggah bukti bayar:</p>
-                <p>Bank BCA: <strong className="font-mono-code">8890-1122-3344</strong> • Bank BRI: <strong className="font-mono-code">0021-01-009988-50-1</strong></p>
+                <p>{STUDIO_BANK_ACCOUNTS.BCA.label}: <strong className="font-mono-code">{STUDIO_BANK_ACCOUNTS.BCA.number}</strong> • {STUDIO_BANK_ACCOUNTS.BRI.label}: <strong className="font-mono-code">{STUDIO_BANK_ACCOUNTS.BRI.number}</strong></p>
               </div>
             ) : (
               <div className="rounded-2xl bg-indigo-50/70 border border-indigo-200 p-4 text-xs text-slate-700 space-y-1">
                 <p className="font-bold text-slate-950 flex items-center gap-1.5">
                   <CreditCard className="h-4 w-4 text-indigo-600" /> Rekening Resmi a.n. ZEROCODE Software Studio:
                 </p>
-                <p>Bank BCA: <strong className="font-mono-code">8890-1122-3344</strong> • Bank BRI: <strong className="font-mono-code">0021-01-009988-50-1</strong></p>
+                <p>{STUDIO_BANK_ACCOUNTS.BCA.label}: <strong className="font-mono-code">{STUDIO_BANK_ACCOUNTS.BCA.number}</strong> • {STUDIO_BANK_ACCOUNTS.BRI.label}: <strong className="font-mono-code">{STUDIO_BANK_ACCOUNTS.BRI.number}</strong></p>
               </div>
             )}
 

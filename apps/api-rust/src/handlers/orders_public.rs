@@ -31,6 +31,13 @@ pub async fn create_checkout(State(st): State<AppState>, headers: HeaderMap, Jso
     let claims = require_customer(&headers, &st.admin_secret)
         .map_err(|_| AppError::Unauthorized("Silakan daftar atau masuk ke akun pelanggan terlebih dahulu sebelum checkout".into()))?;
 
+    let pending_cnt: i64 = sqlx::query_scalar(
+        "SELECT COUNT(*) FROM orders WHERE organization_id = $1 AND status = 'PENDING_PAYMENT'"
+    ).bind(claims.org_id).fetch_one(&st.db).await?;
+    if pending_cnt >= 2 {
+        return Err(AppError::BadRequest("Anda masih memiliki 2 pesanan menunggu pembayaran. Selesaikan atau batalkan salah satu di Portal Pelanggan terlebih dahulu.".into()));
+    }
+
     let plan = sqlx::query("SELECT pp.id, pp.product_id, UPPER(pp.billing_cycle) AS cycle, pp.price_idr::float8 AS price FROM product_plans pp JOIN products p ON p.id = pp.product_id WHERE pp.plan_code = $1 AND pp.is_active = TRUE AND UPPER(pp.billing_cycle) IN ('MONTHLY', 'YEARLY')")
         .bind(body.plan_code.trim()).fetch_optional(&st.db).await?
         .ok_or_else(|| AppError::NotFound("Paket produk tidak ditemukan".into()))?;

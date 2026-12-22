@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { useEffect, useState } from "react";
 import { CheckCircle2, Layers, Plus, Save, X } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -74,7 +75,7 @@ export function LicenseModulesModal({
         body: JSON.stringify({ active_modules: selected }),
       });
       if (!res.ok) {
-        alert(await readApiError(res, "Gagal menyimpan modul lisensi"));
+        notifyError(await readApiError(res, "Gagal menyimpan modul lisensi"));
         return;
       }
       onSaved();

@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { useEffect, useState } from "react";
 import { Ban, CheckCircle2, Eye, RefreshCw, ShoppingCart, Sparkles, X, XCircle } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -38,7 +39,7 @@ export function OrdersFulfillmentTab({ token, onApproved }: { token: string; onA
     fetch("/api/v1/admin/orders", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((j) => { if (j.success) setOrders(j.data); })
-      .catch(() => {});
+      .catch((err) => console.warn("[OrdersFulfillmentTab] fetch fallback:", err));
   };
 
   useEffect(() => { loadOrders(); }, [token]);
@@ -52,7 +53,7 @@ export function OrdersFulfillmentTab({ token, onApproved }: { token: string; onA
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
-        alert(await readApiError(res, "Gagal menyetujui pesanan"));
+        notifyError(await readApiError(res, "Gagal menyetujui pesanan"));
         return;
       }
       loadOrders();
@@ -73,7 +74,7 @@ export function OrdersFulfillmentTab({ token, onApproved }: { token: string; onA
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
-        alert(await readApiError(res, "Gagal menolak pesanan"));
+        notifyError(await readApiError(res, "Gagal menolak pesanan"));
         return;
       }
       setRejectingId(null);

@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { useEffect, useState } from "react";
 import { Layers, Save } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -46,7 +47,7 @@ export function ProductAddonsManager({ token, products }: { token: string; produ
         }
         setDrafts(init);
       })
-      .catch(() => {});
+      .catch((err) => console.warn("[ProductAddonsManager] fetch fallback:", err));
   };
 
   useEffect(() => {
@@ -69,7 +70,7 @@ export function ProductAddonsManager({ token, products }: { token: string; produ
         }),
       });
       if (!res.ok) {
-        alert(await readApiError(res, `Gagal memperbarui add-on ${addon.name}`));
+        notifyError(await readApiError(res, `Gagal memperbarui add-on ${addon.name}`));
         return;
       }
       setMsg(`Harga add-on "${addon.name}" berhasil diperbarui.`);

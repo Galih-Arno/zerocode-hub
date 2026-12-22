@@ -39,7 +39,7 @@ export function CatalogView({ products, onOpenProduct }: Props) {
       .then((j) => {
         if (j?.success && Array.isArray(j.data)) setPlans(j.data);
       })
-      .catch(() => {});
+      .catch((err) => console.warn("[CatalogView] fetch fallback:", err));
   }, []);
 
   useEffect(() => {

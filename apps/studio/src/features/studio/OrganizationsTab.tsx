@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { useState } from "react";
 import { Building2, Mail, MessageCircle, ShieldCheck, Trash2 } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -31,7 +32,7 @@ export function OrganizationsTab({
         headers: { Authorization: `Bearer ${token}` },
       });
       if (!res.ok) {
-        alert(await readApiError(res, "Gagal menghapus institusi klien"));
+        notifyError(await readApiError(res, "Gagal menghapus institusi klien"));
         return;
       }
       setConfirmId(null);

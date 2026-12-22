@@ -16,9 +16,11 @@ interface Props {
   onBack: () => void;
   onNavigate: (to: string) => void;
   onRequireAuth: (mode: "login" | "register", productSlug: string, planCode: string, returnUrl: string) => void;
+  mode?: "public" | "portal";
+  onOrderCreated?: (orderNumber: string) => void;
 }
 
-export function ProductDetailPage({ slug, search, products, onBack, onNavigate, onRequireAuth }: Props) {
+export function ProductDetailPage({ slug, search, products, onBack, onNavigate, onRequireAuth, mode = "public", onOrderCreated }: Props) {
   const product = products.find((p) => p.slug.toLowerCase() === slug.toLowerCase()) || null;
   const [plans, setPlans] = useState<ProductPlan[]>(FALLBACK_PLANS);
   const { subCategories, addons, loading: addonsLoading } = useProductAddons(product?.slug ?? null);
@@ -46,7 +48,7 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
     fetch("/api/v1/plans")
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((j) => { if (j?.success && Array.isArray(j.data)) setPlans(j.data); })
-      .catch(() => {});
+      .catch((err) => console.warn("[ProductDetailPage] fetch fallback:", err));
   }, []);
 
   const activeCat = selectedCategory || subCategories[0]?.code || "all";
@@ -57,7 +59,7 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
     if (activeCat && activeCat !== "all") qs.set("kategori", activeCat);
     qs.set("billing", cycle === "MONTHLY" ? "monthly" : "yearly");
     if (selectedModules.length > 0) qs.set("modules", selectedModules.join(","));
-    window.history.replaceState({}, "", `/produk/${encodeURIComponent(product.slug)}?${qs.toString()}`);
+    if (mode === "public") window.history.replaceState({}, "", `/produk/${encodeURIComponent(product.slug)}?${qs.toString()}`);
   }, [product, activeCat, cycle, selectedModules]);
 
   if (!product) {
@@ -114,7 +116,7 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
         if (res.status === 401) { clearCustomerSession(); setSession(null); }
         throw new Error(await readApiError(res, "Gagal membuat pesanan"));
       }
-      onNavigate(`/pesanan/${encodeURIComponent(json.data.order_number)}`);
+      if (onOrderCreated) { onOrderCreated(json.data.order_number); } else { onNavigate(`/pesanan/${encodeURIComponent(json.data.order_number)}`); }
     } catch (ex: unknown) {
       setErr(ex instanceof Error ? ex.message : "Terjadi kesalahan");
     } finally {
@@ -125,7 +127,7 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 space-y-6">
       <button onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-950 cursor-pointer">
-        <ArrowLeft className="h-4 w-4" /> Kembali ke Katalog Produk
+        <ArrowLeft className="h-4 w-4" /> {mode === "portal" ? "Kembali ke Daftar Produk Portal" : "Kembali ke Katalog"}
       </button>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -205,23 +207,20 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
             <form onSubmit={handleCheckout} className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px]">
                 <span className="font-semibold text-emerald-900 truncate">{session.user.org_name}</span>
-                <button type="button" onClick={() => { clearCustomerSession(); setSession(null); }} className="inline-flex items-center gap-1 font-bold text-rose-600 cursor-pointer shrink-0">
-                  <LogOut className="h-3 w-3" /> Keluar
-                </button>
               </div>
               <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Nama Instansi / Usaha *" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
               <input required value={picName} onChange={(e) => setPicName(e.target.value)} placeholder="Nama Penanggung Jawab *" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
               <input required value={picPhone} onChange={(e) => setPicPhone(e.target.value)} placeholder="Nomor WhatsApp *" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
               <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs">
                 <option value="TRANSFER_BANK">Transfer Bank (BCA / BRI / Mandiri)</option>
-                <option value="QRIS_INSTANT">QRIS / Virtual Account</option>
+                <option value="QRIS_INSTANT" disabled>QRIS / Virtual Account (Segera Hadir)</option>
               </select>
               <div className="relative">
                 <Tag className="h-3.5 w-3.5 text-indigo-600 absolute left-3 top-2.5" />
                 <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Kode promo (opsional)" className="zc-neu-inset w-full rounded-xl pl-8 pr-3 py-2 text-xs font-mono-code uppercase" />
               </div>
               {err && <p className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2">{err}</p>}
-              <button disabled={submitting} type="submit" className="zc-neu-btn-primary w-full rounded-2xl py-3 text-xs font-bold cursor-pointer disabled:opacity-50">
+              <button disabled={submitting || (addons.length > 0 && selectedModules.length === 0)} type="submit" className="zc-neu-btn-primary w-full rounded-2xl py-3 text-xs font-bold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                 {submitting ? "Memproses Pesanan..." : `Buat Pesanan • ${fmtRp(addons.length > 0 ? addonsTotal : activePlan?.price_idr || 0)}`}
               </button>
             </form>

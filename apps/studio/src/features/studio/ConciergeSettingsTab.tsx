@@ -16,7 +16,7 @@ export function ConciergeSettingsTab({ token }: { token: string }) {
           setTelegram(j.data.admin_telegram || "");
         }
       })
-      .catch(() => {});
+      .catch((err) => console.warn("[ConciergeSettingsTab] fetch fallback:", err));
   }, []);
 
   const handleSave = async (e: React.FormEvent) => {

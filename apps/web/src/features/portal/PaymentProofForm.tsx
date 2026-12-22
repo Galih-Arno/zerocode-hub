@@ -1,3 +1,4 @@
+import { STUDIO_BANK_ACCOUNTS } from "../../lib/paymentAccounts";
 import { useState } from "react";
 import { Check, Copy, ImagePlus, Send } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -67,11 +68,11 @@ export function PaymentProofForm({ orderNumber, token, onSuccess }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs font-bold text-slate-800">Rekening Tujuan a.n. ZEROCODE Software Studio:</p>
         <div className="flex flex-wrap gap-1.5">
-          <button type="button" onClick={() => copyRek("BCA", "889011223344")} className="zc-neu-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-mono-code text-[11px] font-bold text-indigo-700 cursor-pointer">
-            {copiedBank === "BCA" ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />} BCA 8890-1122-3344
+          <button type="button" onClick={() => copyRek("BCA", STUDIO_BANK_ACCOUNTS.BCA.digits)} className="zc-neu-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-mono-code text-[11px] font-bold text-indigo-700 cursor-pointer">
+            {copiedBank === "BCA" ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />} BCA {STUDIO_BANK_ACCOUNTS.BCA.number}
           </button>
-          <button type="button" onClick={() => copyRek("BRI", "002101009988501")} className="zc-neu-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-mono-code text-[11px] font-bold text-indigo-700 cursor-pointer">
-            {copiedBank === "BRI" ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />} BRI 0021-01-009988-50-1
+          <button type="button" onClick={() => copyRek("BRI", STUDIO_BANK_ACCOUNTS.BRI.digits)} className="zc-neu-btn inline-flex items-center gap-1 rounded-lg px-2.5 py-1 font-mono-code text-[11px] font-bold text-indigo-700 cursor-pointer">
+            {copiedBank === "BRI" ? <Check className="h-3 w-3 text-emerald-600" /> : <Copy className="h-3 w-3" />} BRI {STUDIO_BANK_ACCOUNTS.BRI.number}
           </button>
         </div>
       </div>

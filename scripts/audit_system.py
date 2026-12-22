@@ -205,7 +205,7 @@ def main():
         issues.append({"level": level, "gate": gate, "rule": rule, "msg": msg})
 
     print("=" * 88)
-    print("AUDIT SISTEM FORENSIK v7 (FINAL) — ZEROCODE HUB (100% READ-ONLY)")
+    print("AUDIT SISTEM FORENSIK v8 (+UX-FLOW & ROUTE ISOLATION) — ZEROCODE HUB (100% READ-ONLY)")
     print("=" * 88)
 
     # ------------------------------------------------------------------
@@ -711,6 +711,62 @@ def main():
                 print(f"    [CRIT] Bundel publik {label} bocor simbol Studio Admin!")
                 add("CRIT", "G3", "ISO_ADMIN_DIST", f"{label}/{jf.name} bocor simbol Studio")
 
+
+    # ------------------------------------------------------------------
+    # [6.5] GATE 3.5 — UX-FLOW, ROUTE & SHELL ISOLATION (v8)
+    # ------------------------------------------------------------------
+    # UX_FLOW_V8
+    print("\n[6.5] GATE 3.5 • AUDIT UX-FLOW, ROUTE & SHELL ISOLATION (/portal)")
+    portal_files = files_in(WEB_DIR / "features/portal", (".ts", ".tsx"))
+    shell_escapes = []
+    for f in portal_files:
+        for ln, l in enumerate(read(f).splitlines(), 1):
+            if l.strip().startswith(("//", "*")):
+                continue
+            if re.search(r"window\.location\.(assign|href\s*=|replace)|navigate\(.*/produk/", l):
+                shell_escapes.append(f"{f.relative_to(ROOT)}:{ln} -> {l.strip()[:90]}")
+    print(f"  - [{'OK' if not shell_escapes else 'HIGH'}] Shell Escape dari /portal (keluar route dashboard): {len(shell_escapes)}")
+    for se in shell_escapes:
+        print(f"      {se}")
+        add("HIGH", "G3", "UX_SHELL_ESCAPE", se)
+
+    bad_backlinks = []
+    for f in portal_files + [WEB_DIR / "features/catalog/ProductDetailPage.tsx"]:
+        if not f.exists():
+            continue
+        for ln, l in enumerate(read(f).splitlines(), 1):
+            if "Kembali ke Katalog Produk" in l:
+                bad_backlinks.append(f"{f.relative_to(ROOT)}:{ln} -> {l.strip()[:90]}")
+    print(f"  - [{'OK' if not bad_backlinks else 'WARN'}] Back-link statis 'Kembali ke Katalog Produk': {len(bad_backlinks)}")
+    for bb in bad_backlinks:
+        print(f"      {bb}")
+        add("WARN", "G3", "UX_BACKLINK", bb)
+
+    # Deteksi tombol logout (clearCustomerSession) di dalam form checkout/konfigurator
+    pd_path = WEB_DIR / "features/catalog/ProductDetailPage.tsx"
+    if pd_path.exists():
+        pd_txt = read(pd_path)
+        pd_logout = [f"ProductDetailPage.tsx:{ln}" for ln, l in enumerate(pd_txt.splitlines(), 1) if "clearCustomerSession" in l and "onClick" in l]
+        print(f"  - [{'OK' if not pd_logout else 'WARN'}] Tombol Logout rawan terpencet di ProductDetailPage: {len(pd_logout)}")
+        for lo in pd_logout:
+            add("WARN", "G3", "UX_LOGOUT_IN_FORM", lo)
+
+        has_zero_guard = bool(re.search(r"disabled=\{[^}]*(totalAmount|total|selectedModules\.length)\s*(===|<=)\s*0", pd_txt))
+        print(f"  - [{'OK' if has_zero_guard else 'WARN'}] Guard tombol Checkout saat total Rp 0 / 0 modul: {'YA' if has_zero_guard else 'BELUM'}")
+        if not has_zero_guard:
+            add("WARN", "G3", "UX_ZERO_CHECKOUT", "ProductDetailPage.tsx belum menonaktifkan tombol checkout saat total/modul == 0")
+
+    # Deteksi navigasi hard-reload (window.location.assign) di seluruh UI
+    hard_reloads = []
+    for f in all_ui:
+        for ln, l in enumerate(read(f).splitlines(), 1):
+            if not l.strip().startswith(("//", "*")) and "window.location.assign(" in l:
+                hard_reloads.append(f"{f.relative_to(ROOT)}:{ln}")
+    print(f"  - [{'OK' if not hard_reloads else 'WARN'}] Hard reload SPA (window.location.assign): {len(hard_reloads)}")
+    for hr in hard_reloads:
+        print(f"      {hr}")
+        add("WARN", "G3", "UX_HARD_RELOAD", hr)
+
     # ------------------------------------------------------------------
     # [7] GATE 4 — LIVE SMOKE, NEGATIVE PROBES & SECURITY HEADERS (AUTO-SKIP)
     # ------------------------------------------------------------------
@@ -812,7 +868,7 @@ def main():
     verdict = "BLOCKED (CRIT > 0)" if crit > 0 else ("CONDITIONAL (selesaikan HIGH)" if high > 0 else ("READY (live Gate 4 belum diuji)" if g4_skipped else "PRODUCTION-READY"))
 
     print("\n" + "=" * 88)
-    print(f"SCORECARD FORENSIK v7  |  CRIT={crit}  HIGH={high}  WARN={warn}  |  VERDICT: {verdict}")
+    print(f"SCORECARD FORENSIK v8  |  CRIT={crit}  HIGH={high}  WARN={warn}  |  VERDICT: {verdict}")
     print("-" * 88)
     for g, name in [("G1", "Skema, Migrasi & Modularitas"), ("G2", "API, Keamanan & Kontrak"), ("G3", "UI, Build & Konsistensi"), ("G4", "Live API & Security Probe")]:
         gc = sum(1 for x in issues if x["gate"] == g and x["level"] == "CRIT")

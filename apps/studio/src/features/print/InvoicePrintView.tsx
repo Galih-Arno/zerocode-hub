@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { readApiError } from "../../lib/api";
 import { useEffect, useMemo, useState } from "react";
 import { InvoiceA4Sheet, type InvoiceLineItem } from "./InvoiceA4Sheet";
@@ -60,9 +61,9 @@ export function InvoicePrintView({
 
   const loadData = () => {
     fetch("/api/v1/invoices", { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json()).then((j) => { if (j.success && Array.isArray(j.data)) setHistory(j.data); }).catch(() => {});
+      .then((r) => r.json()).then((j) => { if (j.success && Array.isArray(j.data)) setHistory(j.data); }).catch((err) => console.warn("[InvoicePrintView] fetch fallback:", err));
     fetch("/api/v1/organizations", { headers: { Authorization: `Bearer ${token}` } })
-      .then((r) => r.json()).then((j) => { if (j.success && Array.isArray(j.data)) setOrgs(j.data); }).catch(() => {});
+      .then((r) => r.json()).then((j) => { if (j.success && Array.isArray(j.data)) setOrgs(j.data); }).catch((err) => console.warn("[InvoicePrintView] fetch fallback:", err));
   };
 
   useEffect(() => { loadData(); }, [token]);
@@ -106,7 +107,7 @@ export function InvoicePrintView({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
-        alert(await readApiError(res, "Gagal menerbitkan invoice"));
+        notifyError(await readApiError(res, "Gagal menerbitkan invoice"));
         return;
       }
       setSavedNumber(json.data?.invoice_number || "INV-TERBIT");

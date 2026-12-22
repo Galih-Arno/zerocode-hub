@@ -31,7 +31,7 @@ export function DemoRequestModal({ product, onClose }: Props) {
           if (j.data.admin_telegram) setAdminTg(j.data.admin_telegram);
         }
       })
-      .catch(() => {});
+      .catch((err) => console.warn("[DemoRequestModal] fetch fallback:", err));
   }, [product]);
 
   if (!product) return null;

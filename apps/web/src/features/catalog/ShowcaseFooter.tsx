@@ -16,7 +16,7 @@ export function ShowcaseFooter({ onExploreCatalog }: { onExploreCatalog: () => v
           if (j.data.admin_telegram) setAdminTg(j.data.admin_telegram);
         }
       })
-      .catch(() => {});
+      .catch((err) => console.warn("[ShowcaseFooter] fetch fallback:", err));
   }, []);
 
   const waHref = `https://wa.me/${normalizeWhatsApp(adminWa)}?text=${encodeURIComponent("Halo Tim ZEROCODE, saya ingin berkonsultasi mengenai solusi perangkat lunak ZEROCODE.")}`;

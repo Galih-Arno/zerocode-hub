@@ -1,3 +1,4 @@
+import { STUDIO_BANK_ACCOUNTS } from "../../lib/paymentAccounts";
 import { CreditCard } from "lucide-react";
 
 export interface InvoiceLineItem {
@@ -147,10 +148,10 @@ export function InvoiceA4Sheet({
             <CreditCard className="h-3.5 w-3.5 text-indigo-600" /> Instruksi Transfer Pembayaran Resmi:
           </p>
           <p className="text-slate-600">
-            Bank BCA: <span className="font-mono-code font-bold text-slate-900">8890-1122-3344</span> a.n. ZEROCODE Software Studio
+            {STUDIO_BANK_ACCOUNTS.BCA.label}: <span className="font-mono-code font-bold text-slate-900">{STUDIO_BANK_ACCOUNTS.BCA.number}</span> a.n. {STUDIO_BANK_ACCOUNTS.BCA.holder}
           </p>
           <p className="text-slate-600">
-            Bank BRI: <span className="font-mono-code font-bold text-slate-900">0021-01-009988-50-1</span> a.n. ZEROCODE Software Studio
+            {STUDIO_BANK_ACCOUNTS.BRI.label}: <span className="font-mono-code font-bold text-slate-900">{STUDIO_BANK_ACCOUNTS.BRI.number}</span> a.n. {STUDIO_BANK_ACCOUNTS.BRI.holder}
           </p>
           {notes && <p className="text-[10px] text-slate-500 pt-1.5 border-t border-slate-200/80">{notes}</p>}
         </div>

@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { useEffect, useState } from "react";
 import { Download, PackageCheck, Save } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -29,7 +30,7 @@ export function ReleaseManagerTab({ token, products }: { token: string; products
     fetch("/api/v1/admin/releases", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
       .then((j) => { if (j.success) setReleases(j.data); })
-      .catch(() => {});
+      .catch((err) => console.warn("[ReleaseManagerTab] fetch fallback:", err));
   };
 
   useEffect(() => { loadReleases(); }, [token]);
@@ -52,7 +53,7 @@ export function ReleaseManagerTab({ token, products }: { token: string; products
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.success) {
-        alert(await readApiError(res, "Gagal menyimpan rilis installer"));
+        notifyError(await readApiError(res, "Gagal menyimpan rilis installer"));
         return;
       }
       setVersion("");

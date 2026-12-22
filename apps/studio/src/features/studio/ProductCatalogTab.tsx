@@ -1,3 +1,4 @@
+import { notifyError } from "../../lib/notify";
 import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Layers, CheckCircle2 } from "lucide-react";
 import { readApiError } from "../../lib/api";
@@ -50,7 +51,7 @@ export function ProductCatalogTab({
   const [saving, setSaving] = useState(false);
 
   const loadPlans = () => {
-    fetch("/api/v1/plans").then((r) => r.json()).then((j) => { if (j.success) setPlans(j.data); }).catch(() => {});
+    fetch("/api/v1/plans").then((r) => r.json()).then((j) => { if (j.success) setPlans(j.data); }).catch((err) => console.warn("[ProductCatalogTab] fetch fallback:", err));
   };
 
   useEffect(() => { loadPlans(); }, []);
@@ -104,7 +105,7 @@ export function ProductCatalogTab({
             is_popular: t.popular,
           }),
         });
-        if (!res.ok) alert(await readApiError(res, `Gagal menyimpan paket ${t.label}`));
+        if (!res.ok) notifyError(await readApiError(res, `Gagal menyimpan paket ${t.label}`));
       }
     }
   };
@@ -127,7 +128,7 @@ export function ProductCatalogTab({
           }),
         });
         if (!res.ok) {
-          alert(await readApiError(res, "Gagal menambahkan produk"));
+          notifyError(await readApiError(res, "Gagal menambahkan produk"));
           return;
         }
         await syncTierPlans(slug.trim().toLowerCase(), priceMonthly, priceYearly);
@@ -144,7 +145,7 @@ export function ProductCatalogTab({
           }),
         });
         if (!res.ok) {
-          alert(await readApiError(res, "Gagal memperbarui produk"));
+          notifyError(await readApiError(res, "Gagal memperbarui produk"));
           return;
         }
         await syncTierPlans(slug, priceMonthly, priceYearly);
