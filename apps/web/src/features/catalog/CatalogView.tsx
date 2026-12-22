@@ -4,7 +4,7 @@ import { HeroSection } from "./HeroSection";
 import { Reveal } from "./Reveal";
 import { CompanyShowcaseSections } from "./CompanyShowcaseSections";
 import { ProductSpecModal } from "./ProductModals";
-import { DirectCheckoutModal, type ProductPlan } from "./DirectCheckoutModal";
+import type { ProductPlan } from "../../lib/types";
 import { ProductCatalogCard } from "./ProductCatalogCard";
 import { DemoRequestModal } from "./DemoRequestModal";
 import { FALLBACK_PLANS } from "../../lib/fallbackProducts";
@@ -23,14 +23,14 @@ interface Props {
   products: Product[];
   onOpenCustomerPortal?: (email?: string, orderNumber?: string) => void;
   onRequireAuth?: (mode: "login" | "register", productSlug: string, planCode: string) => void;
+  onOpenProduct?: (slug: string) => void;
 }
 
-export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: Props) {
+export function CatalogView({ products, onOpenProduct }: Props) {
   const [filter, setFilter] = useState<string>("ALL");
   const [detail, setDetail] = useState<Product | null>(null);
   const [demoProduct, setDemoProduct] = useState<Product | null>(null);
   const [plans, setPlans] = useState<ProductPlan[]>(FALLBACK_PLANS);
-  const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
   const catalogRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -47,10 +47,10 @@ export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: P
     if (!slug || products.length === 0) return;
     const found = products.find((p) => p.slug.toLowerCase() === slug);
     if (found) {
-      setCheckoutProduct(found);
       const url = new URL(window.location.href);
       url.searchParams.delete("checkout");
       window.history.replaceState({}, "", url.pathname + url.search);
+      onOpenProduct?.(found.slug);
     }
   }, [products]);
 
@@ -82,7 +82,7 @@ export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: P
                 Produk &amp; Solusi Perangkat Lunak
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1">
-                Klik <span className="font-bold text-slate-950">Beli Lisensi</span> untuk memilih skema Langganan Bulanan atau Tahunan secara instan.
+                Klik <span className="font-bold text-slate-950">Lihat Paket &amp; Modul</span> untuk melihat add-on serta skema Langganan Bulanan atau Tahunan.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -108,8 +108,8 @@ export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: P
               product={p}
               index={idx}
               plans={plans.filter((pl) => pl.product_slug === p.slug)}
-              onCheckout={setCheckoutProduct}
-              onShowSpec={setDetail}
+              onCheckout={(prod) => onOpenProduct?.(prod.slug)}
+              onShowSpec={(prod) => (onOpenProduct ? onOpenProduct(prod.slug) : setDetail(prod))}
               onOpenDemo={handleOpenDemo}
             />
           ))}
@@ -123,19 +123,12 @@ export function CatalogView({ products, onOpenCustomerPortal, onRequireAuth }: P
         onClose={() => setDetail(null)}
         onRequestQuote={(prod) => {
           setDetail(null);
-          setCheckoutProduct(prod);
+          onOpenProduct?.(prod.slug);
         }}
       />
 
       <DemoRequestModal product={demoProduct} onClose={() => setDemoProduct(null)} />
 
-      <DirectCheckoutModal
-        product={checkoutProduct}
-        plans={checkoutProduct ? plans.filter((pl) => pl.product_slug === checkoutProduct.slug) : []}
-        onClose={() => setCheckoutProduct(null)}
-        onOpenPortal={(email, orderNumber) => onOpenCustomerPortal?.(email, orderNumber)}
-        onRequireAuth={onRequireAuth}
-      />
     </div>
   );
 }

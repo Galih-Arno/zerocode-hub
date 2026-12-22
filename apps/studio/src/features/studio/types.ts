@@ -23,6 +23,8 @@ export interface LicenseRow {
   status: string;
   max_seats?: number;
   used_seats?: number;
+  active_modules?: string[];
+  infra_tier?: string;
 }
 
 export interface InvoiceDraftContext {

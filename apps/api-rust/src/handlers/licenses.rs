@@ -23,6 +23,8 @@ struct LicenseSeatListRow {
     valid_until: Option<DateTime<Utc>>,
     max_seats: i32,
     used_seats: i64,
+    active_modules: Value,
+    infra_tier: String,
 }
 
 pub async fn list_licenses(State(st): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, AppError> {
@@ -31,7 +33,8 @@ pub async fn list_licenses(State(st): State<AppState>, headers: HeaderMap) -> Re
         "SELECT l.id, o.name AS org, p.name AS product, p.slug AS product_slug,
                 l.license_model AS model, l.status, l.license_key AS key, l.valid_until,
                 COALESCE(l.max_seats, 1) AS max_seats,
-                (SELECT COUNT(*) FROM license_activations la WHERE la.license_id = l.id) AS used_seats
+                (SELECT COUNT(*) FROM license_activations la WHERE la.license_id = l.id) AS used_seats,
+                COALESCE(l.active_modules, '[]'::jsonb) AS active_modules, COALESCE(l.infra_tier, 'SHARED_VPS') AS infra_tier
          FROM licenses_subscriptions l
          JOIN organizations o ON o.id = l.organization_id
          JOIN products p ON p.id = l.product_id
@@ -118,4 +121,21 @@ pub async fn renew_license(
     )
     .bind(months).bind(id).execute(&st.db).await?;
     Ok(Json(json!({ "success": true })))
+}
+
+#[derive(serde::Deserialize)]
+pub struct UpdateModulesReq { pub active_modules: Vec<String> }
+
+pub async fn update_license_modules(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+    Json(body): Json<UpdateModulesReq>,
+) -> Result<Json<Value>, AppError> {
+    require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
+    let cleaned: Vec<String> = body.active_modules.into_iter()
+        .map(|m| m.trim().to_lowercase()).filter(|m| !m.is_empty()).collect();
+    sqlx::query("UPDATE licenses_subscriptions SET active_modules = $1 WHERE id = $2")
+        .bind(serde_json::to_value(&cleaned).unwrap_or_else(|_| json!([]))).bind(id).execute(&st.db).await?;
+    Ok(Json(json!({ "success": true, "data": { "active_modules": cleaned } })))
 }

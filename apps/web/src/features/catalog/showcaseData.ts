@@ -24,10 +24,10 @@ export const USE_CASES = [
   {
     icon: GraduationCap,
     tag: "SATUAN PENDIDIKAN",
-    title: "RAPORIN & SKOLA untuk Sekolah",
+    title: "SKOLA (Payung) + Add-On RAPORIN",
     problem: "Rekap nilai dari puluhan guru mata pelajaran dan pembaruan data induk siswa sering memakan waktu lama saat mendekati masa pembagian rapor.",
     solution:
-      "Data induk siswa di SKOLA terhubung otomatis dengan pengisian nilai guru di RAPORIN, menghasilkan rekap leger dan dokumen PDF Kurikulum Merdeka dalam hitungan detik.",
+      "Mulai dari add-on RAPORIN untuk rapor & jurnal guru harian di dalam payung SKOLA Core, lalu aktifkan modul kesiswaan, absensi, jadwal, atau keuangan tanpa migrasi ulang.",
     headerBg: "bg-gradient-to-r from-emerald-500 to-teal-600 text-white",
     pill: "bg-lime-300 text-slate-950 border-slate-950",
   },

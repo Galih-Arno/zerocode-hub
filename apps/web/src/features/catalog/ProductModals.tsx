@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, CheckCircle2, Cpu, ExternalLink, Send, X } from "lucide-react";
+import { readApiError } from "../../lib/api";
 import type { Product } from "./CatalogView";
+import { AddonConfigurator, useProductAddons } from "./AddonConfigurator";
 
 export function ProductSpecModal({
   product,
@@ -11,10 +13,19 @@ export function ProductSpecModal({
   onClose: () => void;
   onRequestQuote: (p: Product) => void;
 }) {
+  const { subCategories, addons, loading: addonsLoading } = useProductAddons(product?.slug ?? null);
+  const [selectedCategory, setSelectedCategory] = useState("");
+  const [cycle, setCycle] = useState<"MONTHLY" | "YEARLY">("YEARLY");
+  const [selectedModules, setSelectedModules] = useState<string[]>([]);
+
   if (!product) return null;
+  const activeCat = selectedCategory || subCategories[0]?.code || "all";
+  const toggleModule = (code: string) =>
+    setSelectedModules((prev) => (prev.includes(code) ? prev.filter((c) => c !== code) : [...prev, code]));
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/45 backdrop-blur-sm p-4">
-      <div className="animate-fade-up w-full max-w-xl rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-2xl space-y-5 text-slate-900">
+    <div className="fixed inset-0 z-50 flex items-start justify-center bg-slate-950/55 backdrop-blur-sm p-4 pt-6 pb-8 overflow-y-auto">
+      <div className="animate-fade-up w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-3xl border-2 border-slate-900 bg-white p-6 sm:p-8 shadow-[6px_6px_0_#0f172a] space-y-5 text-slate-900 my-auto">
         <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
           <div>
             <span className="inline-flex items-center gap-1.5 font-mono-code text-xs font-bold uppercase text-indigo-600">
@@ -34,14 +45,26 @@ export function ProductSpecModal({
 
         <div className="grid sm:grid-cols-2 gap-3 text-xs">
           <div className="rounded-2xl border border-indigo-100 bg-indigo-50/60 p-4">
-            <p className="font-mono-code font-bold text-indigo-700">SKEMA CLOUD SAAS</p>
-            <p className="text-slate-600 mt-1">Hosting terkelola, SSL otomatis, dan pembaruan fitur berkala tanpa server fisik.</p>
+            <p className="font-mono-code font-bold text-indigo-700">CLOUD TERKELOLA</p>
+            <p className="text-slate-600 mt-1">Akses daring aman, SSL otomatis, dan pemeliharaan sistem terpusat tanpa repot teknis.</p>
           </div>
           <div className="rounded-2xl border border-emerald-100 bg-emerald-50/60 p-4">
-            <p className="font-mono-code font-bold text-emerald-700">SKEMA ON-PREMISE</p>
-            <p className="text-slate-600 mt-1">Instalasi mandiri di VPS atau server lokal instansi dengan pembaruan fitur &amp; dukungan berkelanjutan.</p>
+            <p className="font-mono-code font-bold text-emerald-700">SKEMA LANGGANAN</p>
+            <p className="text-slate-600 mt-1">Pendampingan onboarding, pembaruan fitur berkala, dan dukungan teknis terkelola selama masa langganan.</p>
           </div>
         </div>
+
+        <AddonConfigurator
+          subCategories={subCategories}
+          addons={addons}
+          loading={addonsLoading}
+          selectedCategory={activeCat}
+          onCategoryChange={setSelectedCategory}
+          cycle={cycle}
+          onCycleChange={setCycle}
+          selectedModules={selectedModules}
+          onToggleModule={toggleModule}
+        />
 
         <div className="flex flex-wrap items-center justify-end gap-3 pt-1">
           {product.demo_url && (
@@ -84,12 +107,14 @@ export function QuotationRequestModal({
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [quoteTicket, setQuoteTicket] = useState<string | null>(null);
+  const [submitError, setSubmitError] = useState("");
 
   if (!product) return null;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setSubmitError("");
     try {
       const res = await fetch("/api/v1/quotations", {
         method: "POST",
@@ -104,8 +129,14 @@ export function QuotationRequestModal({
           notes,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.success) setQuoteTicket(json.data.quote_number);
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) {
+        setSubmitError(await readApiError(res, "Gagal mengirim permintaan penawaran"));
+        return;
+      }
+      setQuoteTicket(json.data.quote_number);
+    } catch {
+      setSubmitError("Tidak dapat terhubung ke server. Silakan coba lagi.");
     } finally {
       setSubmitting(false);
     }
@@ -158,7 +189,7 @@ export function QuotationRequestModal({
               <label className="block font-mono-code text-xs font-bold text-slate-700 mb-1">SKEMA LISENSI</label>
               <select value={planType} onChange={(e) => setPlanType(e.target.value)} className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none">
                 <option value="Cloud SaaS Tahunan">Cloud SaaS Tahunan (Terima Beres + Server)</option>
-                <option value="Langganan Tahunan Enterprise">Langganan Tahunan (VPS / Server Mandiri)</option>
+                <option value="Langganan Tahunan Enterprise">Langganan Tahunan (Paket Institusi / Enterprise)</option>
                 <option value="Uji Coba / Demo Sandbox">Uji Coba / Demo Sandbox</option>
               </select>
             </div>
@@ -166,6 +197,9 @@ export function QuotationRequestModal({
               <label className="block font-mono-code text-xs font-bold text-slate-700 mb-1">CATATAN KEBUTUHAN (OPSIONAL)</label>
               <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Jumlah siswa / cabang kasir / target implementasi" className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none" />
             </div>
+            {submitError && (
+              <p className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700">{submitError}</p>
+            )}
             <button disabled={submitting} type="submit" className="ag-btn w-full inline-flex items-center justify-center gap-2 rounded-full bg-slate-950 py-3 text-sm font-bold text-white hover:bg-indigo-600 disabled:opacity-50">
               <Send className="h-4 w-4" /> {submitting ? "Mengirim..." : "Kirim Permintaan Penawaran"}
             </button>

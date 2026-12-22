@@ -51,7 +51,7 @@ export function StudioAboutSection() {
               <span className="font-mono-code text-xs font-black text-lime-300">01 • PERFORMA TINGGI</span>
               <p className="font-display text-3xl sm:text-5xl font-black text-white">&lt; 50ms</p>
               <p className="text-xs text-indigo-100 leading-relaxed">
-                Mesin backend Rust berkecepatan tinggi untuk validasi lisensi dan sinkronisasi data harian.
+                Sistem pusat berkecepatan tinggi untuk validasi lisensi dan sinkronisasi data harian.
               </p>
             </InteractiveTiltCard>
 

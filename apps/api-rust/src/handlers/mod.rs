@@ -20,3 +20,10 @@ pub mod settings_admin;
 pub mod license_seats;
 pub mod public_doc_verify;
 pub mod customer_password_reset;
+
+pub mod licenses_infra;
+
+pub mod addons;
+pub mod order_detail;
+pub mod addons_public;
+pub mod addons_admin;

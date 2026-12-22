@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { readApiError } from "../../lib/api";
 import { PaymentProofForm } from "./PaymentProofForm";
+import { PortalAddonsPanel } from "./PortalAddonsPanel";
 import type { PortalOrder } from "./PortalModals";
 
 export interface AppRelease {
@@ -133,7 +134,7 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <span className="font-mono-code text-xs font-bold text-slate-500">{o.order_number}</span>
-          <h3 className="font-display text-lg font-bold text-slate-900">{o.product_name} — {o.plan_name}</h3>
+          <h3 className="font-display text-lg font-bold text-slate-900">{o.product_name} <span className="font-mono-code text-xs font-bold text-indigo-700">({o.billing_cycle === "MONTHLY" ? "Bulanan" : "Tahunan"})</span></h3>
           <p className="text-xs text-slate-600">{o.customer_name} • {fmtRp(o.total_amount)}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -197,6 +198,8 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
               </button>
             )}
           </div>
+
+          <PortalAddonsPanel productSlug={o.product_slug} activeModules={o.active_modules} />
 
           <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 text-slate-300">

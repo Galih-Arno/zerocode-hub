@@ -7,7 +7,7 @@ export function EcosystemHighlights({ onScrollToCatalog }: { onScrollToCatalog: 
       badge: "HIGH_THROUGHPUT",
       accent: "text-indigo-600 border-indigo-200 bg-indigo-50",
       title: "Performa Instan Tanpa Loading Panjang",
-      desc: "Dibangun dengan mesin Rust dan antarmuka modern yang ringan—kasir tetap melayani antrean dan guru menginput nilai tanpa lag meski di perangkat standar.",
+      desc: "Dibangun dengan mesin berkecepatan tinggi dan antarmuka modern yang ringan—kasir tetap melayani antrean dan guru menginput nilai tanpa lag meski di perangkat standar.",
     },
     {
       icon: Shield,

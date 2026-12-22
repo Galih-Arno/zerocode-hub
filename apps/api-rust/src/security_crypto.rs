@@ -35,6 +35,7 @@ pub struct LicenseCertificateClaims {
     pub status: String,
     pub valid_until: Option<String>,
     pub offline_grace_days: i64,
+    pub active_modules: Vec<String>,
     pub issued_at: i64,
 }
 

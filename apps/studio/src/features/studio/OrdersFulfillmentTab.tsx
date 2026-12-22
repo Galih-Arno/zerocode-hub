@@ -21,6 +21,8 @@ interface AdminOrder {
   status: string;
   invoice_number?: string;
   license_key?: string;
+  selected_category?: string | null;
+  selected_modules?: string[];
 }
 
 const fmtRp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
@@ -114,6 +116,20 @@ export function OrdersFulfillmentTab({ token, onApproved }: { token: string; onA
                   <p className="text-xs text-slate-600">
                     PIC: <span className="font-semibold text-slate-800">{o.pic_name}</span> ({o.pic_email} • {o.pic_phone})
                   </p>
+                  {(o.selected_category || (o.selected_modules && o.selected_modules.length > 0)) && (
+                    <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                      {o.selected_category && (
+                        <span className="zc-neu-pill rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-bold uppercase text-indigo-700">
+                          Kategori: {o.selected_category}
+                        </span>
+                      )}
+                      {(o.selected_modules || []).map((mod) => (
+                        <span key={mod} className="rounded-full border border-emerald-300 bg-emerald-50 px-2 py-0.5 font-mono-code text-[10px] font-bold text-emerald-800">
+                          +{mod}
+                        </span>
+                      ))}
+                    </div>
+                  )}
                   {(o.payment_proof_note || o.sender_bank) && (
                     <div className="flex flex-wrap items-center gap-2 pt-0.5">
                       <span className="zc-neu-inset text-xs text-amber-900 rounded-xl px-3 py-1.5">

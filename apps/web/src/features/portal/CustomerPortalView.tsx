@@ -11,7 +11,7 @@ import {
 import { PortalOrderCard, ReleaseHubSection, type AppRelease, type DeviceSeat, type LicenseQuotaInfo } from "./PortalOrderCard";
 import { PortalModals, type PortalOrder, type RenewalPlan } from "./PortalModals";
 import { CustomerProfileTab } from "./CustomerProfileTab";
-import { DirectCheckoutModal, type ProductPlan } from "../catalog/DirectCheckoutModal";
+import type { ProductPlan } from "../../lib/types";
 import type { Product } from "../catalog/CatalogView";
 
 interface Props {
@@ -34,7 +34,6 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
   const [selectedPlanCode, setSelectedPlanCode] = useState("");
   const [renewBusy, setRenewBusy] = useState(false);
   const [printOrder, setPrintOrder] = useState<PortalOrder | null>(null);
-  const [checkoutProduct, setCheckoutProduct] = useState<Product | null>(null);
 
   useEffect(() => { if (!session) onRequireLogin(); }, [session, onRequireLogin]);
 
@@ -47,7 +46,7 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
     const intent = consumeCheckoutIntent();
     if (intent) {
       const target = products.find((p) => p.slug === intent.product_slug);
-      if (target) setCheckoutProduct(target);
+      if (target) window.location.assign(`/produk/${encodeURIComponent(target.slug)}`);
     }
   }, [session, products]);
 
@@ -214,9 +213,19 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
                     <h3 className="font-display text-xl font-extrabold text-slate-900 mt-2.5">{prod.name}</h3>
                     <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{prod.tagline}</p>
                   </div>
-                  <button type="button" onClick={() => setCheckoutProduct(prod)} className="zc-neu-btn-primary zc-shimmer-btn w-full rounded-xl py-3 text-xs font-bold cursor-pointer">
+                    {prodPlans.length > 0 ? (
+                  <button type="button" onClick={() => window.location.assign(`/produk/${encodeURIComponent(prod.slug)}`)} className="zc-neu-btn-primary zc-shimmer-btn w-full rounded-xl py-3 text-xs font-bold cursor-pointer">
                     Pesan Lisensi {prod.name} ({prodPlans.length} Paket)
                   </button>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="w-full rounded-xl border-2 border-slate-300 bg-slate-100 py-2.5 text-xs font-bold text-slate-500 cursor-not-allowed"
+                      >
+                        Segera Hadir (Roadmap)
+                      </button>
+                    )}
                 </div>
               );
             })}
@@ -238,12 +247,6 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
         onClosePrint={() => setPrintOrder(null)}
       />
 
-      <DirectCheckoutModal
-        product={checkoutProduct}
-        plans={checkoutProduct ? allPlans.filter((pl) => pl.product_slug === checkoutProduct.slug) : []}
-        onClose={() => { setCheckoutProduct(null); loadDashboard(session); }}
-        onOpenPortal={() => { setCheckoutProduct(null); setTab("workspace"); loadDashboard(session); }}
-      />
     </div>
   );
 }

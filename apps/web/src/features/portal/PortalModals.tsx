@@ -21,6 +21,7 @@ export interface PortalOrder {
   license_key?: string;
   license_status?: string;
   valid_until?: string | null;
+  active_modules?: string[];
   created_at: string;
 }
 

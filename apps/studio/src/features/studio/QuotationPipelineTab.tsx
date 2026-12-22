@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { readApiError } from "../../lib/api";
 import type { InvoiceDraftContext, QuotationRow } from "./types";
 
 export function QuotationPipelineTab({
@@ -11,6 +13,23 @@ export function QuotationPipelineTab({
   onReload: () => void;
   onCreateInvoiceFromQuote: (ctx: InvoiceDraftContext) => void;
 }) {
+  const [actionError, setActionError] = useState("");
+
+  const updateStatus = async (id: string, status: string): Promise<boolean> => {
+    setActionError("");
+    const res = await fetch(`/api/v1/quotations/${id}/status`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ status }),
+    });
+    if (!res.ok) {
+      setActionError(await readApiError(res, "Gagal memperbarui status penawaran"));
+      return false;
+    }
+    onReload();
+    return true;
+  };
+
   return (
     <div className="zc-neu-card zc-neu-stagger rounded-3xl p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-300/60 pb-3">
@@ -20,6 +39,10 @@ export function QuotationPipelineTab({
         </div>
         <span className="zc-neu-pill rounded-full px-3 py-1 font-mono-code text-xs font-bold text-slate-600">Total: {quotations.length} tiket</span>
       </div>
+
+      {actionError && (
+        <div className="rounded-2xl border-2 border-rose-600 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-800">{actionError}</div>
+      )}
 
       {quotations.length === 0 ? (
         <p className="zc-neu-inset text-sm text-slate-600 py-8 text-center rounded-2xl">
@@ -58,12 +81,7 @@ export function QuotationPipelineTab({
                     <select
                       value={q.status}
                       onChange={async (e) => {
-                        await fetch(`/api/v1/quotations/${q.id}/status`, {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                          body: JSON.stringify({ status: e.target.value }),
-                        });
-                        onReload();
+                        await updateStatus(q.id, e.target.value);
                       }}
                       className="zc-neu-inset rounded-xl text-slate-900 px-2.5 py-1.5 font-mono-code text-xs font-bold"
                     >
@@ -77,16 +95,12 @@ export function QuotationPipelineTab({
                   <td className="py-3 text-right">
                     <button
                       onClick={async () => {
-                        await fetch(`/api/v1/quotations/${q.id}/status`, {
-                          method: "PATCH",
-                          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
-                          body: JSON.stringify({ status: "INVOICED" }),
-                        });
-                        onReload();
+                        const ok = await updateStatus(q.id, "INVOICED");
+                        if (!ok) return;
                         onCreateInvoiceFromQuote({
                           orgName: q.org_name,
                           picEmail: q.pic_contact.includes("@") ? q.pic_contact : `admin@${q.org_name.toLowerCase().replace(/[^a-z0-9]/g, "")}.id`,
-                          productSlug: q.product_slug || "raporin",
+                          productSlug: q.product_slug || "skola",
                           productName: q.product_name,
                         });
                       }}

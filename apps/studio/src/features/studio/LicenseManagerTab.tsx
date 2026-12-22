@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { Plus, Search, CheckCircle2, Ban, RefreshCw, Copy, Check, RotateCcw } from "lucide-react";
+import { Plus, Search, CheckCircle2, Ban, RefreshCw, Copy, Check, RotateCcw, Layers } from "lucide-react";
 import type { Product } from "../catalog/CatalogView";
+import { LicenseModulesModal } from "./LicenseModulesModal";
+import { readApiError } from "../../lib/api";
 import type { LicenseRow } from "./types";
 
 export function LicenseManagerTab({
@@ -17,12 +19,15 @@ export function LicenseManagerTab({
   const [search, setSearch] = useState("");
   const [orgName, setOrgName] = useState("");
   const [picEmail, setPicEmail] = useState("");
-  const [productSlug, setProductSlug] = useState("raporin");
+  const [productSlug, setProductSlug] = useState("skola");
   const [licenseType, setLicenseType] = useState("YEARLY");
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [moduleTarget, setModuleTarget] = useState<LicenseRow | null>(null);
+  const [actionError, setActionError] = useState("");
 
   const handleCreateLicense = async (e: FormEvent) => {
     e.preventDefault();
+    setActionError("");
     const res = await fetch("/api/v1/licenses", {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
@@ -33,37 +38,54 @@ export function LicenseManagerTab({
         license_model: licenseType,
       }),
     });
-    if (res.ok) {
-      setOrgName("");
-      setPicEmail("");
-      onReload();
+    if (!res.ok) {
+      setActionError(await readApiError(res, "Gagal menerbitkan lisensi baru"));
+      return;
     }
+    setOrgName("");
+    setPicEmail("");
+    onReload();
   };
 
   const toggleStatus = async (id: string, current: string) => {
+    setActionError("");
     const next = current === "ACTIVE" ? "SUSPENDED" : "ACTIVE";
-    await fetch(`/api/v1/licenses/${id}/status`, {
+    const res = await fetch(`/api/v1/licenses/${id}/status`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ status: next }),
     });
+    if (!res.ok) {
+      setActionError(await readApiError(res, "Gagal mengubah status lisensi"));
+      return;
+    }
     onReload();
   };
 
   const renewLicense = async (id: string) => {
-    await fetch(`/api/v1/licenses/${id}/renew`, {
+    setActionError("");
+    const res = await fetch(`/api/v1/licenses/${id}/renew`, {
       method: "POST",
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       body: JSON.stringify({ months: 12 }),
     });
+    if (!res.ok) {
+      setActionError(await readApiError(res, "Gagal memperpanjang masa aktif lisensi"));
+      return;
+    }
     onReload();
   };
 
   const resetSeats = async (id: string) => {
-    await fetch(`/api/v1/licenses/${id}/reset-seats`, {
+    setActionError("");
+    const res = await fetch(`/api/v1/licenses/${id}/reset-seats`, {
       method: "POST",
       headers: { Authorization: `Bearer ${token}` },
     });
+    if (!res.ok) {
+      setActionError(await readApiError(res, "Gagal mereset slot perangkat"));
+      return;
+    }
     onReload();
   };
 
@@ -82,6 +104,9 @@ export function LicenseManagerTab({
 
   return (
     <div className="space-y-6">
+      {actionError && (
+        <div className="rounded-2xl border-2 border-rose-600 bg-rose-50 px-4 py-2.5 text-xs font-bold text-rose-800">{actionError}</div>
+      )}
       <form onSubmit={handleCreateLicense} className="zc-neu-card zc-neu-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-5 rounded-3xl p-5">
         <input required placeholder="Nama Institusi / Klien" value={orgName} onChange={(e) => setOrgName(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm" />
         <input required type="email" placeholder="Email PIC Klien" value={picEmail} onChange={(e) => setPicEmail(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm" />
@@ -91,8 +116,8 @@ export function LicenseManagerTab({
           ))}
         </select>
         <select value={licenseType} onChange={(e) => setLicenseType(e.target.value)} className="zc-neu-inset rounded-xl text-slate-900 px-3.5 py-2.5 text-sm">
-          <option value="MONTHLY">Langganan Bulanan (1 Bulan)</option>
-          <option value="YEARLY">Langganan Tahunan (1 Tahun)</option>
+          <option value="MONTHLY">Bulanan (1 Bln)</option>
+          <option value="YEARLY">Tahunan (1 Thn)</option>
                   </select>
         <button type="submit" className="zc-neu-btn-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold cursor-pointer">
           <Plus className="h-4 w-4" /> Terbitkan Lisensi
@@ -140,12 +165,15 @@ export function LicenseManagerTab({
                   <td className="px-5 py-3.5">
                     <p className="font-semibold text-slate-800">{item.product}</p>
                     <p className="font-mono-code text-[11px] text-slate-500">{item.model}</p>
+                    {item.active_modules && item.active_modules.length > 0 && (
+                      <p className="font-mono-code text-[10px] font-bold text-emerald-700 mt-0.5">Modul: {item.active_modules.join(", ")}</p>
+                    )}
                   </td>
                   <td className="px-5 py-3.5 font-mono-code text-xs font-bold text-slate-700">
                     {item.used_seats ?? 0} / {item.max_seats ?? 1}
                   </td>
                   <td className="px-5 py-3.5 font-mono-code text-xs text-slate-600">
-                    {item.valid_until ? new Date(item.valid_until).toLocaleDateString("id-ID") : "PERMANEN"}
+                    {item.valid_until ? new Date(item.valid_until).toLocaleDateString("id-ID") : "Belum diatur"}
                   </td>
                   <td className="px-5 py-3.5">
                     <span className={`zc-neu-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold ${
@@ -156,6 +184,9 @@ export function LicenseManagerTab({
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right space-x-1.5">
+                    <button onClick={() => setModuleTarget(item)} title="Atur Modul Aktif" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-emerald-700 cursor-pointer">
+                      <Layers className="h-3 w-3" /> Modul
+                    </button>
                     <button onClick={() => resetSeats(item.id)} title="Reset Slot Perangkat" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-700 cursor-pointer">
                       <RotateCcw className="h-3 w-3" /> Reset Seat
                     </button>
@@ -172,6 +203,9 @@ export function LicenseManagerTab({
           </table>
         </div>
       </div>
+      {moduleTarget && (
+        <LicenseModulesModal token={token} license={moduleTarget} onClose={() => setModuleTarget(null)} onSaved={onReload} />
+      )}
     </div>
   );
 }

@@ -23,7 +23,7 @@ pub async fn run_verify_license(st: &AppState, headers: &HeaderMap) -> (StatusCo
     };
 
     let row = sqlx::query(
-        "SELECT l.id, l.license_model, l.status, l.valid_until, l.maintenance_until, l.max_quota, l.max_seats,
+        "SELECT l.id, l.license_model, l.status, l.valid_until, l.maintenance_until, l.max_quota, l.max_seats, COALESCE(l.active_modules, '[]'::jsonb) AS active_modules,
                 p.slug AS product_slug, o.name AS organization_name
          FROM licenses_subscriptions l JOIN products p ON p.id = l.product_id JOIN organizations o ON o.id = l.organization_id
          WHERE l.license_key = $1 LIMIT 1"
@@ -38,13 +38,14 @@ pub async fn run_verify_license(st: &AppState, headers: &HeaderMap) -> (StatusCo
     let mut status: String = lic.get("status");
     let (product_slug, organization_name, license_model): (String, String, String) = (lic.get("product_slug"), lic.get("organization_name"), lic.get("license_model"));
     let valid_until: Option<DateTime<Utc>> = lic.get("valid_until");
+    let active_modules: Vec<String> = serde_json::from_value(lic.get::<Value, _>("active_modules")).unwrap_or_default();
     let is_expired = valid_until.map(|exp| exp < Utc::now()).unwrap_or(false);
 
     if is_expired && matches!(status.as_str(), "ACTIVE" | "TRIAL" | "GRACE_PERIOD") {
         status = "EXPIRED".into();
-        let _ = sqlx::query("UPDATE licenses_subscriptions SET status = 'EXPIRED', last_verified_at = NOW() WHERE id = $1").bind(lic_id).execute(&st.db).await;
+        if let Err(e) = sqlx::query("UPDATE licenses_subscriptions SET status = 'EXPIRED', last_verified_at = NOW() WHERE id = $1").bind(lic_id).execute(&st.db).await { eprintln!("[LICENSE_VERIFY_DB] Gagal menandai EXPIRED {lic_id}: {e}"); }
     } else {
-        let _ = sqlx::query("UPDATE licenses_subscriptions SET last_verified_at = NOW() WHERE id = $1").bind(lic_id).execute(&st.db).await;
+        if let Err(e) = sqlx::query("UPDATE licenses_subscriptions SET last_verified_at = NOW() WHERE id = $1").bind(lic_id).execute(&st.db).await { eprintln!("[LICENSE_VERIFY_DB] Gagal memperbarui last_verified_at {lic_id}: {e}"); }
     }
 
     let valid_status = !is_expired && matches!(status.as_str(), "TRIAL" | "ACTIVE" | "GRACE_PERIOD" | "READ_ONLY");
@@ -55,7 +56,7 @@ pub async fn run_verify_license(st: &AppState, headers: &HeaderMap) -> (StatusCo
         let existing_seat: Option<Uuid> = sqlx::query_scalar("SELECT id FROM license_activations WHERE license_id = $1 AND machine_id = $2")
             .bind(lic_id).bind(machine_id).fetch_optional(&st.db).await.unwrap_or(None);
         if let Some(seat_id) = existing_seat {
-            let _ = sqlx::query("UPDATE license_activations SET last_seen_at = NOW(), device_name = $1 WHERE id = $2").bind(device_name).bind(seat_id).execute(&st.db).await;
+            if let Err(e) = sqlx::query("UPDATE license_activations SET last_seen_at = NOW(), device_name = $1 WHERE id = $2").bind(device_name).bind(seat_id).execute(&st.db).await { eprintln!("[LICENSE_VERIFY_DB] Gagal memperbarui last_seen_at {seat_id}: {e}"); }
         } else {
             let used: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM license_activations WHERE license_id = $1").bind(lic_id).fetch_one(&st.db).await.unwrap_or(0);
             if used >= i64::from(max_seats) {
@@ -66,8 +67,7 @@ pub async fn run_verify_license(st: &AppState, headers: &HeaderMap) -> (StatusCo
                     "max_seats": max_seats
                 })));
             }
-            let _ = sqlx::query("INSERT INTO license_activations (license_id, machine_id, device_name) VALUES ($1, $2, $3)")
-                .bind(lic_id).bind(machine_id).bind(device_name).execute(&st.db).await;
+            if let Err(e) = sqlx::query("INSERT INTO license_activations (license_id, machine_id, device_name) VALUES ($1, $2, $3)").bind(lic_id).bind(machine_id).bind(device_name).execute(&st.db).await { eprintln!("[LICENSE_VERIFY_DB] Gagal mencatat aktivasi perangkat {lic_id}: {e}"); }
         }
     }
 
@@ -76,7 +76,7 @@ pub async fn run_verify_license(st: &AppState, headers: &HeaderMap) -> (StatusCo
     let certificate = sign_license_certificate(&LicenseCertificateClaims {
         iss: "zerocode-hub".into(), license_key: key.to_string(), product_slug: product_slug.clone(),
         organization_name: organization_name.clone(), license_model: license_model.clone(), status: status.clone(),
-        valid_until: valid_until.map(|d| d.to_rfc3339()), offline_grace_days: 14, issued_at: Utc::now().timestamp(),
+        valid_until: valid_until.map(|d| d.to_rfc3339()), offline_grace_days: 14, active_modules: active_modules.clone(), issued_at: Utc::now().timestamp(),
     }, &st.admin_secret);
 
     (StatusCode::OK, Json(json!({
@@ -84,6 +84,6 @@ pub async fn run_verify_license(st: &AppState, headers: &HeaderMap) -> (StatusCo
         "product_slug": product_slug, "organization_name": organization_name, "license_model": license_model,
         "status": status, "valid_until": valid_until, "maintenance_until": lic.get::<Option<DateTime<Utc>>, _>("maintenance_until"),
         "offline_grace_days": 14, "max_quota": lic.get::<Value, _>("max_quota"),
-        "used_seats": used_seats, "max_seats": max_seats
+        "used_seats": used_seats, "max_seats": max_seats, "active_modules": active_modules
     })))
 }

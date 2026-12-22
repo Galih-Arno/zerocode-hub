@@ -13,7 +13,7 @@ pub async fn list_admin_orders(State(st): State<AppState>, headers: HeaderMap) -
                 o.subtotal_amount::float8 AS subtotal_amount, o.discount_amount::float8 AS discount_amount, o.total_amount::float8 AS total_amount,
                 o.payment_method, o.payment_proof_note, o.proof_image_data, o.sender_bank, o.sender_name, o.rejection_reason, o.renewal_license_id, o.status, inv.invoice_number,
                 COALESCE(lic.license_key, rlic.license_key) AS license_key, COALESCE(lic.status, rlic.status) AS license_status,
-                COALESCE(lic.valid_until, rlic.valid_until) AS valid_until, o.created_at
+                COALESCE(lic.valid_until, rlic.valid_until) AS valid_until, COALESCE(lic.active_modules, rlic.active_modules, '[]'::jsonb) AS active_modules, o.selected_category, COALESCE(o.selected_modules, '[]'::jsonb) AS selected_modules, o.created_at
          FROM orders o JOIN products p ON p.id = o.product_id LEFT JOIN product_plans pp ON pp.id = o.plan_id
          LEFT JOIN invoices_payments inv ON inv.id = o.invoice_id LEFT JOIN licenses_subscriptions lic ON lic.id = o.license_id
          LEFT JOIN licenses_subscriptions rlic ON rlic.id = o.renewal_license_id ORDER BY o.created_at DESC"
@@ -35,7 +35,7 @@ pub async fn approve_order(State(st): State<AppState>, headers: HeaderMap, Path(
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
     let mut tx = st.db.begin().await?;
     let ord = sqlx::query(
-        "SELECT o.organization_id, o.product_id, o.renewal_license_id, o.total_amount::float8 AS total, o.payment_method, o.status,
+        "SELECT o.organization_id, o.product_id, o.renewal_license_id, o.total_amount::float8 AS total, o.payment_method, o.status, COALESCE(o.selected_modules, '[]'::jsonb) AS selected_modules,
                 p.slug AS product_slug, p.name AS product_name, COALESCE(pp.billing_cycle, 'YEARLY') AS cycle
          FROM orders o JOIN products p ON p.id = o.product_id LEFT JOIN product_plans pp ON pp.id = o.plan_id WHERE o.id = $1 FOR UPDATE OF o"
     ).bind(id).fetch_optional(&mut *tx).await?.ok_or_else(|| AppError::NotFound("Order tidak ditemukan".into()))?;
@@ -49,19 +49,19 @@ pub async fn approve_order(State(st): State<AppState>, headers: HeaderMap, Path(
 
     let (lic_id, license_key): (Uuid, String) = if let Some(existing_id) = renewal_lic_id {
         let existing_key: String = sqlx::query_scalar(
-            "UPDATE licenses_subscriptions SET status = 'ACTIVE', license_model = $1,
+            "UPDATE licenses_subscriptions SET status = 'ACTIVE', license_model = $1, active_modules = CASE WHEN jsonb_array_length($3) > 0 THEN $3 ELSE active_modules END,
              valid_until = CASE WHEN $1 = 'MONTHLY' THEN GREATEST(COALESCE(valid_until, NOW()), NOW()) + INTERVAL '1 month'
                                 WHEN $1 = 'YEARLY' THEN GREATEST(COALESCE(valid_until, NOW()), NOW()) + INTERVAL '1 year' ELSE NULL END
              WHERE id = $2 RETURNING license_key"
-        ).bind(model).bind(existing_id).fetch_one(&mut *tx).await?;
+        ).bind(model).bind(existing_id).bind(ord.get::<Value, _>("selected_modules")).fetch_one(&mut *tx).await?;
         (existing_id, existing_key)
     } else {
         let prefix = slug.chars().take(4).collect::<String>().to_uppercase();
         let new_key = format!("ZC-{prefix}-2026-{}", &Uuid::new_v4().simple().to_string()[..8].to_uppercase());
         let new_id: Uuid = sqlx::query_scalar(
-            "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status, valid_until)
-             VALUES ($1, $2, $3, $4, 'ACTIVE', CASE WHEN $4 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $4 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END) RETURNING id"
-        ).bind(org_id).bind(prod_id).bind(&new_key).bind(model).fetch_one(&mut *tx).await?;
+            "INSERT INTO licenses_subscriptions (organization_id, product_id, license_key, license_model, status, active_modules, valid_until)
+             VALUES ($1, $2, $3, $4, 'ACTIVE', $5, CASE WHEN $4 = 'MONTHLY' THEN NOW() + INTERVAL '1 month' WHEN $4 = 'YEARLY' THEN NOW() + INTERVAL '1 year' ELSE NULL END) RETURNING id"
+        ).bind(org_id).bind(prod_id).bind(&new_key).bind(model).bind(ord.get::<Value, _>("selected_modules")).fetch_one(&mut *tx).await?;
         (new_id, new_key)
     };
 

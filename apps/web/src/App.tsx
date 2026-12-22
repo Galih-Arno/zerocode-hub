@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, KeyRound, LogIn, UserPlus } from "lucide-react";
 import { CatalogView, type Product } from "./features/catalog/CatalogView";
+import { ProductDetailPage } from "./features/catalog/ProductDetailPage";
+import { OrderPaymentPage } from "./features/portal/OrderPaymentPage";
 import { CustomerPortalView } from "./features/portal/CustomerPortalView";
 import { PublicVerifyView } from "./features/catalog/PublicVerifyView";
 import { CustomerAuthGateway } from "./features/portal/CustomerAuthGateway";
@@ -75,6 +77,8 @@ export function App() {
         productName={prodName}
         onSwitchMode={(m) => navigate(`/${m === "register" ? "daftar" : "masuk"}${loc.search}`)}
         onAuthenticated={() => {
+          const ret = params.get("redirect");
+          if (ret && ret.startsWith("/") && !ret.startsWith("//") && !ret.includes("://")) { navigate(ret); return; }
           if (prodSlug) saveCheckoutIntent({ product_slug: prodSlug, plan_code: planCode });
           navigate("/portal");
         }}
@@ -174,13 +178,33 @@ export function App() {
       </header>
 
       <main className="flex-1">
-        <CatalogView
-          products={products}
-          onOpenCustomerPortal={() => navigate("/portal")}
-          onRequireAuth={(mode, slug, plan) =>
-            navigate(`/${mode === "register" ? "daftar" : "masuk"}?product=${encodeURIComponent(slug)}&plan=${encodeURIComponent(plan)}`)
-          }
-        />
+        {loc.pathname.startsWith("/produk/") ? (
+          <ProductDetailPage
+            slug={decodeURIComponent(loc.pathname.slice("/produk/".length).split("/")[0] || "")}
+            search={loc.search}
+            products={products}
+            onBack={() => navigate("/")}
+            onNavigate={navigate}
+            onRequireAuth={(mode, slug, plan, returnUrl) =>
+              navigate(`/${mode === "register" ? "daftar" : "masuk"}?product=${encodeURIComponent(slug)}&plan=${encodeURIComponent(plan)}&redirect=${encodeURIComponent(returnUrl)}`)
+            }
+          />
+        ) : loc.pathname.startsWith("/pesanan/") ? (
+          <OrderPaymentPage
+            orderNumber={decodeURIComponent(loc.pathname.slice("/pesanan/".length).split("/")[0] || "")}
+            onOpenPortal={() => navigate("/portal")}
+            onRequireLogin={() => navigate(`/masuk?redirect=${encodeURIComponent(loc.pathname)}`)}
+          />
+        ) : (
+          <CatalogView
+            products={products}
+            onOpenProduct={(slug) => navigate(`/produk/${encodeURIComponent(slug)}`)}
+            onOpenCustomerPortal={() => navigate("/portal")}
+            onRequireAuth={(mode, slug, plan) =>
+              navigate(`/${mode === "register" ? "daftar" : "masuk"}?product=${encodeURIComponent(slug)}&plan=${encodeURIComponent(plan)}`)
+            }
+          />
+        )}
       </main>
     </div>
   );

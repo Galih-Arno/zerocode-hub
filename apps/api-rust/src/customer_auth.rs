@@ -1,3 +1,7 @@
+use argon2::{
+    password_hash::{rand_core::OsRng, PasswordHash, PasswordHasher, PasswordVerifier, SaltString},
+    Argon2,
+};
 use axum::http::{HeaderMap, StatusCode};
 use base64::{engine::general_purpose::STANDARD, Engine as _};
 use chrono::Utc;
@@ -15,15 +19,27 @@ pub struct CustomerClaims {
 }
 
 pub fn hash_password(password: &str) -> String {
-    let salt = Uuid::new_v4().simple().to_string();
-    let mut digest = hmac_sha256_hex(&salt, password.as_bytes());
-    for _ in 0..2000 {
-        digest = hmac_sha256_hex(&salt, digest.as_bytes());
+    let salt = SaltString::generate(&mut OsRng);
+    if let Ok(hashed) = Argon2::default().hash_password(password.as_bytes(), &salt) {
+        return hashed.to_string();
     }
-    format!("zc1${salt}${digest}")
+    let fallback_salt = Uuid::new_v4().simple().to_string();
+    let mut digest = hmac_sha256_hex(&fallback_salt, password.as_bytes());
+    for _ in 0..2000 {
+        digest = hmac_sha256_hex(&fallback_salt, digest.as_bytes());
+    }
+    format!("zc1${fallback_salt}${digest}")
 }
 
 pub fn verify_password(password: &str, stored: &str) -> bool {
+    if stored.starts_with("$argon2") {
+        let Ok(parsed_hash) = PasswordHash::new(stored) else {
+            return false;
+        };
+        return Argon2::default()
+            .verify_password(password.as_bytes(), &parsed_hash)
+            .is_ok();
+    }
     let parts: Vec<&str> = stored.split('$').collect();
     if parts.len() != 3 || parts[0] != "zc1" {
         return false;

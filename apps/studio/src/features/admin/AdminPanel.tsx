@@ -30,6 +30,7 @@ export function AdminPanel({
   const [quotations, setQuotations] = useState<QuotationRow[]>([]);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationRow[]>([]);
+  const [verifyingOrdersCount, setVerifyingOrdersCount] = useState(0);
   const [invoiceDraft, setInvoiceDraft] = useState<InvoiceDraftContext | null>(null);
 
   const loadData = async (t: string) => {
@@ -43,9 +44,10 @@ export function AdminPanel({
     const json = await res.json();
     if (json.success) setLicenses(json.data);
 
-    const [qRes, oRes] = await Promise.all([
+    const [qRes, oRes, ordRes] = await Promise.all([
       fetch("/api/v1/quotations", { headers }),
       fetch("/api/v1/organizations", { headers }),
+      fetch("/api/v1/admin/orders", { headers }),
     ]);
     if (qRes.ok) {
       const qJson = await qRes.json();
@@ -54,6 +56,12 @@ export function AdminPanel({
     if (oRes.ok) {
       const oJson = await oRes.json();
       if (oJson.success) setOrganizations(oJson.data);
+    }
+    if (ordRes.ok) {
+      const ordJson = await ordRes.json();
+      if (ordJson.success && Array.isArray(ordJson.data)) {
+        setVerifyingOrdersCount(ordJson.data.filter((x: { status: string }) => x.status === "VERIFYING").length);
+      }
     }
   };
 
@@ -130,14 +138,14 @@ export function AdminPanel({
 
       <div className="no-print zc-neu-inset inline-flex flex-wrap gap-1.5 rounded-2xl p-1.5">
         {[
-          { id: "orders", label: "Pesanan Checkout", icon: FileSpreadsheet },
-          { id: "licenses", label: "Manajemen Lisensi", icon: KeyRound },
-          { id: "organizations", label: `Direktori Klien (${organizations.length})`, icon: Building2 },
-          { id: "quotations", label: `Penawaran Masuk (${quotations.filter((q) => q.status === "NEW").length} Baru)`, icon: Sparkles },
-          { id: "invoice", label: "Invoice A4 & Tagihan", icon: FileSpreadsheet },
-          { id: "products", label: `Produk Jual (${products.length})`, icon: Package },
-          { id: "releases", label: "Rilis Installer", icon: Package },
-          { id: "settings", label: "Kontak & Demo", icon: MessageCircle },
+          { id: "orders", label: verifyingOrdersCount > 0 ? `Pesanan (${verifyingOrdersCount} Baru)` : "Pesanan", icon: FileSpreadsheet },
+          { id: "licenses", label: "Lisensi", icon: KeyRound },
+          { id: "organizations", label: `Klien (${organizations.length})`, icon: Building2 },
+          { id: "quotations", label: `Penawaran (${quotations.filter((q) => q.status === "NEW").length})`, icon: Sparkles },
+          { id: "invoice", label: "Invoice A4", icon: FileSpreadsheet },
+          { id: "products", label: `Produk (${products.length})`, icon: Package },
+          { id: "releases", label: "Installer", icon: Package },
+          { id: "settings", label: "Kontak", icon: MessageCircle },
         ].map((t) => (
           <button
             key={t.id}

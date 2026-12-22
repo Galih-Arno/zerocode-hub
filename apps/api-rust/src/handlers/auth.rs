@@ -58,13 +58,15 @@ pub async fn login(
         if let Ok(mut map) = store.lock() {
             map.remove(&client_ip);
         }
-        let _ = sqlx::query(
+        if let Err(e) = sqlx::query(
             "INSERT INTO admin_audit_logs (actor_email, action, client_ip, status, details) VALUES ($1, 'ADMIN_LOGIN', $2, 'SUCCESS', 'Login Studio Control Plane berhasil')"
         )
         .bind(&st.admin_email)
         .bind(&client_ip)
         .execute(&st.db)
-        .await;
+        .await {
+            eprintln!("[AUDIT_LOG_ERROR] Gagal mencatat login admin sukses: {e}");
+        }
 
         let token = sign_token(&st.admin_email, &st.admin_secret);
         Ok(Json(json!({ "success": true, "token": token })))
@@ -77,13 +79,15 @@ pub async fn login(
                 entry.1 = Some(Instant::now() + Duration::from_secs(900));
             }
         }
-        let _ = sqlx::query(
+        if let Err(e) = sqlx::query(
             "INSERT INTO admin_audit_logs (actor_email, action, client_ip, status, details) VALUES ($1, 'ADMIN_LOGIN', $2, 'FAILED', 'Percobaan login admin ditolak')"
         )
         .bind(body.email.trim())
         .bind(&client_ip)
         .execute(&st.db)
-        .await;
+        .await {
+            eprintln!("[AUDIT_LOG_ERROR] Gagal mencatat login admin gagal: {e}");
+        }
 
         Err(AppError::Unauthorized("Kredensial administrator tidak valid.".into()))
     }

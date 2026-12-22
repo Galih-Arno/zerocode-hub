@@ -88,6 +88,8 @@ pub struct CheckoutReq {
     pub pic_phone: String,
     pub promo_code: Option<String>,
     pub payment_method: Option<String>,
+    pub selected_category: Option<String>,
+    pub selected_modules: Option<Vec<String>>,
 }
 
 #[derive(Deserialize)]
@@ -125,6 +127,9 @@ pub struct OrderRow {
     pub license_key: Option<String>,
     pub license_status: Option<String>,
     pub valid_until: Option<DateTime<Utc>>,
+    pub active_modules: Value,
+    pub selected_category: Option<String>,
+    pub selected_modules: Value,
     pub created_at: DateTime<Utc>,
 }
 

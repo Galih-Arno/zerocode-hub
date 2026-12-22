@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Pencil, Plus, Layers, CheckCircle2 } from "lucide-react";
 import { readApiError } from "../../lib/api";
 import { ProductFormEditor } from "./ProductFormEditor";
+import { ProductAddonsManager } from "./ProductAddonsManager";
 
 interface Product {
   id: string;
@@ -24,6 +25,7 @@ interface ProductPlan {
 }
 
 const fmtRp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
+const isRoadmapProd = (p: Product) => p.category.toUpperCase().includes("ROADMAP") || ["netin", "klinikin", "sewain"].includes(p.slug.toLowerCase());
 
 export function ProductCatalogTab({
   token,
@@ -112,7 +114,7 @@ export function ProductCatalogTab({
     setSaving(true);
     try {
       if (mode === "CREATE") {
-        const res = await fetch("/api/v1/admin/products", {
+        const res = await fetch("/api/v1/products", {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           body: JSON.stringify({
@@ -130,7 +132,7 @@ export function ProductCatalogTab({
         }
         await syncTierPlans(slug.trim().toLowerCase(), priceMonthly, priceYearly);
       } else if (mode === "EDIT" && editingId) {
-        const res = await fetch(`/api/v1/admin/products/${editingId}`, {
+        const res = await fetch(`/api/v1/products/${editingId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
           body: JSON.stringify({
@@ -205,7 +207,7 @@ export function ProductCatalogTab({
             <div key={p.id} style={{ animationDelay: `${idx * 65}ms` }} className={`zc-neu-card zc-neu-card-hover zc-neu-stagger rounded-3xl p-5 flex flex-col justify-between gap-4 ${isSelected ? "ring-2 ring-indigo-600" : ""}`}>
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="zc-neu-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-indigo-600">
+                  <span className={`zc-neu-pill inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 font-mono-code text-[10px] font-bold ${isRoadmapProd(p) ? "text-amber-800 bg-amber-100" : "text-indigo-600"}`}>
                     <Layers className="h-3 w-3" /> {p.category}
                   </span>
                   <span className="font-mono-code text-[11px] text-slate-500">{p.slug}</span>
@@ -220,7 +222,7 @@ export function ProductCatalogTab({
                       <span className="font-bold text-slate-900">{fmtRp(pl.price_idr)}</span>
                     </div>
                   )) : (
-                    <span className="text-[11px] text-amber-700">Belum ada harga langganan</span>
+                    <span className={`text-[11px] font-semibold ${isRoadmapProd(p) ? "text-amber-800" : "text-amber-700"}`}>{isRoadmapProd(p) ? "Produk Roadmap (Daftar Minat)" : "Belum ada harga langganan"}</span>
                   )}
                 </div>
               </div>
@@ -236,6 +238,7 @@ export function ProductCatalogTab({
           );
         })}
       </div>
+      <ProductAddonsManager token={token} products={products} />
     </div>
   );
 }
