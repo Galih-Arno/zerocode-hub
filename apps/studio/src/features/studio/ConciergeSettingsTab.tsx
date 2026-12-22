@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, MessageCircle, Save, Send } from "lucide-react";
+import { AdminPasswordCard } from "./AdminPasswordCard";
 
 export function ConciergeSettingsTab({ token }: { token: string }) {
   const [whatsapp, setWhatsapp] = useState("");
@@ -47,6 +48,7 @@ export function ConciergeSettingsTab({ token }: { token: string }) {
   };
 
   return (
+    <div className="space-y-6">
     <div className="zc-neu-card rounded-3xl p-6 sm:p-8 max-w-2xl space-y-6">
       <div className="space-y-1">
         <span className="zc-neu-pill inline-block rounded-full px-3 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-widest text-indigo-600">
@@ -108,6 +110,8 @@ export function ConciergeSettingsTab({ token }: { token: string }) {
           {saving ? "Menyimpan..." : "Simpan Kontak Admin"}
         </button>
       </form>
+    </div>
+    <AdminPasswordCard token={token} />
     </div>
   );
 }

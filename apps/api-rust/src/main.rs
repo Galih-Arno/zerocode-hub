@@ -41,6 +41,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/public/settings", get(public::get_public_settings))
         .route("/api/v1/public/verify", get(handlers::public_doc_verify::verify_public_document))
         .route("/api/v1/admin/settings", patch(settings_admin::update_studio_settings))
+        .route("/api/v1/admin/change-password", post(settings_admin::change_admin_password))
         .route("/api/v1/products", get(public::list_products).post(products::create_product))
         .route("/api/v1/products/{id}", patch(products::update_product))
         .route("/api/v1/products/{slug}/addons", get(handlers::addons::list_product_addons))

@@ -1,3 +1,4 @@
+use argon2::{password_hash::{PasswordHash, PasswordVerifier}, Argon2};
 use axum::{extract::State, http::HeaderMap, Json};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -22,6 +23,16 @@ fn extract_ip(headers: &HeaderMap) -> String {
         .filter(|s| !s.is_empty())
         .unwrap_or("127.0.0.1")
         .to_string()
+}
+
+pub fn verify_admin_password(input: &str, db_hash: Option<&str>, env_password: &str) -> bool {
+    if let Some(h) = db_hash.map(str::trim).filter(|s| !s.is_empty()) {
+        if let Ok(parsed) = PasswordHash::new(h) {
+            return Argon2::default().verify_password(input.as_bytes(), &parsed).is_ok();
+        }
+        return false;
+    }
+    input == env_password
 }
 
 pub async fn login(
@@ -51,8 +62,15 @@ pub async fn login(
         }
     }
 
+    let db_hash: Option<String> = sqlx::query_scalar(
+        "SELECT admin_password_hash FROM studio_settings WHERE id = 1"
+    )
+    .fetch_optional(&st.db)
+    .await?
+    .flatten();
+
     let cred_ok = body.email.trim().eq_ignore_ascii_case(&st.admin_email)
-        && body.password == st.admin_password;
+        && verify_admin_password(&body.password, db_hash.as_deref(), &st.admin_password);
 
     if cred_ok {
         if let Ok(mut map) = store.lock() {
