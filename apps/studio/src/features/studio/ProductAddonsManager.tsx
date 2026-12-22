@@ -3,30 +3,13 @@ import { Check, Layers, Save } from "lucide-react";
 import { readApiError } from "../../lib/api";
 
 interface AddonRow {
-  id: string;
-  product_id: string;
-  product_slug: string;
-  code: string;
-  name: string;
-  description: string;
-  category_tags: string[];
-  price_monthly_idr: number;
-  price_yearly_idr: number;
-  is_active: boolean;
-  sort_order: number;
+  id: string; product_id: string; product_slug: string;
+  code: string; name: string; description: string; category_tags: string[];
+  price_monthly_idr: number; price_yearly_idr: number;
+  is_active: boolean; sort_order: number;
 }
-
-interface ProductLite {
-  id: string;
-  slug: string;
-  name: string;
-}
-
-interface DraftState {
-  pm: string;
-  py: string;
-  active: boolean;
-}
+interface ProductLite { id: string; slug: string; name: string; }
+interface DraftState { pm: string; py: string; active: boolean; }
 
 const formatRibuan = (digits: string) => {
   const clean = digits.replace(/\D/g, "");

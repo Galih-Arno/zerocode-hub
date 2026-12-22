@@ -50,7 +50,7 @@ export function AdminPasswordCard({ token }: { token: string }) {
   };
 
   return (
-    <div className="zc-neu-card rounded-3xl p-6 sm:p-8 max-w-2xl space-y-5">
+    <div className="zc-neu-card rounded-3xl p-6 sm:p-8 w-full space-y-5">
       <div className="space-y-1">
         <span className="zc-neu-pill inline-flex items-center gap-1 rounded-full px-3 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-widest text-indigo-600">
           <ShieldCheck className="h-3 w-3" /> KEAMANAN CONTROL PLANE

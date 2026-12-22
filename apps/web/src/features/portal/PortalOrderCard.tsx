@@ -9,17 +9,6 @@ import { PaymentProofForm } from "./PaymentProofForm";
 import { PortalAddonsPanel } from "./PortalAddonsPanel";
 import type { PortalOrder } from "./PortalModals";
 
-export interface AppRelease {
-  id: string;
-  product_slug: string;
-  product_name: string;
-  version: string;
-  platform: string;
-  download_url: string;
-  sha256_checksum: string;
-  release_notes: string;
-}
-
 export interface DeviceSeat {
   id: string;
   license_id: string;
@@ -38,37 +27,6 @@ export interface LicenseQuotaInfo {
 const fmtRp = (n: number) => "Rp " + Math.round(n).toLocaleString("id-ID");
 const getRemainingDays = (validUntil?: string | null) =>
   validUntil ? Math.ceil((new Date(validUntil).getTime() - Date.now()) / 86400000) : null;
-
-export function ReleaseHubSection({ releases }: { releases: AppRelease[] }) {
-  if (releases.length === 0) return null;
-  return (
-    <div className="no-print zc-neu-card zc-neu-stagger rounded-3xl overflow-hidden">
-      <div className="bg-emerald-300 border-b-2 border-slate-900 px-6 py-3.5 flex items-center gap-2.5">
-        <div className="bg-white border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] h-8 w-8 rounded-xl flex items-center justify-center text-slate-950">
-          <PackageCheck className="h-4 w-4" />
-        </div>
-        <h2 className="font-display text-base sm:text-lg font-extrabold text-slate-950">Hub Unduhan Paket Aplikasi Resmi (Installer)</h2>
-      </div>
-      <div className="p-6">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {releases.map((rel, idx) => (
-          <div key={rel.id} style={{ animationDelay: `${idx * 65}ms` }} className="zc-neu-card zc-neu-card-hover zc-neu-stagger rounded-2xl p-4 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="font-display font-extrabold text-sm text-slate-900">{rel.product_name}</span>
-              <span className="bg-white border-2 border-slate-900 shadow-[2px_2px_0_#0f172a] rounded-full text-emerald-700 font-mono-code text-[10px] font-bold px-2.5 py-0.5">{rel.version}</span>
-            </div>
-            <p className="text-xs text-slate-600">{rel.release_notes}</p>
-            <p className="font-mono-code text-[10px] text-slate-500 truncate">Platform: {rel.platform} • SHA256: {rel.sha256_checksum.slice(0, 18)}...</p>
-            <a href={rel.download_url} target="_blank" rel="noreferrer" className="zc-neu-btn-primary zc-shimmer-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold">
-              <Download className="h-3.5 w-3.5" /> Unduh Installer Resmi
-            </a>
-          </div>
-        ))}
-      </div>
-      </div>
-    </div>
-  );
-}
 
 interface OrderCardProps {
   order: PortalOrder;

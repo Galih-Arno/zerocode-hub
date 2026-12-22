@@ -135,7 +135,7 @@ export function HeroSection({ productCount, onExploreCatalog, onScrollToSection 
               accent: "border-fuchsia-400/40 bg-fuchsia-400/10 text-fuchsia-300",
               badge: "bg-fuchsia-400 text-slate-950",
               title: "Aktivasi Instan & Terpusat",
-              desc: "Kelola serial lisensi, unduhan installer resmi, dan dokumen tagihan dalam satu ruang kerja pelanggan terintegrasi.",
+              desc: "Kelola serial lisensi, akses layanan cloud, dan dokumen tagihan dalam satu ruang kerja pelanggan terintegrasi.",
               delay: "1020ms",
             },
           ].map((item) => {

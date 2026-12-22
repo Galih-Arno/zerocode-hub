@@ -9,7 +9,7 @@ import {
   saveCustomerSession,
   type CustomerSession,
 } from "../../lib/customerSession";
-import { PortalOrderCard, ReleaseHubSection, type AppRelease, type DeviceSeat, type LicenseQuotaInfo } from "./PortalOrderCard";
+import { PortalOrderCard, type DeviceSeat, type LicenseQuotaInfo } from "./PortalOrderCard";
 import { PortalModals, type PortalOrder, type RenewalPlan } from "./PortalModals";
 import { CustomerProfileTab } from "./CustomerProfileTab";
 import { PortalCatalogTab } from "./PortalCatalogTab";
@@ -27,7 +27,6 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
   const [tab, setTab] = useState<"workspace" | "catalog" | "profile">("workspace");
   const [selectedProductSlug, setSelectedProductSlug] = useState<string | null>(null);
   const [orders, setOrders] = useState<PortalOrder[]>([]);
-  const [releases, setReleases] = useState<AppRelease[]>([]);
   const [quotas, setQuotas] = useState<LicenseQuotaInfo[]>([]);
   const [deviceSeats, setDeviceSeats] = useState<DeviceSeat[]>([]);
   const [allPlans, setAllPlans] = useState<ProductPlan[]>([]);
@@ -67,7 +66,6 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
       const json = await res.json();
       if (json.success && json.data) {
         setOrders(json.data.orders || []);
-        setReleases(json.data.releases || []);
         setQuotas(json.data.license_quotas || []);
         setDeviceSeats(json.data.device_seats || []);
         if (json.data.profile) {
@@ -172,7 +170,6 @@ export function CustomerPortalView({ products, onBackStore, onRequireLogin }: Pr
 
         {tab === "workspace" && (
           <div className="space-y-6">
-            <ReleaseHubSection releases={releases} />
             <div className="no-print space-y-4">
               <h2 className="font-display text-lg font-extrabold text-slate-900">Riwayat Pesanan, Bukti Transfer &amp; Lisensi ({orders.length})</h2>
               {orders.length === 0 ? (

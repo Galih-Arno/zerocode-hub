@@ -86,14 +86,14 @@ export function CustomerAuthGateway({
             </div>
           </div>
           <h1 className="font-display text-3xl sm:text-4xl font-black leading-tight">
-            Satu Akun untuk Seluruh Lisensi &amp; Installer Resmi.
+            Satu Akun untuk Seluruh Lisensi &amp; Tagihan Resmi.
           </h1>
           <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
             Kelola serial key aktif, bukti pembayaran, faktur resmi, dan unduhan aplikasi terbaru instansi Anda dalam ruang kerja terpusat.
           </p>
           <ul className="space-y-3 pt-2 text-xs text-slate-200">
             <li className="flex items-center gap-2.5"><CheckCircle2 className="h-4 w-4 text-lime-300 shrink-0" /> Serial lisensi &amp; invoice A4 tersimpan permanen</li>
-            <li className="flex items-center gap-2.5"><CheckCircle2 className="h-4 w-4 text-cyan-300 shrink-0" /> Akses unduhan paket installer resmi terverifikasi SHA-256</li>
+            <li className="flex items-center gap-2.5"><CheckCircle2 className="h-4 w-4 text-cyan-300 shrink-0" /> Akses manajemen lisensi cloud &amp; cetak invoice A4 resmi</li>
             <li className="flex items-center gap-2.5"><CheckCircle2 className="h-4 w-4 text-fuchsia-300 shrink-0" /> Perpanjangan masa aktif paket langganan dalam satu klik</li>
           </ul>
         </div>

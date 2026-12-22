@@ -4,21 +4,17 @@ import type { Product } from "../catalog/CatalogView";
 import { StudioLoginForm } from "../studio/StudioLoginForm";
 import { StudioSidebar, type StudioTab } from "../studio/StudioSidebar";
 import { LicenseManagerTab } from "../studio/LicenseManagerTab";
-import { QuotationPipelineTab } from "../studio/QuotationPipelineTab";
 import { ProductCatalogTab } from "../studio/ProductCatalogTab";
 import { OrganizationsTab } from "../studio/OrganizationsTab";
 import { OrdersFulfillmentTab } from "../studio/OrdersFulfillmentTab";
-import { ReleaseManagerTab } from "../studio/ReleaseManagerTab";
 import { ConciergeSettingsTab } from "../studio/ConciergeSettingsTab";
-import type { LicenseRow, OrganizationRow, QuotationRow } from "../studio/types";
+import type { LicenseRow, OrganizationRow } from "../studio/types";
 
 const TAB_TITLES: Record<StudioTab, string> = {
   orders: "Pesanan Masuk & Verifikasi",
-  quotations: "Pipeline Penawaran",
   licenses: "Manajemen Lisensi",
   organizations: "Direktori Institusi Klien",
   products: "Katalog Produk & Harga",
-  releases: "Rilis Installer",
   settings: "Kontak & Pengaturan",
 };
 
@@ -38,7 +34,6 @@ export function AdminPanel({
   const initialProd = params.get("product") || "Raporin";
 
   const [subTab, setSubTab] = useState<StudioTab>(initialTab);
-  const [quotations, setQuotations] = useState<QuotationRow[]>([]);
   const [licenses, setLicenses] = useState<LicenseRow[]>([]);
   const [organizations, setOrganizations] = useState<OrganizationRow[]>([]);
   const [verifyingOrdersCount, setVerifyingOrdersCount] = useState(0);
@@ -54,15 +49,10 @@ export function AdminPanel({
     const json = await res.json();
     if (json.success) setLicenses(json.data);
 
-    const [qRes, oRes, ordRes] = await Promise.all([
-      fetch("/api/v1/quotations", { headers }),
+    const [oRes, ordRes] = await Promise.all([
       fetch("/api/v1/organizations", { headers }),
       fetch("/api/v1/admin/orders", { headers }),
     ]);
-    if (qRes.ok) {
-      const qJson = await qRes.json();
-      if (qJson.success) setQuotations(qJson.data);
-    }
     if (oRes.ok) {
       const oJson = await oRes.json();
       if (oJson.success) setOrganizations(oJson.data);
@@ -105,7 +95,6 @@ export function AdminPanel({
 
   const activeCount = licenses.filter((l) => l.status === "ACTIVE").length;
   const totalRevenue = organizations.reduce((acc, o) => acc + Number(o.paid_revenue || 0), 0);
-  const newQuotesCount = quotations.filter((q) => q.status === "NEW").length;
 
   return (
     <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -114,7 +103,6 @@ export function AdminPanel({
           activeTab={subTab}
           onSelectTab={setSubTab}
           verifyingOrdersCount={verifyingOrdersCount}
-          newQuotationsCount={newQuotesCount}
           orgsCount={organizations.length}
           productsCount={products.length}
         />
@@ -136,8 +124,8 @@ export function AdminPanel({
                 { label: "Lisensi Aktif", val: `${activeCount} / ${licenses.length}`, icon: CheckCircle2, bg: "bg-lime-300" },
                 { label: "Institusi Klien", val: organizations.length || new Set(licenses.map((l) => l.org)).size, icon: Building2, bg: "bg-amber-300" },
                 { label: "Katalog Produk", val: products.length, icon: Package, bg: "bg-cyan-300" },
-              ].map((kpi, i) => (
-                <div key={i} className="zc-neu-card rounded-2xl p-4 flex items-center justify-between">
+              ].map((kpi) => (
+                <div key={kpi.label} className="zc-neu-card rounded-2xl p-4 flex items-center justify-between">
                   <div>
                     <p className="text-[11px] font-bold text-slate-600">{kpi.label}</p>
                     <p className="font-display text-lg font-black text-slate-950 mt-0.5">{kpi.val}</p>
@@ -150,21 +138,13 @@ export function AdminPanel({
             </div>
           )}
           {subTab === "licenses" && (
-            <LicenseManagerTab token={token} products={products} licenses={licenses} onReload={() => loadData(token)} />
+            <LicenseManagerTab token={token} licenses={licenses} onReload={() => loadData(token)} />
           )}
           {subTab === "orders" && <OrdersFulfillmentTab token={token} onApproved={() => loadData(token)} />}
           {subTab === "organizations" && <OrganizationsTab token={token} organizations={organizations} onReload={() => loadData(token)} />}
-          {subTab === "quotations" && (
-            <QuotationPipelineTab
-              token={token}
-              quotations={quotations}
-              onReload={() => loadData(token)}
-            />
-          )}
           {subTab === "products" && (
             <ProductCatalogTab token={token} products={products} onProductsUpdated={onProductsUpdated} />
           )}
-          {subTab === "releases" && <ReleaseManagerTab token={token} products={products} />}
           {subTab === "settings" && <ConciergeSettingsTab token={token} />}
         </div>
       </div>

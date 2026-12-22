@@ -5,37 +5,6 @@ use sqlx::FromRow;
 use uuid::Uuid;
 
 #[derive(Serialize, FromRow)]
-pub struct QuotationRow {
-    pub id: Uuid,
-    pub quote_number: String,
-    pub org_name: String,
-    pub pic_name: String,
-    pub pic_contact: String,
-    pub product_slug: String,
-    pub product_name: String,
-    pub plan_type: String,
-    pub notes: Option<String>,
-    pub status: String,
-    pub created_at: DateTime<Utc>,
-}
-
-#[derive(Deserialize)]
-pub struct CreateQuotationReq {
-    pub org_name: String,
-    pub pic_name: String,
-    pub pic_contact: String,
-    pub product_slug: String,
-    pub product_name: String,
-    pub plan_type: String,
-    pub notes: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct UpdateQuotationStatusReq {
-    pub status: String,
-}
-
-#[derive(Serialize, FromRow)]
 pub struct OrganizationRow {
     pub id: Uuid,
     pub code: String,

@@ -7,16 +7,13 @@ export type StudioTab =
   | "orders"
   | "licenses"
   | "organizations"
-  | "quotations"
   | "products"
-  | "releases"
   | "settings";
 
 interface Props {
   activeTab: StudioTab;
   onSelectTab: (tab: StudioTab) => void;
   verifyingOrdersCount: number;
-  newQuotationsCount: number;
   orgsCount: number;
   productsCount: number;
 }
@@ -25,7 +22,6 @@ export function StudioSidebar({
   activeTab,
   onSelectTab,
   verifyingOrdersCount,
-  newQuotationsCount,
   orgsCount,
   productsCount,
 }: Props) {
@@ -36,7 +32,6 @@ export function StudioSidebar({
       title: "Operasional",
       items: [
         { id: "orders", label: "Pesanan", badge: verifyingOrdersCount > 0 ? `${verifyingOrdersCount} Baru` : undefined, icon: FileSpreadsheet },
-        { id: "quotations", label: "Penawaran", badge: newQuotationsCount > 0 ? `${newQuotationsCount}` : undefined, icon: Sparkles },
       ],
     },
     {
@@ -50,7 +45,6 @@ export function StudioSidebar({
       title: "Katalog & Sistem",
       items: [
         { id: "products", label: "Produk", badge: productsCount > 0 ? `${productsCount}` : undefined, icon: Package },
-        { id: "releases", label: "Installer", icon: Package },
         { id: "settings", label: "Kontak", icon: MessageCircle },
       ],
     },

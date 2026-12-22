@@ -48,8 +48,8 @@ export function ConciergeSettingsTab({ token }: { token: string }) {
   };
 
   return (
-    <div className="space-y-6">
-    <div className="zc-neu-card rounded-3xl p-6 sm:p-8 max-w-2xl space-y-6">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start w-full">
+    <div className="zc-neu-card rounded-3xl p-6 sm:p-8 w-full space-y-6">
       <div className="space-y-1">
         <span className="zc-neu-pill inline-block rounded-full px-3 py-0.5 font-mono-code text-[10px] font-bold uppercase tracking-widest text-indigo-600">
           DEMO CONCIERGE &amp; LEAD CAPTURE

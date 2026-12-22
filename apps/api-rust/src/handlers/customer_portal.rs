@@ -1,24 +1,12 @@
 use axum::{extract::State, http::HeaderMap, Json};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::{json, Value};
-use sqlx::{FromRow, Row};
+use sqlx::Row;
 use uuid::Uuid;
 use crate::{customer_auth::require_customer, error::AppError, models::OrderRow, state::AppState};
 use super::license_seats::fetch_org_device_seats;
 
 pub use super::customer_portal_actions::{cancel_pending_order, change_customer_password};
-
-#[derive(Serialize, FromRow)]
-pub struct ReleaseRow {
-    pub id: Uuid,
-    pub product_slug: String,
-    pub product_name: String,
-    pub version: String,
-    pub platform: String,
-    pub download_url: String,
-    pub sha256_checksum: String,
-    pub release_notes: String,
-}
 
 #[derive(Deserialize)]
 pub struct UpdateProfileReq {
@@ -59,14 +47,6 @@ pub async fn customer_dashboard(State(st): State<AppState>, headers: HeaderMap) 
          WHERE o.organization_id = $1 OR LOWER(o.pic_email) = LOWER($2)
          ORDER BY o.created_at DESC"
     ).bind(claims.org_id).bind(&claims.email).fetch_all(&st.db).await?;
-
-    let releases = sqlx::query_as::<_, ReleaseRow>(
-        "SELECT DISTINCT pr.id, p.slug AS product_slug, p.name AS product_name, pr.version, pr.platform, pr.download_url, pr.sha256_checksum, pr.release_notes
-         FROM product_releases pr JOIN products p ON p.id = pr.product_id
-         JOIN licenses_subscriptions l ON l.product_id = p.id
-         WHERE l.organization_id = $1 AND l.status IN ('ACTIVE', 'TRIAL', 'GRACE_PERIOD') AND pr.is_latest = TRUE"
-    ).bind(claims.org_id).fetch_all(&st.db).await?;
-
     let license_quotas: Vec<Value> = sqlx::query(
         "SELECT id, license_key, COALESCE(max_seats, 1) AS max_seats FROM licenses_subscriptions WHERE organization_id = $1"
     ).bind(claims.org_id).fetch_all(&st.db).await?.into_iter().map(|r| json!({
@@ -85,7 +65,7 @@ pub async fn customer_dashboard(State(st): State<AppState>, headers: HeaderMap) 
     });
 
     Ok(Json(json!({ "success": true, "data": {
-        "profile": profile, "orders": orders, "releases": releases,
+        "profile": profile, "orders": orders,
         "license_quotas": license_quotas, "device_seats": device_seats
     } })))
 }

@@ -12,7 +12,7 @@ use axum::{extract::DefaultBodyLimit, routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, license_seats, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin, settings_admin};
+use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, license_seats, licenses, orders, organizations, plans_admin, products, public, settings_admin};
 use axum::middleware;
 use security::{build_cors, security_headers_middleware};
 use state::AppState;
@@ -50,8 +50,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/admin/products/{product_id}/categories", patch(handlers::addons::update_product_categories))
         .route("/api/v1/admin/addons/{id}", patch(handlers::addons::update_addon).delete(handlers::addons::delete_addon))
         .route("/api/v1/license/verify", post(public::verify_license))
-        .route("/api/v1/quotations", get(quotations::list_quotations).post(quotations::submit_quotation))
-        .route("/api/v1/quotations/{id}/status", patch(quotations::update_quotation_status))
         .route("/api/v1/auth/login", post(h_auth::login))
         .route("/api/v1/customer/register", post(c_auth::register_customer))
         .route("/api/v1/customer/login", post(c_auth::login_customer))
@@ -80,7 +78,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/admin/orders/{id}/approve", post(orders::approve_order))
         .route("/api/v1/admin/orders/{id}/reject", post(orders::reject_order))
         .route("/api/v1/admin/plans", post(plans_admin::upsert_plan))
-        .route("/api/v1/admin/releases", get(releases_admin::list_releases).post(releases_admin::upsert_release))
         .route("/api/v1/admin/plans/{id}", axum::routing::delete(plans_admin::delete_plan))
         .layer(DefaultBodyLimit::max(8 * 1024 * 1024))
         .layer(middleware::from_fn(security_headers_middleware))
