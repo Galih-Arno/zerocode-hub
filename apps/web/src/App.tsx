@@ -198,7 +198,14 @@ export function App() {
         ) : (
           <CatalogView
             products={products}
-            onOpenProduct={(slug) => navigate(`/produk/${encodeURIComponent(slug)}`)}
+            onOpenProduct={(slug) => {
+              if (getCustomerSession()) {
+                saveCheckoutIntent({ product_slug: slug, plan_code: "" });
+                navigate("/portal");
+                return;
+              }
+              navigate(`/produk/${encodeURIComponent(slug)}`);
+            }}
             onOpenCustomerPortal={() => navigate("/portal")}
             onRequireAuth={(mode, slug, plan) =>
               navigate(`/${mode === "register" ? "daftar" : "masuk"}?product=${encodeURIComponent(slug)}&plan=${encodeURIComponent(plan)}`)
