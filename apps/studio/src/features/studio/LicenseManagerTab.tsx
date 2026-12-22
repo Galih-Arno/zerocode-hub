@@ -184,16 +184,16 @@ export function LicenseManagerTab({
                     </span>
                   </td>
                   <td className="px-5 py-3.5 text-right space-x-1.5">
-                    <button onClick={() => setModuleTarget(item)} title="Atur Modul Aktif" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-emerald-700 cursor-pointer">
+                    <button type="button" onClick={() => setModuleTarget(item)} title="Atur Modul Aktif" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-emerald-700 cursor-pointer">
                       <Layers className="h-3 w-3" /> Modul
                     </button>
-                    <button onClick={() => resetSeats(item.id)} title="Reset Slot Perangkat" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-700 cursor-pointer">
+                    <button type="button" onClick={() => resetSeats(item.id)} title="Reset Slot Perangkat" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-amber-700 cursor-pointer">
                       <RotateCcw className="h-3 w-3" /> Reset Seat
                     </button>
-                    <button onClick={() => renewLicense(item.id)} title="Perpanjang Masa Aktif +12 Bulan" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-indigo-700 cursor-pointer">
+                    <button type="button" onClick={() => renewLicense(item.id)} title="Perpanjang Masa Aktif +12 Bulan" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-indigo-700 cursor-pointer">
                       <RefreshCw className="h-3 w-3" /> +1 Thn
                     </button>
-                    <button onClick={() => toggleStatus(item.id, item.status)} className="zc-neu-btn rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
+                    <button type="button" onClick={() => toggleStatus(item.id, item.status)} className="zc-neu-btn rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 cursor-pointer">
                       {item.status === "ACTIVE" ? "Tangguhkan" : "Aktifkan"}
                     </button>
                   </td>

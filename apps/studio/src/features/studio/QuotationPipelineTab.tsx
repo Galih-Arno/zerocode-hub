@@ -1,17 +1,15 @@
 import { useState } from "react";
 import { readApiError } from "../../lib/api";
-import type { InvoiceDraftContext, QuotationRow } from "./types";
+import type { QuotationRow } from "./types";
 
 export function QuotationPipelineTab({
   token,
   quotations,
   onReload,
-  onCreateInvoiceFromQuote,
 }: {
   token: string;
   quotations: QuotationRow[];
   onReload: () => void;
-  onCreateInvoiceFromQuote: (ctx: InvoiceDraftContext) => void;
 }) {
   const [actionError, setActionError] = useState("");
 
@@ -93,21 +91,6 @@ export function QuotationPipelineTab({
                     </select>
                   </td>
                   <td className="py-3 text-right">
-                    <button
-                      onClick={async () => {
-                        const ok = await updateStatus(q.id, "INVOICED");
-                        if (!ok) return;
-                        onCreateInvoiceFromQuote({
-                          orgName: q.org_name,
-                          picEmail: q.pic_contact.includes("@") ? q.pic_contact : `admin@${q.org_name.toLowerCase().replace(/[^a-z0-9]/g, "")}.id`,
-                          productSlug: q.product_slug || "skola",
-                          productName: q.product_name,
-                        });
-                      }}
-                      className="zc-neu-btn-primary rounded-xl px-3.5 py-1.5 font-mono-code text-xs font-bold cursor-pointer"
-                    >
-                      Buat Invoice A4 →
-                    </button>
                   </td>
                 </tr>
               ))}

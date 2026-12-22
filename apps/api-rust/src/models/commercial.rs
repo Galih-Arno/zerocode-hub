@@ -5,38 +5,6 @@ use sqlx::FromRow;
 use uuid::Uuid;
 
 #[derive(Serialize, FromRow)]
-pub struct InvoiceRow {
-    pub id: Uuid,
-    pub invoice_number: String,
-    pub org: String,
-    pub transaction_type: String,
-    pub items: Value,
-    pub total_amount: f64,
-    pub status: String,
-    pub payment_method: Option<String>,
-    pub due_date: chrono::NaiveDate,
-    pub paid_at: Option<DateTime<Utc>>,
-}
-
-#[derive(Deserialize)]
-pub struct CreateInvoiceReq {
-    pub org_name: String,
-    pub pic_email: String,
-    pub product_slug: Option<String>,
-    pub transaction_type: String,
-    pub description: String,
-    pub total_amount: f64,
-    pub due_days: Option<i64>,
-    pub status: Option<String>,
-    pub payment_method: Option<String>,
-}
-
-#[derive(Deserialize)]
-pub struct PayInvoiceReq {
-    pub payment_method: String,
-}
-
-#[derive(Serialize, FromRow)]
 pub struct QuotationRow {
     pub id: Uuid,
     pub quote_number: String,

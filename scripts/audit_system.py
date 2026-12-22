@@ -205,7 +205,7 @@ def main():
         issues.append({"level": level, "gate": gate, "rule": rule, "msg": msg})
 
     print("=" * 88)
-    print("AUDIT SISTEM FORENSIK v8 (+UX-FLOW & ROUTE ISOLATION) — ZEROCODE HUB (100% READ-ONLY)")
+    print("AUDIT SISTEM FORENSIK v10 (ULTRA-DEEP STUDIO & PORTAL) (+UX-FLOW & ROUTE ISOLATION) — ZEROCODE HUB (100% READ-ONLY)")
     print("=" * 88)
 
     # ------------------------------------------------------------------
@@ -788,6 +788,125 @@ def main():
     if not _has_labels:
         add("WARN", "G3", "UX_FORM_LABELS", "Sidebar checkout ProductDetailPage belum memiliki <label>")
 
+    # --- Gate 3.6: Deep Audit Studio Admin (apps/studio) ---
+    print("\n[6.6] GATE 3.6 • DEEP AUDIT STUDIO ADMIN (apps/studio)")
+    _st_app = read(STU_DIR / "App.tsx")
+    _st_ap = read(STU_DIR / "features/admin/AdminPanel.tsx")
+    _st_sb_path = STU_DIR / "features/studio/StudioSidebar.tsx"
+    _st_tabs = files_in(STU_DIR / "features/studio", (".ts", ".tsx"))
+    _st_all_txt = "\n".join(read(f) for f in stu_files)
+
+    _st_checks = [
+        ("OK" if _st_sb_path.exists() else "WARN", "STUDIO_SIDEBAR", "StudioSidebar.tsx tersedia & dipakai", _st_sb_path.exists() and "StudioSidebar" in _st_ap),
+        ("OK" if ("Keluar Sesi" in _st_app and "LogOut" in _st_app) else "WARN", "STUDIO_NAVBAR_LOGOUT", "Tombol Keluar Sesi di navbar App.tsx", "Keluar Sesi" in _st_app and "LogOut" in _st_app),
+        ("OK" if "Studio Manajemen Komersial" not in _st_ap else "WARN", "STUDIO_HERO_BLOAT", "Bebas hero banner besar di AdminPanel.tsx", "Studio Manajemen Komersial" not in _st_ap),
+        ("OK" if 'params.get("tab") === "invoice" ? "invoice" : "orders"' in _st_ap else "WARN", "STUDIO_DEFAULT_ORDERS", "Tab default Studio mengarah ke 'orders'", 'params.get("tab") === "invoice" ? "invoice" : "orders"' in _st_ap),
+        ("OK" if ("res.status === 401" in _st_ap and "zc_admin_token" in _st_ap) else "WARN", "STUDIO_AUTH_401", "Auto-clear token pada respons HTTP 401", "res.status === 401" in _st_ap and "zc_admin_token" in _st_ap),
+        ("OK" if "30 * 60 * 1000" in _st_ap else "WARN", "STUDIO_IDLE_LOGOUT", "Idle auto-logout 30 menit aktif", "30 * 60 * 1000" in _st_ap),
+    ]
+    for _lvl, _code, _desc, _ok in _st_checks:
+        print(f"  - [{'OK' if _ok else _lvl}] [{_code}] {_desc}: {'YA' if _ok else 'BELUM'}")
+        if not _ok:
+            add("WARN", "G3", _code, _desc)
+
+    _st_dialogs = [f"{f.relative_to(ROOT)}:{ln}" for f in stu_files for ln, l in enumerate(read(f).splitlines(), 1) if not l.strip().startswith("//") and re.search(r"\b(alert|confirm|prompt)\(", l)]
+    print(f"  - [{'OK' if not _st_dialogs else 'WARN'}] [STUDIO_NO_NATIVE_DIALOG] Dialog native di Studio: {len(_st_dialogs)}")
+    if _st_dialogs:
+        add("WARN", "G3", "STUDIO_NO_NATIVE_DIALOG", f"{len(_st_dialogs)} dialog native di Studio")
+
+    _st_over_tabs = [(len(read(f).splitlines()), str(f.relative_to(ROOT))) for f in _st_tabs if len(read(f).splitlines()) > 250]
+    print(f"  - [{'OK' if not _st_over_tabs else 'WARN'}] [STUDIO_TAB_LOC] Modul features/studio <=250 LOC: {len(_st_over_tabs)} pelanggaran")
+    for _loc, _rel in _st_over_tabs:
+        add("WARN", "G3", "STUDIO_TAB_LOC", f"{_rel} ({_loc} LOC)")
+
+    # --- Gate 3.7: Deep Audit Web & Portal Klien (apps/web) ---
+    print("\n[6.7] GATE 3.7 • DEEP AUDIT WEB & PORTAL KLIEN (apps/web)")
+    _portal_files = files_in(WEB_DIR / "features/portal", (".ts", ".tsx"))
+    _portal_txt = "\n".join(read(f) for f in _portal_files)
+    _web_all_txt = "\n".join(read(f) for f in web_files)
+
+    _web_checks = [
+        ("OK" if ("reset-seats" in _portal_txt) else "WARN", "WEB_PORTAL_RESET_SEATS", "Fitur Reset Aktivasi Perangkat/Seat tersedia", "reset-seats" in _portal_txt),
+        ("OK" if ("/api/v1/portal/orders/" in _portal_txt and "delete" in _portal_txt.lower()) else "WARN", "WEB_PORTAL_CANCEL_ORDER", "Fitur Batalkan Pesanan PENDING_PAYMENT tersedia", "/api/v1/portal/orders/" in _portal_txt and "delete" in _portal_txt.lower()),
+        ("OK" if (WEB_DIR / "features/portal/InvoiceA4Sheet.tsx").exists() else "WARN", "WEB_PORTAL_A4_PRINT", "Komponen cetak Invoice A4 tersedia di portal", (WEB_DIR / "features/portal/InvoiceA4Sheet.tsx").exists()),
+        ("OK" if ("clipboard.writeText" in _portal_txt) else "WARN", "WEB_PORTAL_COPY_BUTTON", "Tombol salin 1-klik (clipboard) tersedia di portal", "clipboard.writeText" in _portal_txt),
+        ("OK" if ("DEV AUTOFILL" not in _web_all_txt) else "CRIT", "WEB_NO_DEV_AUTOFILL", "Bebas tombol/kredensial DEV AUTOFILL di Web", "DEV AUTOFILL" not in _web_all_txt),
+        ("OK" if ((ROOT / "apps/web/public/robots.txt").exists() and (ROOT / "apps/web/public/404.html").exists()) else "WARN", "WEB_SEO_HYGIENE", "robots.txt & SPA 404.html tersedia", (ROOT / "apps/web/public/robots.txt").exists() and (ROOT / "apps/web/public/404.html").exists()),
+    ]
+    for _lvl, _code, _desc, _ok in _web_checks:
+        print(f"  - [{'OK' if _ok else _lvl}] [{_code}] {_desc}: {'YA' if _ok else 'BELUM'}")
+        if not _ok:
+            add(_lvl if _lvl == "CRIT" else "WARN", "G3", _code, _desc)
+
+    _web_dialogs = [f"{f.relative_to(ROOT)}:{ln}" for f in web_files for ln, l in enumerate(read(f).splitlines(), 1) if not l.strip().startswith("//") and re.search(r"\b(alert|confirm|prompt)\(", l)]
+    print(f"  - [{'OK' if not _web_dialogs else 'WARN'}] [WEB_NO_NATIVE_DIALOG] Dialog native di Web/Portal: {len(_web_dialogs)}")
+    if _web_dialogs:
+        add("WARN", "G3", "WEB_NO_NATIVE_DIALOG", f"{len(_web_dialogs)} dialog native di Web/Portal")
+
+    # --- Gate 3.8: Forensik Celah Tersembunyi per-Tab Studio Admin ---
+    print("\n[6.8] GATE 3.8 • FORENSIK UI/UX & CELAH TERSEMBUNYI STUDIO (PER TAB)")
+    _st_tab_files = sorted((STU_DIR / "features/studio").glob("*Tab.tsx"))
+    _st_tab_files += sorted((STU_DIR / "features/print").glob("*.tsx"))
+    for _tf in _st_tab_files:
+        _t = read(_tf)
+        _name = _tf.name
+        _flags = []
+        if re.search(r"method\s*:\s*['\"](POST|PUT|PATCH|DELETE)['\"]", _t):
+            if not re.search(r"disabled\s*=\s*\{", _t):
+                _flags.append("no-double-submit-guard")
+            if not re.search(r"(setError|setErr|setMsg|setMessage|setFeedback|toast)", _t):
+                _flags.append("no-ui-feedback")
+            if "res.ok" not in _t and "!res.ok" not in _t:
+                _flags.append("no-res-ok-check")
+        if re.search(r"method\s*:\s*['\"]DELETE['\"]", _t) and not re.search(r"(confirm|Confirm|Yakin|Hapus\?|setConfirm|pendingDelete)", _t, re.I):
+            _flags.append("delete-no-confirm")
+        if "JSON.parse(" in _t and "try" not in _t:
+            _flags.append("unsafe-json-parse")
+        if "dangerouslySetInnerHTML" in _t:
+            _flags.append("xss-dangerouslySetInnerHTML")
+        if re.search(r"target\s*=\s*['\"]_blank['\"]", _t) and "noopener" not in _t:
+            _flags.append("blank-no-noopener")
+        _console_logs = len(re.findall(r"\bconsole\.log\(", _t))
+        if _console_logs:
+            _flags.append(f"console.log:{_console_logs}")
+        _tag = "OK" if not _flags else "WARN"
+        print(f"  - [{_tag}] {_name:<28} ({len(_t.splitlines()):3d} LOC) -> {', '.join(_flags) if _flags else 'bersih'}")
+        for _fl in _flags:
+            add("WARN", "G3", "STUDIO_DEEP", f"{_name}: {_fl}")
+
+    # --- Gate 3.9: Forensik Celah Tersembunyi Web/Portal (Security, Async, A11y) ---
+    print("\n[6.9] GATE 3.9 • FORENSIK UI/UX, KEAMANAN & ASYNC WEB/PORTAL")
+    _web_unsafe_json = [f"{f.relative_to(ROOT)}" for f in web_files if "JSON.parse(" in read(f) and "try" not in read(f)]
+    _web_xss = [f"{f.relative_to(ROOT)}" for f in web_files if "dangerouslySetInnerHTML" in read(f)]
+    _web_blank = [
+        f"{f.relative_to(ROOT)}:{ln}"
+        for f in web_files
+        for ln, l in enumerate(read(f).splitlines(), 1)
+        if 'target="_blank"' in l and "noopener" not in l
+    ]
+    _web_console = [
+        f"{f.relative_to(ROOT)}:{ln}"
+        for f in web_files
+        for ln, l in enumerate(read(f).splitlines(), 1)
+        if not l.strip().startswith("//") and re.search(r"\bconsole\.log\(", l)
+    ]
+    _web_no_disabled = [
+        f"{f.name}"
+        for f in web_files
+        if re.search(r"method\s*:\s*['\"](POST|PUT|PATCH|DELETE)['\"]", read(f))
+        and not re.search(r"disabled\s*=\s*\{", read(f))
+    ]
+    for _lvl, _code, _desc, _hits in [
+        ("CRIT", "WEB_XSS", "dangerouslySetInnerHTML di Web/Portal", _web_xss),
+        ("WARN", "WEB_TABNABBING", "target=_blank tanpa rel=noopener", _web_blank),
+        ("WARN", "WEB_JSON_PARSE", "JSON.parse tanpa try/catch", _web_unsafe_json),
+        ("WARN", "WEB_CONSOLE_LOG", "Sisa console.log() debug di Web/Portal", _web_console),
+        ("WARN", "WEB_DOUBLE_SUBMIT", "Mutasi Web/Portal tanpa disabled={} guard", _web_no_disabled),
+    ]:
+        print(f"  - [{'OK' if not _hits else _lvl}] [{_code}] {_desc}: {len(_hits)}" + (f" -> {', '.join(_hits[:5])}" if _hits else ""))
+        for _h in _hits[:5]:
+            add(_lvl, "G3", _code, f"{_desc}: {_h}")
+
     print("\n[7] GATE 4 • LIVE SMOKE TEST & NEGATIVE SECURITY PROBES (:8787)")
     st0, _, _, ms0, err0 = http_probe("http://127.0.0.1:8787/api/health")
     if err0:
@@ -886,7 +1005,7 @@ def main():
     verdict = "BLOCKED (CRIT > 0)" if crit > 0 else ("CONDITIONAL (selesaikan HIGH)" if high > 0 else ("READY (live Gate 4 belum diuji)" if g4_skipped else "PRODUCTION-READY"))
 
     print("\n" + "=" * 88)
-    print(f"SCORECARD FORENSIK v8  |  CRIT={crit}  HIGH={high}  WARN={warn}  |  VERDICT: {verdict}")
+    print(f"SCORECARD FORENSIK v10  |  CRIT={crit}  HIGH={high}  WARN={warn}  |  VERDICT: {verdict}")
     print("-" * 88)
     for g, name in [("G1", "Skema, Migrasi & Modularitas"), ("G2", "API, Keamanan & Kontrak"), ("G3", "UI, Build & Konsistensi"), ("G4", "Live API & Security Probe")]:
         gc = sum(1 for x in issues if x["gate"] == g and x["level"] == "CRIT")

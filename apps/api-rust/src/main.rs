@@ -12,7 +12,7 @@ use axum::{extract::DefaultBodyLimit, routing::{get, patch, post}, Router};
 use sqlx::postgres::PgPoolOptions;
 use std::net::SocketAddr;
 use config::AppConfig;
-use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, invoices, license_seats, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin, settings_admin};
+use handlers::{auth as h_auth, customer_auth as c_auth, customer_portal as c_portal, license_seats, licenses, orders, organizations, plans_admin, products, public, quotations, releases_admin, settings_admin};
 use axum::middleware;
 use security::{build_cors, security_headers_middleware};
 use state::AppState;
@@ -81,9 +81,6 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/admin/plans", post(plans_admin::upsert_plan))
         .route("/api/v1/admin/releases", get(releases_admin::list_releases).post(releases_admin::upsert_release))
         .route("/api/v1/admin/plans/{id}", axum::routing::delete(plans_admin::delete_plan))
-        .route("/api/v1/invoices", get(invoices::list_invoices).post(invoices::create_invoice))
-        .route("/api/v1/invoices/{id}/pay", patch(invoices::mark_paid))
-        .route("/api/v1/invoices/{id}/provision-license", post(invoices::provision_license_from_invoice))
         .layer(DefaultBodyLimit::max(8 * 1024 * 1024))
         .layer(middleware::from_fn(security_headers_middleware))
         .layer(build_cors(&cfg.allowed_origins))

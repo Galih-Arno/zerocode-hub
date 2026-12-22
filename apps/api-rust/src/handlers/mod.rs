@@ -1,7 +1,4 @@
 pub mod auth;
-pub mod invoices;
-pub mod invoices_crud;
-pub mod invoices_provision;
 pub mod licenses;
 pub mod products;
 pub mod public;

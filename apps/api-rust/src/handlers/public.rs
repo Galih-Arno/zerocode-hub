@@ -1,7 +1,7 @@
 use axum::{extract::State, http::{HeaderMap, StatusCode}, Json};
 use serde_json::{json, Value};
 use sqlx::Row;
-use crate::{handlers::public_verify::run_verify_license, models::ProductRow, state::AppState};
+use crate::{handlers::public_verify::run_verify_license, models::ProductRow, security::check_rate_limit, state::AppState};
 
 pub async fn health() -> Json<Value> {
     Json(json!({ "ok": true, "service": "zerocode-hub-api" }))
@@ -27,5 +27,11 @@ pub async fn get_public_settings(State(st): State<AppState>) -> Json<Value> {
 }
 
 pub async fn verify_license(State(st): State<AppState>, headers: HeaderMap) -> (StatusCode, Json<Value>) {
+    if check_rate_limit(&headers, "license_verify", 30, 60).is_err() {
+        return (
+            StatusCode::TOO_MANY_REQUESTS,
+            Json(json!({ "valid": false, "error": "Terlalu banyak permintaan verifikasi. Coba lagi sebentar." })),
+        );
+    }
     run_verify_license(&st, &headers).await
 }

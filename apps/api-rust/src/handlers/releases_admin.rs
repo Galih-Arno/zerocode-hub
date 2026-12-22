@@ -41,8 +41,12 @@ pub async fn list_releases(State(st): State<AppState>, headers: HeaderMap) -> Re
 
 pub async fn upsert_release(State(st): State<AppState>, headers: HeaderMap, Json(body): Json<UpsertReleaseReq>) -> Result<(StatusCode, Json<Value>), AppError> {
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi admin tidak valid".into()))?;
-    if body.version.trim().is_empty() || body.download_url.trim().is_empty() {
+    let dl_url = body.download_url.trim();
+    if body.version.trim().is_empty() || dl_url.is_empty() {
         return Err(AppError::BadRequest("Versi rilis dan URL unduhan wajib diisi".into()));
+    }
+    if !dl_url.starts_with("https://") {
+        return Err(AppError::BadRequest("URL unduhan rilis wajib menggunakan https://".into()));
     }
     let prod_id: Uuid = sqlx::query_scalar("SELECT id FROM products WHERE slug = $1")
         .bind(body.product_slug.trim())
