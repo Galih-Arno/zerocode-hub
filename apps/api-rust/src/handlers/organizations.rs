@@ -2,7 +2,7 @@ use axum::{extract::{Path, State}, http::HeaderMap, Json};
 use serde_json::{json, Value};
 use sqlx::Row;
 use uuid::Uuid;
-use crate::{auth::require_admin, error::AppError, models::OrganizationRow, state::AppState};
+use crate::{auth::require_admin, error::AppError, models::OrganizationRow, security::log_admin_action, state::AppState};
 
 pub async fn list_organizations(State(st): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, AppError> {
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
@@ -14,7 +14,7 @@ pub async fn list_organizations(State(st): State<AppState>, headers: HeaderMap) 
          LEFT JOIN licenses_subscriptions l ON l.organization_id = o.id
          LEFT JOIN invoices_payments i ON i.organization_id = o.id
          GROUP BY o.id
-         ORDER BY paid_revenue DESC, o.created_at DESC"
+         ORDER BY paid_revenue DESC, o.created_at DESC LIMIT 200"
     )
     .fetch_all(&st.db)
     .await?;
@@ -55,6 +55,7 @@ pub async fn delete_empty_organization(
         return Err(AppError::NotFound("Institusi klien tidak ditemukan".into()));
     }
     tx.commit().await?;
+    log_admin_action(&st.db, &headers, &st.admin_email, "DELETE_ORGANIZATION", &format!("org_id={id}")).await;
 
     Ok(Json(json!({ "success": true })))
 }

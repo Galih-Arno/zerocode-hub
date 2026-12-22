@@ -66,7 +66,7 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-20 text-center space-y-4">
         <h1 className="font-display text-2xl font-black text-slate-950">Produk tidak ditemukan</h1>
-        <button onClick={onBack} className="zc-neu-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer">
+        <button type="button" onClick={onBack} className="zc-neu-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold cursor-pointer">
           <ArrowLeft className="h-4 w-4" /> Kembali ke Katalog
         </button>
       </div>
@@ -126,7 +126,7 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-8 sm:py-10 space-y-6">
-      <button onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-950 cursor-pointer">
+      <button type="button" onClick={onBack} className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-slate-950 cursor-pointer">
         <ArrowLeft className="h-4 w-4" /> {mode === "portal" ? "Kembali ke Daftar Produk Portal" : "Kembali ke Katalog"}
       </button>
 

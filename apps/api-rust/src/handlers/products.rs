@@ -2,7 +2,7 @@ use axum::{extract::{Path, State}, http::{HeaderMap, StatusCode}, Json};
 use serde_json::{json, Value};
 use sqlx::Row;
 use uuid::Uuid;
-use crate::{auth::require_admin, error::AppError, models::{CreateProductReq, UpdateProductReq}, state::AppState};
+use crate::{auth::require_admin, error::AppError, models::{CreateProductReq, UpdateProductReq}, security::log_admin_action, state::AppState};
 
 pub async fn create_product(
     State(st): State<AppState>,
@@ -24,6 +24,7 @@ pub async fn create_product(
     .fetch_one(&st.db)
     .await?;
 
+    log_admin_action(&st.db, &headers, &st.admin_email, "CREATE_PRODUCT", &format!("slug={}", body.slug)).await;
     Ok((StatusCode::CREATED, Json(json!({
         "success": true,
         "data": {
@@ -54,5 +55,6 @@ pub async fn update_product(
     .execute(&st.db)
     .await?;
 
+    log_admin_action(&st.db, &headers, &st.admin_email, "UPDATE_PRODUCT", &format!("id={id} active={}", body.is_active)).await;
     Ok(Json(json!({ "success": true })))
 }

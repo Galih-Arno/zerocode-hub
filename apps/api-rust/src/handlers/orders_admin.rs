@@ -3,7 +3,7 @@ use chrono::{NaiveDate, Utc};
 use serde_json::{json, Value};
 use sqlx::Row;
 use uuid::Uuid;
-use crate::{auth::require_admin, error::AppError, models::{OrderRow, RejectOrderReq}, state::AppState};
+use crate::{auth::require_admin, error::AppError, models::{OrderRow, RejectOrderReq}, security::log_admin_action, state::AppState};
 
 pub async fn list_admin_orders(State(st): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, AppError> {
     require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
@@ -16,7 +16,7 @@ pub async fn list_admin_orders(State(st): State<AppState>, headers: HeaderMap) -
                 COALESCE(lic.valid_until, rlic.valid_until) AS valid_until, COALESCE(lic.active_modules, rlic.active_modules, '[]'::jsonb) AS active_modules, o.selected_category, COALESCE(o.selected_modules, '[]'::jsonb) AS selected_modules, o.created_at
          FROM orders o JOIN products p ON p.id = o.product_id LEFT JOIN product_plans pp ON pp.id = o.plan_id
          LEFT JOIN invoices_payments inv ON inv.id = o.invoice_id LEFT JOIN licenses_subscriptions lic ON lic.id = o.license_id
-         LEFT JOIN licenses_subscriptions rlic ON rlic.id = o.renewal_license_id ORDER BY o.created_at DESC"
+         LEFT JOIN licenses_subscriptions rlic ON rlic.id = o.renewal_license_id ORDER BY o.created_at DESC LIMIT 200"
     ).fetch_all(&st.db).await?;
     Ok(Json(json!({ "success": true, "data": rows })))
 }
@@ -28,6 +28,7 @@ pub async fn reject_order(State(st): State<AppState>, headers: HeaderMap, Path(i
     let res = sqlx::query("UPDATE orders SET status = 'REJECTED', rejection_reason = $1 WHERE id = $2 AND status IN ('PENDING_PAYMENT', 'VERIFYING')")
         .bind(reason).bind(id).execute(&st.db).await?;
     if res.rows_affected() == 0 { return Err(AppError::BadRequest("Order tidak ditemukan atau sudah selesai diproses".into())); }
+    log_admin_action(&st.db, &headers, &st.admin_email, "REJECT_ORDER", &format!("order={id} reason={reason}")).await;
     Ok(Json(json!({ "success": true })))
 }
 
@@ -76,5 +77,6 @@ pub async fn approve_order(State(st): State<AppState>, headers: HeaderMap, Path(
     sqlx::query("UPDATE orders SET status = 'COMPLETED', rejection_reason = NULL, invoice_id = $1, license_id = $2, paid_at = NOW() WHERE id = $3")
         .bind(inv_id).bind(lic_id).bind(id).execute(&mut *tx).await?;
     tx.commit().await?;
+    log_admin_action(&st.db, &headers, &st.admin_email, "APPROVE_ORDER", &format!("order={id} inv={inv_num} key={license_key}")).await;
     Ok(Json(json!({ "success": true, "data": { "invoice_number": inv_num, "license_key": license_key } })))
 }

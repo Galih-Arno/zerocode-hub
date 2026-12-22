@@ -55,7 +55,7 @@ pub async fn list_quotations(
     require_admin(&headers, &st.admin_secret)?;
     let rows = sqlx::query_as::<_, QuotationRow>(
         "SELECT id, quote_number, org_name, pic_name, pic_contact, product_slug, product_name, plan_type, notes, status, created_at
-         FROM quotations ORDER BY created_at DESC"
+         FROM quotations ORDER BY created_at DESC LIMIT 200"
     )
     .fetch_all(&st.db)
     .await
@@ -80,6 +80,7 @@ pub async fn update_quotation_status(
         .execute(&st.db)
         .await
         .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?;
+    crate::security::log_admin_action(&st.db, &headers, &st.admin_email, "UPDATE_QUOTATION_STATUS", &format!("id={id} status={}", body.status)).await;
 
     Ok(Json(json!({ "success": true })))
 }

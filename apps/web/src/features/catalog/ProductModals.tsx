@@ -34,7 +34,7 @@ export function ProductSpecModal({
             <h3 className="font-display text-2xl font-extrabold text-slate-950 mt-1">{product.name}</h3>
             <p className="text-sm font-semibold text-indigo-600">{product.tagline}</p>
           </div>
-          <button onClick={onClose} className="rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
+          <button type="button" onClick={onClose} className="rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -78,6 +78,7 @@ export function ProductSpecModal({
             </a>
           )}
           <button
+            type="button"
             onClick={() => {
               const target = product;
               onClose();
@@ -150,7 +151,7 @@ export function QuotationRequestModal({
             <span className="font-mono-code text-xs font-bold uppercase text-indigo-600">// QUOTATION_REQUEST</span>
             <h3 className="font-display text-xl font-extrabold text-slate-950 mt-0.5">{product.name}</h3>
           </div>
-          <button onClick={onClose} className="rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-500 hover:bg-slate-100">
+          <button type="button" onClick={onClose} className="rounded-full border border-slate-200 bg-slate-50 p-2 text-slate-500 hover:bg-slate-100">
             <X className="h-4 w-4" />
           </button>
         </div>
@@ -165,7 +166,7 @@ export function QuotationRequestModal({
             <p className="text-xs text-slate-600 leading-relaxed">
               Tim ZEROCODE telah menerima tiket <strong className="text-emerald-700">{quoteTicket}</strong> untuk <strong>{product.name}</strong> ({planType}) atas nama <strong>{orgName}</strong> dan akan segera menghubungi <strong>{picContact}</strong>.
             </p>
-            <button onClick={onClose} className="ag-btn mt-2 rounded-full bg-slate-950 px-6 py-2 font-mono-code text-xs font-bold text-white">
+            <button type="button" onClick={onClose} className="ag-btn mt-2 rounded-full bg-slate-950 px-6 py-2 font-mono-code text-xs font-bold text-white">
               TUTUP
             </button>
           </div>

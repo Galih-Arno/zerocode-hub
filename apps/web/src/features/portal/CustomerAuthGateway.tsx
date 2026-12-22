@@ -75,7 +75,7 @@ export function CustomerAuthGateway({
         <div aria-hidden="true" className="zc-cyber-grid pointer-events-none absolute inset-0 opacity-75" />
         <div aria-hidden="true" className="animate-aurora pointer-events-none -top-16 -right-16 h-64 w-64 rounded-full bg-indigo-500/25 blur-3xl absolute" />
         <div className="relative z-10 space-y-6">
-          <button onClick={onBackStore} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-slate-200 hover:text-lime-300 hover:border-lime-300/40 transition-colors cursor-pointer">
+          <button type="button" onClick={onBackStore} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3.5 py-1.5 text-xs font-bold text-slate-200 hover:text-lime-300 hover:border-lime-300/40 transition-colors cursor-pointer">
             <ArrowLeft className="h-3.5 w-3.5" /> Kembali ke Beranda ZEROCODE
           </button>
           <div className="flex items-center gap-2.5 pt-2">

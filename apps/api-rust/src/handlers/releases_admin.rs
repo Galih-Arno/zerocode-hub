@@ -3,7 +3,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use sqlx::FromRow;
 use uuid::Uuid;
-use crate::{auth::require_admin, error::AppError, state::AppState};
+use crate::{auth::require_admin, error::AppError, security::log_admin_action, state::AppState};
 
 #[derive(Serialize, FromRow)]
 pub struct AdminReleaseRow {
@@ -71,6 +71,7 @@ pub async fn upsert_release(State(st): State<AppState>, headers: HeaderMap, Json
     .bind(body.release_notes.unwrap_or_default().trim())
     .execute(&mut *tx).await?;
     tx.commit().await?;
+    log_admin_action(&st.db, &headers, &st.admin_email, "UPSERT_RELEASE", &format!("slug={} ver={}", body.product_slug, body.version)).await;
 
     Ok((StatusCode::CREATED, Json(json!({ "success": true }))))
 }

@@ -128,7 +128,7 @@ for p in rs_files:
             writes = len(re.findall(r"(INSERT\s+INTO|UPDATE\s+[a-zA-Z0-9_]+\s+SET|DELETE\s+FROM)", ch, re.I))
             if writes >= 2 and ".begin(" not in ch:
                 multi_write_no_tx.append(f"{p.name}::{fn} ({writes} write)")
-            if "require_admin" in ch and writes >= 1 and "admin_audit_logs" not in ch:
+            if "require_admin" in ch and writes >= 1 and ("admin_audit_logs" not in ch and "log_admin_action" not in ch):
                 audit_gaps.append(f"{p.name}::{fn}")
             if "fetch_all" in ch and "SELECT " in ch.upper() and "LIMIT" not in ch.upper() and fn.startswith("list_"):
                 unbounded_sel.append(f"{p.name}::{fn}")

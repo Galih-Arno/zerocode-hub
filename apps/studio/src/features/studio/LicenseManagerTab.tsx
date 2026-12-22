@@ -90,7 +90,7 @@ export function LicenseManagerTab({
   };
 
   const copyKey = (id: string, key: string) => {
-    navigator.clipboard.writeText(key);
+    navigator.clipboard.writeText(key).catch(() => undefined);
     setCopiedId(id);
     setTimeout(() => setCopiedId(null), 1800);
   };

@@ -1,7 +1,7 @@
 use axum::{extract::State, http::HeaderMap, Json};
 use serde::Deserialize;
 use serde_json::{json, Value};
-use crate::{auth::require_admin, error::AppError, state::AppState};
+use crate::{auth::require_admin, error::AppError, security::log_admin_action, state::AppState};
 
 #[derive(Deserialize)]
 pub struct UpdateStudioSettingsReq {
@@ -45,5 +45,6 @@ pub async fn update_studio_settings(
     .execute(&st.db)
     .await?;
 
+    log_admin_action(&st.db, &headers, &st.admin_email, "UPDATE_STUDIO_SETTINGS", &format!("wa={wa} tg={tg}")).await;
     Ok(Json(json!({ "success": true, "data": { "admin_whatsapp": wa, "admin_telegram": tg } })))
 }

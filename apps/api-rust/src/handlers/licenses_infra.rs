@@ -2,7 +2,7 @@ use axum::{extract::{Path, State}, http::HeaderMap, Json};
 use serde::Deserialize;
 use serde_json::{json, Value};
 use uuid::Uuid;
-use crate::{auth::require_admin, error::AppError, state::AppState};
+use crate::{auth::require_admin, error::AppError, security::log_admin_action, state::AppState};
 
 #[derive(Deserialize)]
 pub struct UpdateInfraReq {
@@ -25,5 +25,6 @@ pub async fn update_license_infra(
         .bind(id)
         .execute(&st.db)
         .await?;
+    log_admin_action(&st.db, &headers, &st.admin_email, "UPDATE_LICENSE_INFRA", &format!("id={id} tier={tier}")).await;
     Ok(Json(json!({ "success": true, "data": { "infra_tier": tier } })))
 }

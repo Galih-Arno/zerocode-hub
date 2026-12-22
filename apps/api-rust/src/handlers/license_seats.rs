@@ -4,7 +4,7 @@ use serde::Serialize;
 use serde_json::{json, Value};
 use sqlx::FromRow;
 use uuid::Uuid;
-use crate::{auth::require_admin, customer_auth::require_customer, error::AppError, state::AppState};
+use crate::{auth::require_admin, customer_auth::require_customer, error::AppError, security::log_admin_action, state::AppState};
 
 #[derive(Serialize, FromRow)]
 pub struct DeviceSeatRow {
@@ -76,6 +76,7 @@ pub async fn admin_reset_license_seats(
         .await?
         .rows_affected();
 
+    log_admin_action(&st.db, &headers, &st.admin_email, "ADMIN_RESET_SEATS", &format!("license_id={license_id} deleted={deleted}")).await;
     Ok(Json(json!({
         "success": true,
         "deleted_seats": deleted

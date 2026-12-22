@@ -80,3 +80,26 @@ pub fn verify_optional_request_signature(headers: &HeaderMap, method: &str, path
     nonces.insert(nonce_key, now + 180);
     Ok(true)
 }
+
+pub async fn log_admin_action(
+    db: &sqlx::PgPool,
+    headers: &HeaderMap,
+    actor_email: &str,
+    action: &str,
+    details: &str,
+) {
+    let ip = headers.get("x-forwarded-for")
+        .or_else(|| headers.get("x-real-ip"))
+        .and_then(|v| v.to_str().ok())
+        .and_then(|s| s.split(',').next())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .unwrap_or("direct");
+    if let Err(e) = sqlx::query(
+        "INSERT INTO admin_audit_logs (actor_email, action, client_ip, status, details) VALUES ($1, $2, $3, 'SUCCESS', $4)"
+    )
+    .bind(actor_email).bind(action).bind(ip).bind(details)
+    .execute(db).await {
+        eprintln!("[AUDIT_LOG_DB] Gagal mencatat {action}: {e}");
+    }
+}
