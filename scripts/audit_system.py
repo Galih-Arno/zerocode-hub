@@ -770,6 +770,24 @@ def main():
     # ------------------------------------------------------------------
     # [7] GATE 4 — LIVE SMOKE, NEGATIVE PROBES & SECURITY HEADERS (AUTO-SKIP)
     # ------------------------------------------------------------------
+    # --- Tahap 35: UX Business Flow Checks ---
+    _pcc_txt = read(WEB_DIR / "features/catalog/ProductCatalogCard.tsx")
+    _has_lp = "Mulai Dari" in _pcc_txt or "lowestPlan" in _pcc_txt
+    print(f"  - [{'WARN' if _has_lp else 'OK'}] [UX_LANDING_PRICE] Harga paket di kartu halaman utama: {'ADA' if _has_lp else '0 (bersih)'}")
+    if _has_lp:
+        add("WARN", "G3", "UX_LANDING_PRICE", "Kartu halaman utama masih menampilkan harga paket bundle")
+
+    _pdp_txt = read(WEB_DIR / "features/catalog/ProductDetailPage.tsx")
+    _redir_pub = "const currentUrl = `/produk/" in _pdp_txt
+    print(f"  - [{'WARN' if _redir_pub else 'OK'}] [UX_AUTH_REDIRECT_PUBLIC] goAuth mengembalikan ke halaman publik /produk/: {'YA' if _redir_pub else '0 (ke /portal)'}")
+    if _redir_pub:
+        add("WARN", "G3", "UX_AUTH_REDIRECT_PUBLIC", "goAuth masih melempar user kembali ke /produk/:slug")
+
+    _has_labels = "<label" in _pdp_txt
+    print(f"  - [{'OK' if _has_labels else 'WARN'}] [UX_FORM_LABELS] Label input pada sidebar checkout ProductDetailPage: {'YA' if _has_labels else 'TIDAK'}")
+    if not _has_labels:
+        add("WARN", "G3", "UX_FORM_LABELS", "Sidebar checkout ProductDetailPage belum memiliki <label>")
+
     print("\n[7] GATE 4 • LIVE SMOKE TEST & NEGATIVE SECURITY PROBES (:8787)")
     st0, _, _, ms0, err0 = http_probe("http://127.0.0.1:8787/api/health")
     if err0:

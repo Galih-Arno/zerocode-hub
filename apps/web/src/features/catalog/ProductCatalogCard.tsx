@@ -41,16 +41,10 @@ interface Props {
   onOpenDemo: (product: Product) => void;
 }
 
-export function ProductCatalogCard({ product: p, index: idx, plans, onShowSpec, onOpenDemo }: Props) {
+export function ProductCatalogCard({ product: p, index: idx, onShowSpec, onOpenDemo }: Props) {
   const isRoadmap =
     p.category.toUpperCase().includes("ROADMAP") || ROADMAP_SLUGS.has(p.slug.toLowerCase());
   const theme = CARD_THEMES[idx % CARD_THEMES.length];
-  const lowestPlan = !isRoadmap
-    ? plans.reduce<ProductPlan | null>(
-        (min, cur) => (!min || cur.price_idr < min.price_idr ? cur : min),
-        null
-      )
-    : null;
 
   return (
     <Reveal delayMs={idx * 110}>
@@ -101,17 +95,6 @@ export function ProductCatalogCard({ product: p, index: idx, plans, onShowSpec, 
                     {mod}
                   </span>
                 ))}
-              </div>
-            )}
-
-            {!isRoadmap && lowestPlan && (
-              <div className="mt-3 rounded-2xl bg-slate-950 text-white px-3.5 py-2.5">
-                <span className="block font-mono-code text-[10px] uppercase text-lime-300">
-                  Mulai Dari • BULANAN / TAHUNAN
-                </span>
-                <span className="font-display text-lg font-black">
-                  Rp {Math.round(lowestPlan.price_idr).toLocaleString("id-ID")}
-                </span>
               </div>
             )}
 

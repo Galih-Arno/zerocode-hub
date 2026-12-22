@@ -166,21 +166,21 @@ export function CustomerAuthGateway({
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Nama Penanggung Jawab *</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5 whitespace-nowrap">Nama PIC *</label>
                     <div className="relative">
                       <User className="h-4 w-4 text-slate-400 absolute left-3.5 top-2.5" />
                       <input required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="Nama lengkap PIC" className="zc-neu-inset w-full rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-900" />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Nomor WhatsApp *</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5 whitespace-nowrap">Nomor WhatsApp *</label>
                     <div className="relative">
                       <Phone className="h-4 w-4 text-slate-400 absolute left-3.5 top-2.5" />
                       <input required value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="08xxxxxxxxxx" className="zc-neu-inset w-full rounded-xl pl-10 pr-3 py-2.5 text-sm text-slate-900" />
                     </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1.5">Kota / Kabupaten *</label>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1.5 whitespace-nowrap">Kota / Kabupaten *</label>
                     <input required value={city} onChange={(e) => setCity(e.target.value)} placeholder="Kota atau kabupaten" className="zc-neu-inset w-full rounded-xl px-3.5 py-2.5 text-sm text-slate-900" />
                   </div>
                 </div>

@@ -80,7 +80,7 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
 
   const pickedAddons = addons.filter((a) => selectedModules.includes(a.code));
   const addonsTotal = pickedAddons.reduce((sum, a) => sum + (cycle === "MONTHLY" ? a.price_monthly_idr : a.price_yearly_idr), 0);
-  const currentUrl = `/produk/${encodeURIComponent(product.slug)}${window.location.search}`;
+  const currentUrl = "/portal";
 
   const goAuth = (mode: "login" | "register") => {
     if (activePlan) saveCheckoutIntent({ product_slug: product.slug, plan_code: activePlan.plan_code });
@@ -205,16 +205,25 @@ export function ProductDetailPage({ slug, search, products, onBack, onNavigate, 
             </div>
           ) : (
             <form onSubmit={handleCheckout} className="space-y-2.5 pt-1">
-              <div className="flex items-center justify-between rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px]">
-                <span className="font-semibold text-emerald-900 truncate">{session.user.org_name}</span>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Nama Instansi / Usaha *</label>
+                <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Nama instansi atau usaha" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
               </div>
-              <input required value={customerName} onChange={(e) => setCustomerName(e.target.value)} placeholder="Nama Instansi / Usaha *" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
-              <input required value={picName} onChange={(e) => setPicName(e.target.value)} placeholder="Nama Penanggung Jawab *" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
-              <input required value={picPhone} onChange={(e) => setPicPhone(e.target.value)} placeholder="Nomor WhatsApp *" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
-              <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs">
-                <option value="TRANSFER_BANK">Transfer Bank (BCA / BRI / Mandiri)</option>
-                <option value="QRIS_INSTANT" disabled>QRIS / Virtual Account (Segera Hadir)</option>
-              </select>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Nama Penanggung Jawab *</label>
+                <input required value={picName} onChange={(e) => setPicName(e.target.value)} placeholder="Nama lengkap PIC" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Nomor WhatsApp *</label>
+                <input required value={picPhone} onChange={(e) => setPicPhone(e.target.value)} placeholder="08xxxxxxxxxx" className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs" />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-slate-700 mb-1">Metode Pembayaran</label>
+                <select value={paymentMethod} onChange={(e) => setPaymentMethod(e.target.value)} className="zc-neu-inset w-full rounded-xl px-3 py-2 text-xs">
+                  <option value="TRANSFER_BANK">Transfer Bank (BCA / BRI / Mandiri)</option>
+                  <option value="QRIS_INSTANT" disabled>QRIS / Virtual Account (Segera Hadir)</option>
+                </select>
+              </div>
               <div className="relative">
                 <Tag className="h-3.5 w-3.5 text-indigo-600 absolute left-3 top-2.5" />
                 <input value={promoCode} onChange={(e) => setPromoCode(e.target.value.toUpperCase())} placeholder="Kode promo (opsional)" className="zc-neu-inset w-full rounded-xl pl-8 pr-3 py-2 text-xs font-mono-code uppercase" />
