@@ -37,7 +37,9 @@ pub async fn customer_dashboard(State(st): State<AppState>, headers: HeaderMap) 
                 o.status, inv.invoice_number,
                 COALESCE(lic.license_key, rlic.license_key) AS license_key,
                 COALESCE(lic.status, rlic.status) AS license_status,
-                COALESCE(lic.valid_until, rlic.valid_until) AS valid_until, COALESCE(lic.active_modules, rlic.active_modules, '[]'::jsonb) AS active_modules, o.selected_category, COALESCE(o.selected_modules, '[]'::jsonb) AS selected_modules, o.created_at
+                COALESCE(lic.valid_until, rlic.valid_until) AS valid_until,
+            COALESCE(lic.provisioning_status, rlic.provisioning_status) AS provisioning_status,
+            COALESCE(lic.instance_url, rlic.instance_url) AS instance_url, COALESCE(lic.active_modules, rlic.active_modules, '[]'::jsonb) AS active_modules, o.selected_category, COALESCE(o.selected_modules, '[]'::jsonb) AS selected_modules, o.created_at
          FROM orders o
          JOIN products p ON p.id = o.product_id
          LEFT JOIN product_plans pp ON pp.id = o.plan_id

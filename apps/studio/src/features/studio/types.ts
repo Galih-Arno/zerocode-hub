@@ -11,6 +11,8 @@ export interface LicenseRow {
   used_seats?: number;
   active_modules?: string[];
   infra_tier?: string;
+  provisioning_status?: string;
+  instance_url?: string | null;
 }
 
 export interface InvoiceDraftContext {

@@ -131,7 +131,9 @@ pub async fn portal_lookup(State(st): State<AppState>, headers: HeaderMap, Query
                 o.subtotal_amount::float8 AS subtotal_amount, o.discount_amount::float8 AS discount_amount, o.total_amount::float8 AS total_amount,
                 o.payment_method, o.payment_proof_note, o.proof_image_data, o.sender_bank, o.sender_name, o.rejection_reason, o.renewal_license_id, o.status, inv.invoice_number,
                 COALESCE(lic.license_key, rlic.license_key) AS license_key, COALESCE(lic.status, rlic.status) AS license_status,
-                COALESCE(lic.valid_until, rlic.valid_until) AS valid_until, COALESCE(lic.active_modules, rlic.active_modules, '[]'::jsonb) AS active_modules, o.selected_category, COALESCE(o.selected_modules, '[]'::jsonb) AS selected_modules, o.created_at
+                COALESCE(lic.valid_until, rlic.valid_until) AS valid_until,
+            COALESCE(lic.provisioning_status, rlic.provisioning_status) AS provisioning_status,
+            COALESCE(lic.instance_url, rlic.instance_url) AS instance_url, COALESCE(lic.active_modules, rlic.active_modules, '[]'::jsonb) AS active_modules, o.selected_category, COALESCE(o.selected_modules, '[]'::jsonb) AS selected_modules, o.created_at
          FROM orders o JOIN products p ON p.id = o.product_id LEFT JOIN product_plans pp ON pp.id = o.plan_id
          LEFT JOIN invoices_payments inv ON inv.id = o.invoice_id LEFT JOIN licenses_subscriptions lic ON lic.id = o.license_id
          LEFT JOIN licenses_subscriptions rlic ON rlic.id = o.renewal_license_id

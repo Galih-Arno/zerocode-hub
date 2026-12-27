@@ -64,6 +64,8 @@ pub struct OrderRow {
     pub license_key: Option<String>,
     pub license_status: Option<String>,
     pub valid_until: Option<DateTime<Utc>>,
+    pub provisioning_status: Option<String>,
+    pub instance_url: Option<String>,
     pub active_modules: Value,
     pub selected_category: Option<String>,
     pub selected_modules: Value,

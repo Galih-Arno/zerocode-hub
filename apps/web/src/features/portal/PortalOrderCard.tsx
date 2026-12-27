@@ -2,7 +2,7 @@ import { notifyError, confirmDialog } from "../../lib/notify";
 import { useState } from "react";
 import {
   KeyRound, CheckCircle2, Clock, Copy, Check, FileText,
-  RefreshCw, AlertCircle, CalendarClock, Download, PackageCheck, Trash2, MonitorSmartphone, RotateCcw
+  RefreshCw, AlertCircle, CalendarClock, Download, PackageCheck, Trash2, MonitorSmartphone, RotateCcw, ExternalLink, Server
 } from "lucide-react";
 import { readApiError } from "../../lib/api";
 import { PaymentProofForm } from "./PaymentProofForm";
@@ -155,6 +155,21 @@ export function PortalOrderCard({ order: o, index = 0, token, quota, seats = [],
               <button type="button" disabled={resettingSeats} onClick={handleResetSeats} className="inline-flex items-center gap-1 rounded-lg bg-white/10 hover:bg-rose-500/80 px-2.5 py-1 text-[11px] font-semibold text-slate-200 hover:text-white transition-colors cursor-pointer">
                 <RotateCcw className="h-3 w-3" /> {resettingSeats ? "Mereset..." : "Reset Perangkat"}
               </button>
+            )}
+          </div>
+
+
+          <div className="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-slate-300">
+              <Server className="h-3.5 w-3.5 text-indigo-400" />
+              Status Server: <strong className={o.provisioning_status === "READY" ? "text-emerald-400" : "text-amber-300"}>
+                {o.provisioning_status === "READY" ? "Siap Diakses" : o.provisioning_status === "PROVISIONING" ? "Sedang Disiapkan" : "Menunggu Penyiapan VPS"}
+              </strong>
+            </span>
+            {o.provisioning_status === "READY" && o.instance_url && (
+              <a href={o.instance_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3 py-1.5 font-bold text-xs transition-colors">
+                <ExternalLink className="h-3.5 w-3.5" /> Buka Aplikasi
+              </a>
             )}
           </div>
 

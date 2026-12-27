@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Search, CheckCircle2, Ban, RefreshCw, Copy, Check, RotateCcw, Layers } from "lucide-react";
+import { Search, CheckCircle2, Ban, RefreshCw, Copy, Check, RotateCcw, Layers, Server } from "lucide-react";
 import { LicenseModulesModal } from "./LicenseModulesModal";
+import { LicenseProvisioningModal } from "./LicenseProvisioningModal";
 import { readApiError } from "../../lib/api";
 import type { LicenseRow } from "./types";
 
@@ -20,6 +21,7 @@ export function LicenseManagerTab({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [moduleTarget, setModuleTarget] = useState<LicenseRow | null>(null);
+  const [provTarget, setProvTarget] = useState<LicenseRow | null>(null);
   const [actionError, setActionError] = useState("");
 
   const runAction = async (id: string, url: string, opts: RequestInit, fallbackMsg: string) => {
@@ -168,6 +170,9 @@ export function LicenseManagerTab({
                       {item.active_modules && item.active_modules.length > 0 && (
                         <p className="font-mono-code text-[10px] font-bold text-emerald-700 mt-0.5">Modul: {item.active_modules.join(", ")}</p>
                       )}
+                      <p className="font-mono-code text-[10px] font-bold text-indigo-700 mt-0.5">
+                        VPS: {item.provisioning_status || "PENDING"}{item.instance_url ? ` • ${item.instance_url}` : ""}
+                      </p>
                     </td>
                     <td className="px-5 py-3.5 font-mono-code text-xs font-bold text-slate-700">
                       {item.used_seats ?? 0} / {item.max_seats ?? 1}
@@ -182,6 +187,9 @@ export function LicenseManagerTab({
                       </span>
                     </td>
                     <td className="px-5 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                      <button type="button" disabled={busyId === item.id} onClick={() => setProvTarget(item)} title="Atur Status Provisioning & URL VPS" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-sky-700 cursor-pointer disabled:opacity-50">
+                        <Server className="h-3 w-3" /> Server
+                      </button>
                       <button type="button" disabled={busyId === item.id} onClick={() => setModuleTarget(item)} title="Atur Modul Aktif" className="zc-neu-btn inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold text-emerald-700 cursor-pointer disabled:opacity-50">
                         <Layers className="h-3 w-3" /> Modul
                       </button>
@@ -204,6 +212,9 @@ export function LicenseManagerTab({
       </div>
       {moduleTarget && (
         <LicenseModulesModal token={token} license={moduleTarget} onClose={() => setModuleTarget(null)} onSaved={onReload} />
+      )}
+      {provTarget && (
+        <LicenseProvisioningModal token={token} license={provTarget} onClose={() => setProvTarget(null)} onSaved={onReload} />
       )}
     </div>
   );

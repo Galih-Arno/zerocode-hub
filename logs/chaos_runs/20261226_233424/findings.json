@@ -1,0 +1,62 @@
+[
+  {
+    "category": "NETWORK_OR_TIMEOUT",
+    "method": "POST",
+    "path": "/api/auth/login",
+    "status": 0,
+    "count": 28,
+    "sample_bot": 34,
+    "sample_archetype": "BRUTE_FORCE",
+    "sample_response": "timed out"
+  },
+  {
+    "category": "NETWORK_OR_TIMEOUT",
+    "method": "POST",
+    "path": "/api/interop/license/verify",
+    "status": 0,
+    "count": 16,
+    "sample_bot": 38,
+    "sample_archetype": "ORDER_OUT_OF_ORDER",
+    "sample_response": "timed out"
+  },
+  {
+    "category": "NETWORK_OR_TIMEOUT",
+    "method": "POST",
+    "path": "/api/admin/periods",
+    "status": 0,
+    "count": 6,
+    "sample_bot": 11,
+    "sample_archetype": "SKOLA_OPERATOR_WRITE",
+    "sample_response": "timed out"
+  },
+  {
+    "category": "NETWORK_OR_TIMEOUT",
+    "method": "GET",
+    "path": "/api/interop/license/status",
+    "status": 0,
+    "count": 5,
+    "sample_bot": 71,
+    "sample_archetype": "SKOLA_OPERATOR_WRITE",
+    "sample_response": "timed out"
+  },
+  {
+    "category": "NETWORK_OR_TIMEOUT",
+    "method": "GET",
+    "path": "/api/admin/students",
+    "status": 0,
+    "count": 4,
+    "sample_bot": 41,
+    "sample_archetype": "SKOLA_OPERATOR_WRITE",
+    "sample_response": "timed out"
+  },
+  {
+    "category": "NETWORK_OR_TIMEOUT",
+    "method": "GET",
+    "path": "/api/admin/school",
+    "status": 0,
+    "count": 1,
+    "sample_bot": 47,
+    "sample_archetype": "SKOLA_OPERATOR_WRITE",
+    "sample_response": "timed out"
+  }
+]

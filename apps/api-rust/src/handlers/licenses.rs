@@ -11,6 +11,7 @@ struct LicenseSeatListRow {
     id: Uuid, org: String, product: String, product_slug: String, model: String,
     status: String, key: String, valid_until: Option<DateTime<Utc>>, max_seats: i32,
     used_seats: i64, active_modules: Value, infra_tier: String,
+    provisioning_status: String, instance_url: Option<String>,
 }
 
 pub async fn list_licenses(State(st): State<AppState>, headers: HeaderMap) -> Result<Json<Value>, AppError> {
@@ -19,7 +20,7 @@ pub async fn list_licenses(State(st): State<AppState>, headers: HeaderMap) -> Re
         "SELECT l.id, o.name AS org, p.name AS product, p.slug AS product_slug, l.license_model AS model,
                 l.status, l.license_key AS key, l.valid_until, COALESCE(l.max_seats, 1) AS max_seats,
                 (SELECT COUNT(*) FROM license_activations la WHERE la.license_id = l.id) AS used_seats,
-                COALESCE(l.active_modules, '[]'::jsonb) AS active_modules, COALESCE(l.infra_tier, 'SHARED_VPS') AS infra_tier
+                COALESCE(l.active_modules, '[]'::jsonb) AS active_modules, COALESCE(l.infra_tier, 'SHARED_VPS') AS infra_tier, COALESCE(l.provisioning_status, 'PENDING') AS provisioning_status, l.instance_url
          FROM licenses_subscriptions l JOIN organizations o ON o.id = l.organization_id JOIN products p ON p.id = l.product_id
          ORDER BY l.created_at DESC LIMIT 200"
     ).fetch_all(&st.db).await?;

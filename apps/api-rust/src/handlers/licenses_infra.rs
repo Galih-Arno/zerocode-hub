@@ -28,3 +28,31 @@ pub async fn update_license_infra(
     log_admin_action(&st.db, &headers, &st.admin_email, "UPDATE_LICENSE_INFRA", &format!("id={id} tier={tier}")).await;
     Ok(Json(json!({ "success": true, "data": { "infra_tier": tier } })))
 }
+
+#[derive(Deserialize)]
+pub struct UpdateProvisioningReq {
+    pub provisioning_status: String,
+    pub instance_url: Option<String>,
+}
+
+pub async fn update_license_provisioning(
+    State(st): State<AppState>,
+    headers: HeaderMap,
+    Path(id): Path<Uuid>,
+    Json(body): Json<UpdateProvisioningReq>,
+) -> Result<Json<Value>, AppError> {
+    require_admin(&headers, &st.admin_secret).map_err(|_| AppError::Unauthorized("Sesi tidak valid".into()))?;
+    let status = match body.provisioning_status.trim().to_uppercase().as_str() {
+        "PROVISIONING" => "PROVISIONING",
+        "READY" => "READY",
+        _ => "PENDING",
+    };
+    let clean_url: Option<String> = body.instance_url.map(|u| u.trim().to_string()).filter(|u| !u.is_empty());
+    sqlx::query("UPDATE licenses_subscriptions SET provisioning_status = $1, instance_url = $2 WHERE id = $3")
+        .bind(status).bind(&clean_url).bind(id).execute(&st.db).await?;
+    log_admin_action(
+        &st.db, &headers, &st.admin_email, "UPDATE_LICENSE_PROVISIONING",
+        &format!("id={id} prov={status} url={}", clean_url.as_deref().unwrap_or("-")),
+    ).await;
+    Ok(Json(json!({ "success": true, "data": { "provisioning_status": status, "instance_url": clean_url } })))
+}

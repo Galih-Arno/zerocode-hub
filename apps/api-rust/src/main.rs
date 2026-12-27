@@ -64,6 +64,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/v1/licenses/{id}/status", patch(licenses::update_license_status))
         .route("/api/v1/licenses/{id}/modules", patch(licenses::update_license_modules))
         .route("/api/v1/licenses/{id}/infra", patch(handlers::licenses_infra::update_license_infra))
+        .route("/api/v1/licenses/{id}/provisioning", patch(handlers::licenses_infra::update_license_provisioning))
         .route("/api/v1/licenses/{id}/renew", post(licenses::renew_license))
         .route("/api/v1/licenses/{id}/reset-seats", post(license_seats::admin_reset_license_seats))
         .route("/api/v1/portal/licenses/{id}/reset-seats", post(license_seats::customer_reset_license_seats))
